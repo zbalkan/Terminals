@@ -40,20 +40,26 @@ namespace Tests.SqlPersisted
             this.ClearTestLab();
         }
 
-        [Description("If this test fails, the reason may be the delay to the database server.")]
         [TestMethod]
         public void HistoryCommitTest()
         {
             DbFavorite favorite = this.AddFavoriteToPrimaryPersistence();
 
-            // that's not a mistake, we want to check, if two fast tries are ignored
-            this.PrimaryHistory.RecordHistoryItem(favorite);
-            this.PrimaryHistory.RecordHistoryItem(favorite);
-            int expectedCount = this.GetExpectedHistoryCount();
+            var first = new DateTime(2026, 1, 1, 12, 0, 0, 950, DateTimeKind.Utc);
+            using (InjectionDateTime.SetTestDateTime(first))
+                this.PrimaryHistory.RecordHistoryItem(favorite);
+            using (InjectionDateTime.SetTestDateTime(first))
+                this.PrimaryHistory.RecordHistoryItem(favorite);
+            using (InjectionDateTime.SetTestDateTime(first.AddMilliseconds(-100)))
+                this.PrimaryHistory.RecordHistoryItem(favorite);
 
-            Assert.AreEqual(2, this.historyRecordedCount, "Recorded history wasn't reported");
-            // to preserve duplicate times, when creating new entry in database, only one should be recorded
-            Assert.AreEqual(1, expectedCount, "History wasn't stored into database");
+            Assert.AreEqual(3, this.historyRecordedCount, "History notifications were not reported");
+            Assert.AreEqual(1, this.GetExpectedHistoryCount(), "Same-second history was not deduplicated");
+
+            using (InjectionDateTime.SetTestDateTime(first.AddMilliseconds(100)))
+                this.PrimaryHistory.RecordHistoryItem(favorite);
+            Assert.AreEqual(4, this.historyRecordedCount, "History notification was not reported");
+            Assert.AreEqual(2, this.GetExpectedHistoryCount(), "Adjacent-second history was not retained");
 
             this.PrimaryFavorites.Delete(favorite);
             int expectedCountAfter = this.GetExpectedHistoryCount();
@@ -70,33 +76,37 @@ namespace Tests.SqlPersisted
         [TestMethod]
         public void HistoryEqualsOnDifferentTimeZones()
         {
-            this.RecordHistory();
-            // may fail about midnight, ignore this case
-            IFavorite resultFavorite = this.SecondaryPersistence.ConnectionHistory
-                .GetDateItems(HistoryIntervals.TODAY)
-                .First();
+            using (InjectionDateTime.SetTestDateTime())
+            {
+                this.RecordHistory();
+                IFavorite resultFavorite = this.SecondaryPersistence.ConnectionHistory
+                    .GetDateItems(HistoryIntervals.TODAY)
+                    .First();
 
-            Assert.IsNotNull(resultFavorite, "History favorite wasn't resolved");
-            var recordedHistory = this.CheckDatabase.Database.SqlQuery<DateTime>("select Date from History")
-                .First();
-            Assert.AreEqual(recordedHistory, Moment.Now, "Correct date wasn't delivered to the store");
+                Assert.IsNotNull(resultFavorite, "History favorite wasn't resolved");
+                var recordedHistory = this.CheckDatabase.Database.SqlQuery<DateTime>("select Date from History")
+                    .First();
+                Assert.AreEqual(recordedHistory, Moment.Now, "Correct date wasn't delivered to the store");
+            }
         }
 
         [TestMethod]
         public void ClearHistoryTest()
         {
             this.PrimaryHistory.HistoryClear += new Action(PrimaryHistory_HistoryClear);
-            this.RecordHistory();
-            this.PrimaryHistory.Clear();
-            int historyItems = this.PrimaryPersistence.ConnectionHistory.
-                GetDateItems(HistoryIntervals.TODAY).Count;
-            Assert.AreEqual(0, historyItems, "SQL history wasnt clear properly");
-            Assert.AreEqual(1, historyClearReported, "History clear wasnt reported properly");
+            using (InjectionDateTime.SetTestDateTime())
+            {
+                this.RecordHistory();
+                this.PrimaryHistory.Clear();
+                int historyItems = this.PrimaryPersistence.ConnectionHistory.
+                    GetDateItems(HistoryIntervals.TODAY).Count;
+                Assert.AreEqual(0, historyItems, "SQL history wasnt clear properly");
+                Assert.AreEqual(1, historyClearReported, "History clear wasnt reported properly");
+            }
         }
         
         private void RecordHistory()
         {
-            InjectionDateTime.SetTestDateTime();
             DbFavorite favorite = this.AddFavoriteToPrimaryPersistence();
             this.PrimaryHistory.RecordHistoryItem(favorite);
         }

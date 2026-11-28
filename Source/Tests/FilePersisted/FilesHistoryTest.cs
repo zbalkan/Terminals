@@ -15,10 +15,12 @@ namespace Tests.FilePersisted
         [TestMethod]
         public void HistoryDateTimeIsInUtcTest()
         {
-            InjectionDateTime.SetTestDateTime();
-            IConnectionHistory history = RecordHistoryItemToFilePersistence();
-            DateTime recordedDate = GetRecordedDate(history);
-            Assert.AreEqual(recordedDate, Moment.Now, "Correct date wasn't delivered to the history file");
+            using (InjectionDateTime.SetTestDateTime())
+            {
+                IConnectionHistory history = RecordHistoryItemToFilePersistence();
+                DateTime recordedDate = GetRecordedDate(history);
+                Assert.AreEqual(recordedDate, Moment.Now, "Correct date wasn't delivered to the history file");
+            }
         }
 
         private IConnectionHistory RecordHistoryItemToFilePersistence()
@@ -41,12 +43,14 @@ namespace Tests.FilePersisted
         public void ClearHistoryTest()
         {
             this.Persistence.ConnectionHistory.HistoryClear += new Action(PrimaryHistory_HistoryClear);
-            InjectionDateTime.SetTestDateTime();
-            IConnectionHistory history = RecordHistoryItemToFilePersistence();
-            history.Clear();
-            int historyItems = history.GetDateItems(HistoryIntervals.TODAY).Count;
-            Assert.AreEqual(0, historyItems, "File history wasnt clear properly");
-            Assert.AreEqual(1, historyClearReported, "History clear wasnt reported properly");
+            using (InjectionDateTime.SetTestDateTime())
+            {
+                IConnectionHistory history = RecordHistoryItemToFilePersistence();
+                history.Clear();
+                int historyItems = history.GetDateItems(HistoryIntervals.TODAY).Count;
+                Assert.AreEqual(0, historyItems, "File history wasnt clear properly");
+                Assert.AreEqual(1, historyClearReported, "History clear wasnt reported properly");
+            }
         }
 
         private void PrimaryHistory_HistoryClear()
