@@ -653,8 +653,6 @@
     <Compile Include="Data\History\HistoryItem.cs" />
     <Compile Include="Integration\Importers.cs" />
     <Compile Include="Integration\Import\ImportTerminals.cs" />
-    <Compile Include="Integration\Import\ImportvRD.cs" />
-    <Compile Include="Integration\Import\vrd.cs" />
     <Compile Include="Localization\LocalizedValues.Designer.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
