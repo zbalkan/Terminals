@@ -65,7 +65,6 @@ namespace Terminals.Plugins.Putty
         internal string BuildSsh()
         {
             var userName = this.credentials.UserName;
-            var userPassword = this.credentials.Password;
 
             var args = new StringBuilder();
             var sshOptions = puttyOptions as SshOptions;
@@ -95,9 +94,7 @@ namespace Terminals.Plugins.Putty
             if (favorite.Port > 0)
                 args.AppendFormat(" -P {0}", favorite.Port);
 
-            // 3.8.3.8 -pw: specify a password
-            if (!string.IsNullOrEmpty(userPassword))
-                args.Append(" -pw " + userPassword);
+            // Never pass stored passwords in process arguments. PuTTY prompts interactively.
 
             // 3.8.3.9 -agent and -noagent: control use of Pageant for authentication
             if (sshOptions.EnablePagentAuthentication)

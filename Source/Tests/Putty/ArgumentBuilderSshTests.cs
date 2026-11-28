@@ -24,10 +24,12 @@ namespace Tests.Putty
         }
 
         [TestMethod]
-        public void ValidFavoriteAndCredentials__Build_GeneratesLoginAndPasswordAttributes()
+        public void ValidFavoriteAndCredentials_Build_UsesLoginWithoutExposingPassword()
         {
             string arguments = this.BuildArguments();
-            Assert.AreEqual(" -load \"session\" -ssh -l user -pw password -noagent -a -x server", arguments, "Arguments weren't built as expected");
+            Assert.IsFalse(arguments.Contains("password"), "Stored password must not appear in process arguments.");
+            Assert.IsFalse(arguments.Contains(" -pw"), "Password command-line options are forbidden.");
+            Assert.AreEqual(" -load \"session\" -ssh -l user -noagent -a -x server", arguments, "Arguments weren't built as expected");
         }
 
         [TestMethod]
