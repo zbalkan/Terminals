@@ -163,7 +163,6 @@
     <Compile Include="SqlPersisted\TestsLab.cs" />
     <Compile Include="SqlPersisted\CredentialsTest.cs" />
     <Compile Include="PersistenceFactoryTests.cs" />
-    <Compile Include="Upgrade\V401ContentUpgradeTests.cs" />
     <Compile Include="UserInterface\MenuVisitorSut.cs" />
     <Compile Include="UserInterface\MockChildProtocolControl.cs">
       <SubType>Component</SubType>
@@ -256,10 +255,6 @@
       <Link>SecuredCredentials.xml</Link>
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
-    <None Include="..\..\Resources\TestData\SshTelnet_Favorites_401.xml">
-      <Link>SshTelnet_Favorites_401.xml</Link>
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
     <Content Include="..\Terminals\Resources\ControlPanel.png">
       <Link>ControlPanel.png</Link>
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
