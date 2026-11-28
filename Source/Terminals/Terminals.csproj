@@ -833,7 +833,6 @@
     <Compile Include="Forms\FormSettings.cs" />
     <Compile Include="Integration\Import\ImportRDP.cs" />
     <Compile Include="Integration\Import\IImport.cs" />
-    <Compile Include="Integration\Import\ImportMuRD.cs" />
     <Compile Include="Network\PortScanner\NetworkScanner.cs">
       <SubType>Form</SubType>
     </Compile>
