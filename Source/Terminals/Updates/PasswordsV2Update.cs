@@ -191,7 +191,13 @@ namespace Terminals.Updates
             string securityPassword = PasswordFunctions.DecryptPassword(oldPassword, this.oldKey);
             if (string.IsNullOrEmpty(securityPassword))
                 throw new CryptographicException("Unable to decrypt a non-empty legacy credential.");
-            string encrypted = PasswordFunctions2.EncryptPassword(securityPassword, this.newKey);
+            return this.EncryptMigratedValue(securityPassword);
+        }
+
+        private string EncryptMigratedValue(string value)
+        {
+            if (string.IsNullOrEmpty(value)) return string.Empty;
+            string encrypted = PasswordFunctions2.EncryptPassword(value, this.newKey);
             if (string.IsNullOrEmpty(encrypted))
                 throw new CryptographicException("Unable to encrypt a migrated credential.");
             return encrypted;
