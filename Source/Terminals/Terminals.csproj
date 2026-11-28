@@ -521,7 +521,6 @@
     <Compile Include="Integration\Exporters.cs" />
     <Compile Include="Integration\Export\ExportOptions.cs" />
     <Compile Include="Integration\Export\ExportRdp.cs" />
-    <Compile Include="Integration\Export\ExportExtraLogicAndroidRd.cs" />
     <Compile Include="Integration\Export\IExport.cs" />
     <Compile Include="Integration\Export\ExportTerminals.cs" />
     <Compile Include="Integration\IIntegration.cs" />
