@@ -19,6 +19,8 @@ namespace Terminals.Data
         private readonly Mutex fileLock = new Mutex(false, "Terminals.CodePlex.com.Credentials");
         private DataFileWatcher fileWatcher;
 
+        internal bool StrictFileAccess { get; set; }
+
         private string FileFullName
         {
             get { return Settings.Instance.FileLocations.Credentials; }
@@ -85,7 +87,8 @@ namespace Terminals.Data
             {
                 string errorMessage = String.Format("Load credentials from {0} failed.", configFileName);
                 Logging.Error(errorMessage, exception);
-                return new List<ICredentialSet>();
+                if (StrictFileAccess) throw;
+                return null;
             }
             finally
             {
@@ -181,6 +184,7 @@ namespace Terminals.Data
             {
                 string errorMessage = string.Format("Save credentials to {0} failed.", FileFullName);
                 Logging.Error(errorMessage, exception);
+                if (StrictFileAccess) throw;
             }
             finally
             {

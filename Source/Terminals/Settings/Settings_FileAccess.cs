@@ -57,6 +57,8 @@ namespace Terminals.Configuration
         /// </summary>
         private bool delayConfigurationSave;
 
+        internal bool StrictFileAccess { get; set; }
+
         private Func<string, IDataFileWatcher> initializeFileWatcher;
 
         internal Settings() : this(p => new DataFileWatcher(p))
@@ -168,6 +170,7 @@ namespace Terminals.Configuration
                 catch (Exception exception)
                 {
                     Logging.Error("Config file access failed by save.", exception);
+                    if (StrictFileAccess) throw;
                 }
                 finally
                 {
@@ -335,6 +338,7 @@ namespace Terminals.Configuration
             }
             catch (ConfigurationErrorsException exception)
             {
+                if (StrictFileAccess) throw;
                 // Preserve the original on every unsupported or failed repair.
                 try
                 {

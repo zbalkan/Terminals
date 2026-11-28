@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Cryptography;
 using System.ServiceModel.Security;
 using System.Xml.Linq;
 using Terminals.Configuration;
@@ -106,7 +107,7 @@ namespace Terminals.Updates
             if (plainTextElement == null)
                 return;
 
-            plainTextElement.Value = PasswordFunctions2.EncryptPassword(plainTextElement.Value, this.newKey);
+            plainTextElement.Value = this.EncryptMigratedValue(plainTextElement.Value);
         }
 
         internal void UpdateConfigFilePasswords(string fullConfigFileName)
@@ -185,8 +186,15 @@ namespace Terminals.Updates
 
         private string MigratePassword(string oldPassword)
         {
+            if (string.IsNullOrEmpty(oldPassword))
+                return string.Empty;
             string securityPassword = PasswordFunctions.DecryptPassword(oldPassword, this.oldKey);
-            return PasswordFunctions2.EncryptPassword(securityPassword, this.newKey);
+            if (string.IsNullOrEmpty(securityPassword))
+                throw new CryptographicException("Unable to decrypt a non-empty legacy credential.");
+            string encrypted = PasswordFunctions2.EncryptPassword(securityPassword, this.newKey);
+            if (string.IsNullOrEmpty(encrypted))
+                throw new CryptographicException("Unable to encrypt a migrated credential.");
+            return encrypted;
         }
 
         private void MigrateNotEncryptedAttribute(XElement element, string attributeName)
@@ -195,7 +203,7 @@ namespace Terminals.Updates
             if (plainTextAttribute == null)
                 return;
 
-            plainTextAttribute.Value = PasswordFunctions2.EncryptPassword(plainTextAttribute.Value, this.newKey);
+            plainTextAttribute.Value = this.EncryptMigratedValue(plainTextAttribute.Value);
         }
     }
 }

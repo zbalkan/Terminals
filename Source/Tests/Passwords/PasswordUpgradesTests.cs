@@ -82,6 +82,59 @@ namespace Tests.Passwords
             this.AssertNoMasterUpgrade();
         }
 
+        [TestMethod]
+        public void LegacyCredentialTags_RenameOnlyElementsAndPreserveValues()
+        {
+            const string xml = "<Credentials><CredentialSet><Name>Password Domain Username</Name><Password>abc</Password><Username>DomainUser</Username><Domain>PasswordDomain</Domain></CredentialSet></Credentials>";
+            var credential = XDocument.Parse(FilesV2ContentUpgrade.UpdateCredentialXmlTags(xml)).Descendants("CredentialSet").Single();
+            Assert.AreEqual("Password Domain Username", credential.Element("Name").Value);
+            Assert.AreEqual("abc", credential.Element("EncryptedPassword").Value);
+            Assert.AreEqual("DomainUser", credential.Element("EncryptedUserName").Value);
+            Assert.AreEqual("PasswordDomain", credential.Element("EncryptedDomain").Value);
+            Assert.IsNull(credential.Element("Password"));
+        }
+
+        [TestMethod]
+        public void LegacyUpgrade_DestinationCollisionPreservesBothFiles()
+        {
+            string directory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(directory);
+            try
+            {
+                string source = Path.Combine(directory, "legacy.xml");
+                string destination = Path.Combine(directory, "current.xml");
+                File.WriteAllText(source, "legacy");
+                File.WriteAllText(destination, "current");
+                Assert.ThrowsExactly<IOException>(() => V20Upgrade.ValidateDestination(source, destination, false));
+                Assert.AreEqual("legacy", File.ReadAllText(source));
+                Assert.AreEqual("current", File.ReadAllText(destination));
+            }
+            finally { Directory.Delete(directory, true); }
+        }
+
+        [TestMethod]
+        public void LegacyUpgrade_FailedSaveRestoresOriginalAndRetainsBackup()
+        {
+            string directory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(directory);
+            try
+            {
+                string original = Path.Combine(directory, "Terminals.config");
+                string generated = Path.Combine(directory, "Favorites.xml");
+                File.WriteAllText(original, "legacy");
+                Assert.ThrowsExactly<InvalidOperationException>(() => V20Upgrade.ExecuteWithFileBackups(new[] { original, generated }, () =>
+                {
+                    File.WriteAllText(original, "changed");
+                    File.WriteAllText(generated, "generated");
+                    throw new IOException("Simulated failure");
+                }));
+                Assert.AreEqual("legacy", File.ReadAllText(original));
+                Assert.IsFalse(File.Exists(generated));
+                Assert.AreEqual("legacy", File.ReadAllText(Directory.GetFiles(directory, "*.bak").Single()));
+            }
+            finally { Directory.Delete(directory, true); }
+        }
+
         private void AssertNoMasterUpgrade()
         {
             IPersistence persistence = this.RunUpgrade();

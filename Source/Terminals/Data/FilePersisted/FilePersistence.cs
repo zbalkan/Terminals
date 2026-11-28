@@ -72,6 +72,12 @@ namespace Terminals.Data
         private IDataFileWatcher fileWatcher;
         private bool delaySave;
 
+        internal bool StrictFileAccess
+        {
+            get { return this.storedCredentials.StrictFileAccess; }
+            set { this.storedCredentials.StrictFileAccess = value; }
+        }
+
         private readonly FavoritesFileSerializer serializer;
 
         private readonly SerializationContextBuilder contextBuilder;
@@ -198,6 +204,7 @@ namespace Terminals.Data
             catch (Exception exception)
             {
                 Logging.Error("File persistence was unable to load Favorites.xml", exception);
+                if (StrictFileAccess) throw;
                 return new SerializationContext();
             }
             finally
@@ -258,6 +265,7 @@ namespace Terminals.Data
             catch (Exception exception)
             {
                 Logging.Error("File persistence was unable to save Favorites.xml", exception);
+                if (StrictFileAccess) throw;
             }
             finally
             {

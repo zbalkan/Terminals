@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text;
+using System.Xml.Linq;
 using Terminals.Configuration;
 using Terminals.Connections;
 using Terminals.Converters;
@@ -62,13 +62,26 @@ namespace Terminals.Updates
             }
         }
 
-        private static string UpdateCredentialXmlTags(string credentialsXml)
+        internal static string UpdateCredentialXmlTags(string credentialsXml)
         {
-            StringBuilder credentialsText = new StringBuilder(credentialsXml);
-            credentialsText.Replace("Password", "EncryptedPassword");
-            credentialsText.Replace("Username", "EncryptedUserName");
-            credentialsText.Replace("Domain", "EncryptedDomain");
-            return credentialsText.ToString();
+            var document = XDocument.Parse(credentialsXml);
+            foreach (XElement credential in document.Descendants("CredentialSet"))
+            {
+                RenameCredentialElement(credential, "Password", "EncryptedPassword");
+                RenameCredentialElement(credential, "Username", "EncryptedUserName");
+                RenameCredentialElement(credential, "Domain", "EncryptedDomain");
+            }
+            return document.ToString();
+        }
+
+        private static void RenameCredentialElement(XElement credential, string oldName, string newName)
+        {
+            var element = credential.Element(oldName);
+            if (element == null)
+                return;
+            if (credential.Element(newName) != null)
+                throw new InvalidDataException("Credential contains both legacy and current fields: " + oldName);
+            element.Name = newName;
         }
 
         private void UpgradeConfigFile()
@@ -80,9 +93,10 @@ namespace Terminals.Updates
             // we don't have to reload now, because the file watcher is already listening
             settings.ForceReload(); // not identified why, but otherwise master password is lost
             // now already need to have persistence authenticated, otherwise we are working with wrong masterKey
-            bool athenticated = this.persistence.Security.Authenticate(retry => this.prompt);
-            if (athenticated)
-                this.persistence.Initialize();
+            if (!this.persistence.Security.Authenticate(retry => this.prompt))
+                throw new InvalidOperationException("Unable to authenticate migrated persistence.");
+            if (!this.persistence.Initialize())
+                throw new InvalidOperationException("Unable to initialize migrated persistence.");
             this.ImportTagsFromConfigFile();
             this.MoveFavoritesFromConfigFile();
             this.MoveGroupsFromConfigFile();

@@ -35,20 +35,24 @@ namespace Terminals.Updates
             // is lower then the current assembly version, check for config updates
             if (settings.ConfigVersion == null || settings.ConfigVersion < Program.Info.Version)
             {
-                // keep update sequence ordered!
-                IVersionUpgrade[] upgradades = new IVersionUpgrade[]
+                var upgrade = new V20Upgrade(this.settings, this.persistence, this.connectionManager);
+                if (upgrade.NeedExecute())
                 {
-                    new V20Upgrade(this.settings, this.persistence, this.connectionManager)
-                };
-
-                foreach (IVersionUpgrade upgrade in upgradades)
-                {
-                    if (upgrade.NeedExecute())
-                        upgrade.Upgrade();
+                    // The legacy upgrade persists its version only after all data saves succeed.
+                    upgrade.Upgrade();
+                    return;
                 }
 
-                // After all updates change the config version to the current assembly version
-                settings.ConfigVersion = Program.Info.Version;
+                bool previous = settings.StrictFileAccess;
+                settings.StrictFileAccess = true;
+                try
+                {
+                    settings.ConfigVersion = Program.Info.Version;
+                }
+                finally
+                {
+                    settings.StrictFileAccess = previous;
+                }
             }
         }
     }
