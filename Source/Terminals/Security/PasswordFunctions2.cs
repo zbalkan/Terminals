@@ -48,17 +48,32 @@ namespace Terminals.Security
         /// which should be identical to key, which we are able to generate from entered password</param>
         internal static bool MasterPasswordIsValid(string password, string storedMasterPassword)
         {
-            // first part is master password key
-            Tuple<byte[], byte[]> keyParts = SplitEncryptedPassword(storedMasterPassword);
-            // from the second part again first part is salt, second is not encrypted validation key
-            Tuple<byte[], byte[]> validationParts = SplitEncryptedPassword(keyParts.Item2);
-            
-            // empty password check
-            if (string.IsNullOrEmpty(password) && validationParts.Item1.Length == 0)
-                return true;
+            if (string.IsNullOrEmpty(storedMasterPassword))
+                return string.IsNullOrEmpty(password);
+            if (string.IsNullOrEmpty(password))
+                return false;
 
+            byte[] stored;
+            try
+            {
+                stored = Convert.FromBase64String(storedMasterPassword);
+            }
+            catch (FormatException)
+            {
+                return false;
+            }
+
+            // The existing format contains two salts followed by a fixed-size validation key.
+            if (stored.Length != 2 * IV_LENGTH + KEY_LENGTH)
+                return false;
+
+            var keyParts = SplitEncryptedPassword(stored);
+            var validationParts = SplitEncryptedPassword(keyParts.Item2);
             byte[] validationKey = CalculateMasterPasswordKey(password, validationParts.Item1);
-            return validationKey.SequenceEqual(validationParts.Item2);
+            int difference = 0;
+            for (int i = 0; i < KEY_LENGTH; i++)
+                difference |= validationKey[i] ^ validationParts.Item2[i];
+            return difference == 0;
         }
 
         /// <summary>
@@ -100,8 +115,8 @@ namespace Terminals.Security
 
         private static byte[] CalculateMasterPasswordKey(string password, byte[] keySalt)
         {
-            var rfbk2 = new Rfc2898DeriveBytes(password, keySalt, ITERATION_COUNT);
-            return rfbk2.GetBytes(KEY_LENGTH);            
+            using (var rfbk2 = new Rfc2898DeriveBytes(password, keySalt, ITERATION_COUNT))
+                return rfbk2.GetBytes(KEY_LENGTH);
         }
 
         internal static string EncryptPassword(string password, string keyMaterial)

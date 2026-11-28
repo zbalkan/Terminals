@@ -75,6 +75,21 @@ namespace Tests.Passwords
         }
 
         [TestMethod]
+        public void V2MasterPasswordValidation_RejectsMalformedNonEmptyVerifier()
+        {
+            Assert.IsTrue(PasswordFunctions2.MasterPasswordIsValid(string.Empty, string.Empty));
+            foreach (string invalid in new[] { "!", " ", Convert.ToBase64String(new byte[1]), Convert.ToBase64String(new byte[63]), Convert.ToBase64String(new byte[65]) })
+            {
+                Assert.IsFalse(PasswordFunctions2.MasterPasswordIsValid(string.Empty, invalid));
+                Assert.IsFalse(PasswordFunctions2.MasterPasswordIsValid(MASTERPASSWORD, invalid));
+            }
+            string stored = PasswordFunctions2.CalculateStoredMasterPasswordKey(MASTERPASSWORD);
+            Assert.IsFalse(PasswordFunctions2.MasterPasswordIsValid(string.Empty, stored));
+            Assert.IsFalse(PasswordFunctions2.MasterPasswordIsValid("wrong", stored));
+            Assert.IsTrue(PasswordFunctions2.MasterPasswordIsValid(MASTERPASSWORD, stored));
+        }
+
+        [TestMethod]
         public void V2MasterPasswordIsUniqueTest()
         {
             string key1 = CalculateNewMasterPasswordKey(MASTERPASSWORD);
