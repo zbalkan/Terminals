@@ -4,6 +4,9 @@ namespace Terminals.TerminalServices
 {
     public class Session
     {
+        // Native logon identity captured during enumeration; not a user-editable grid field.
+        internal long LogonTime { get; set; }
+
         private bool isTheActiveSession;
 
         public bool IsTheActiveSession

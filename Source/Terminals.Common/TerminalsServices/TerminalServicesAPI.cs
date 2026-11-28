@@ -100,8 +100,12 @@ namespace Terminals.TerminalServices
         public static void ShutdownSystem(TerminalServer server, bool reboot)
         {
             IntPtr handle = WTSOpenServer(server.ServerName);
-            if (handle == IntPtr.Zero) return;
-            try { WTSShutdownSystem(handle, reboot ? WTS_WSD_REBOOT : WTS_WSD_SHUTDOWN); }
+            if (handle == IntPtr.Zero) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+            try
+            {
+                if (!WTSShutdownSystem(handle, reboot ? WTS_WSD_REBOOT : WTS_WSD_SHUTDOWN))
+                    throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+            }
             finally { WTSCloseServer(handle); }
         }
 
@@ -111,6 +115,7 @@ namespace Terminals.TerminalServices
             if (handle == IntPtr.Zero) return false;
             try
             {
+                if (!IsCurrentSession(handle, session)) return false;
                 int response;
                 return WTSSendMessage(handle, session.SessionID, title, checked(title.Length * 2),
                     message, checked(message.Length * 2), style, timeout, out response, wait);
@@ -122,7 +127,10 @@ namespace Terminals.TerminalServices
         {
             IntPtr handle = WTSOpenServer(session.ServerName);
             if (handle == IntPtr.Zero) return false;
-            try { return WTSLogoffSession(handle, session.SessionID, wait); }
+            try
+            {
+                return IsCurrentSession(handle, session) && WTSLogoffSession(handle, session.SessionID, wait);
+            }
             finally { WTSCloseServer(handle); }
         }
 
@@ -161,6 +169,7 @@ namespace Terminals.TerminalServices
                 if (WTSEnumerateSessions(handle, 0, 1, ref buffer, ref count) == 0)
                 {
                     data.Errors.Add("WTSEnumerateSessions failed: " + Marshal.GetLastWin32Error());
+                    data.IsATerminalServer = false;
                     return;
                 }
                 int stride = Marshal.SizeOf(typeof(WTS_SESSION_INFO));
@@ -181,6 +190,7 @@ namespace Terminals.TerminalServices
             {
                 Logging.Error("Enumerate Sessions", ex);
                 data.Errors.Add(ex.Message);
+                data.IsATerminalServer = false;
             }
             finally { if (buffer != IntPtr.Zero) WTSFreeMemory(buffer); }
         }
@@ -212,6 +222,9 @@ namespace Terminals.TerminalServices
                     session.Client.StationName = client.WTSStationName;
                     session.Client.Status = client.WTSStatus;
                     session.Client.UserName = client.WTSUserName;
+                    WTSINFO identity;
+                    if (TryReadSessionInfo(handle, session.SessionID, out identity))
+                        session.LogonTime = identity.LogonTime;
                 }
                 catch (Exception ex)
                 {
@@ -298,6 +311,7 @@ namespace Terminals.TerminalServices
             client.WTSClientName = GetString(handle, id, WTS_INFO_CLASS.WTSClientName);
             client.WTSStationName = GetString(handle, id, WTS_INFO_CLASS.WTSWinStationName);
             client.WTSDomainName = GetString(handle, id, WTS_INFO_CLASS.WTSDomainName);
+            client.WTSUserName = GetString(handle, id, WTS_INFO_CLASS.WTSUserName);
             IntPtr buffer = IntPtr.Zero;
             int length = 0;
             try
@@ -313,6 +327,44 @@ namespace Terminals.TerminalServices
             }
             finally { if (buffer != IntPtr.Zero) WTSFreeMemory(buffer); }
             return client;
+        }
+
+        // WTSSessionInfo returns the documented WTSINFOW layout. The logon time
+        // distinguishes a newly allocated session ID from the selected logon.
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        private struct WTSINFO
+        {
+            public WTS_CONNECTSTATE_CLASS State;
+            public uint SessionId;
+            public uint IncomingBytes, OutgoingBytes, IncomingFrames, OutgoingFrames;
+            public uint IncomingCompressedBytes, OutgoingCompressedBytes;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string WinStationName;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 17)] public string Domain;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 21)] public string UserName;
+            public long ConnectTime, DisconnectTime, LastInputTime, LogonTime, CurrentTime;
+        }
+
+        private static bool TryReadSessionInfo(IntPtr handle, int id, out WTSINFO info)
+        {
+            info = default(WTSINFO);
+            IntPtr buffer = IntPtr.Zero;
+            int bytes = 0;
+            try
+            {
+                if (!WTSQuerySessionInformation(handle, id, WTS_INFO_CLASS.WTSSessionInfo, ref buffer, ref bytes) ||
+                    buffer == IntPtr.Zero || bytes < Marshal.SizeOf(typeof(WTSINFO)))
+                    return false;
+                info = (WTSINFO)Marshal.PtrToStructure(buffer, typeof(WTSINFO));
+                return info.SessionId == (uint)id && info.LogonTime > 0;
+            }
+            finally { if (buffer != IntPtr.Zero) WTSFreeMemory(buffer); }
+        }
+
+        private static bool IsCurrentSession(IntPtr handle, Session session)
+        {
+            WTSINFO current;
+            return session.LogonTime > 0 && TryReadSessionInfo(handle, session.SessionID, out current) &&
+                session.LogonTime == current.LogonTime;
         }
 
         private static string GetString(IntPtr handle, int id, WTS_INFO_CLASS info)
@@ -390,7 +442,9 @@ namespace Terminals.TerminalServices
             WTSIncomingBytes,
             WTSOutgoingBytes,
             WTSIncomingFrames,
-            WTSOutgoingFrames
+            WTSOutgoingFrames,
+            WTSClientInfo,
+            WTSSessionInfo
         }
         //Structure for TS Client IP Address 
         [StructLayout(LayoutKind.Sequential)]
