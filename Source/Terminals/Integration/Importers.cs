@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
-using System.Reflection;
 using System.Text;
 using Terminals.Data;
 using Terminals.Integration.Import.RdcMan;
@@ -82,86 +80,6 @@ namespace Terminals.Integration.Import
                 providers.Add(ImportMuRD.FILE_EXTENSION, new ImportMuRD());
                 providers.Add(ImportRdcMan.FILE_EXTENSION, new ImportRdcMan(this.persistence));
             }
-        }
-
-        /// <summary>
-        /// Disabled because of performance, there is no need to search all libraries,
-        /// because importers are implemented only in Terminals
-        /// </summary>
-        private void LoadImportersFromAssemblies()
-        {
-            if (providers == null)
-            {
-                providers = new Dictionary<string, IImport>();
-                DirectoryInfo dir = new DirectoryInfo(Program.Info.Location);
-                string[] patterns = new string[] { "*.dll", "*.exe" };
-
-                foreach (string pattern in patterns)
-                {
-                    foreach (FileInfo assemblyFile in dir.GetFiles(pattern))
-                    {
-                        LoadAssemblyImporters(assemblyFile.FullName);
-                    }
-                }
-            }
-        }
-
-        private void LoadAssemblyImporters(string assemblyFileFullName)
-        {
-            try
-            {
-                Assembly assembly = Assembly.LoadFile(assemblyFileFullName);
-                if (assembly != null)
-                {
-                    LoadAssemblyImporters(assembly);
-                }
-            }
-            catch (Exception exc) //do nothing
-            {
-                Logging.Error("Error loading Assembly from Bin Folder" + assemblyFileFullName, exc);
-            }
-        }
-
-        private void LoadAssemblyImporters(Assembly assembly)
-        {
-            foreach (Type type in assembly.GetTypes())
-            {
-                LoadAssemblyImporter(type);
-            }
-        }
-
-        private void LoadAssemblyImporter(Type type)
-        {
-            try
-            {
-                if (typeof(IImport).IsAssignableFrom(type) && type.IsClass)
-                {
-                    IImport importer = type.Assembly.CreateInstance(type.FullName) as IImport;
-                    AddImporter(importer);
-                }
-            }
-            catch (Exception exc)
-            {
-                Logging.Error("Error iterating Assemblies for Importer Classes", exc);
-            }
-        }
-
-        private void AddImporter(IImport importer)
-        {
-            if (importer != null)
-            {
-                string extension = importer.KnownExtension.ToLower();
-                if (ShouldAddImporterExtension(extension))
-                {
-                    providers.Add(extension, importer);
-                }
-            }
-        }
-
-        private bool ShouldAddImporterExtension(string extension)
-        {
-            return !String.IsNullOrEmpty(extension) &&
-                   !providers.ContainsKey(extension);
         }
     }
 }

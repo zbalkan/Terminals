@@ -441,7 +441,6 @@
     <Compile Include="Data\DB\GroupLogic.cs" />
     <Compile Include="Data\DB\GroupsLogic.cs" />
     <Compile Include="Data\DB\ConnectionHistory.cs" />
-    <Compile Include="Data\DB\HistoryItemLogic.cs" />
     <Compile Include="Data\DB\SecurityOptionsLogic.cs" />
     <Compile Include="Data\DB\SqlPersistenceLogic.cs" />
     <Compile Include="Data\DB\StoredCredentials.cs" />
