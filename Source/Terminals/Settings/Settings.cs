@@ -13,10 +13,11 @@ namespace Terminals.Configuration
             get
             {
                 string configVersion = GetSection().ConfigVersion;
-                if (configVersion != String.Empty)
-                    return new Version(configVersion);
-
-                return null;
+                if (string.IsNullOrEmpty(configVersion)) return null;
+                Version version;
+                if (!Version.TryParse(configVersion, out version))
+                    throw new System.Configuration.ConfigurationErrorsException("Invalid ConfigVersion; migration cannot proceed.");
+                return version;
             }
 
             set
@@ -556,8 +557,10 @@ namespace Terminals.Configuration
                 if (config != null)
                 {
                     string dsp = config.DefaultSortProperty;
-                    SortProperties prop = (SortProperties)Enum.Parse(typeof(SortProperties), dsp);
-                    return prop;
+                    SortProperties prop;
+                    if (Enum.TryParse(dsp, true, out prop) && Enum.IsDefined(typeof(SortProperties), prop))
+                        return prop;
+                    Logging.Info("Invalid default sort property; using ConnectionName.");
                 }
 
                 return SortProperties.ConnectionName;

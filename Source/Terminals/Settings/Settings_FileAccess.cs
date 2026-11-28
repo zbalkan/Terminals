@@ -10,7 +10,8 @@ using Terminals.Properties;
 using SysConfig = System.Configuration;
 using System.Reflection;
 using System.Windows.Forms;
-using System.Xml;
+using System.Xml.Linq;
+using System.Linq;
 
 namespace Terminals.Configuration
 {
@@ -85,9 +86,28 @@ namespace Terminals.Configuration
 
         private void ConfigFileChanged(object sender, EventArgs e)
         {
-            TerminalsConfigurationSection old = GetSection();
-            ForceReload();
-            var args = ConfigurationChangedEventArgs.CreateFromSettings(old, GetSection());
+            if (delayConfigurationSave || !File.Exists(fileLocations.Configuration))
+                return;
+
+            ConfigurationChangedEventArgs args;
+            try
+            {
+                // A transient or malformed external write must not invoke destructive startup recovery.
+                var previous = Config.GetSection("settings") as TerminalsConfigurationSection;
+                var candidate = OpenConfiguration();
+                var section = candidate.GetSection("settings") as TerminalsConfigurationSection;
+                if (previous == null || section == null)
+                    throw new ConfigurationErrorsException("Missing settings section.");
+                args = ConfigurationChangedEventArgs.CreateFromSettings(previous, section);
+                _config = candidate;
+                ExternalExecutablePaths.Putty = section.PuttyExecutablePath;
+                ExternalExecutablePaths.Pageant = section.PageantExecutablePath;
+            }
+            catch (Exception exception)
+            {
+                Logging.Error("Unable to reload externally changed configuration; retaining last valid settings.", exception);
+                return;
+            }
             FireConfigurationChanged(args);
         }
 
@@ -159,8 +179,14 @@ namespace Terminals.Configuration
         private void Save()
         {
             fileWatcher.StopObservation();
-            Config.Save();
-            fileWatcher.StartObservation();
+            try
+            {
+                Config.Save();
+            }
+            finally
+            {
+                fileWatcher.StartObservation();
+            }
             Debug.WriteLine(String.Format("Terminals.config file saved."));
         }
 
@@ -171,18 +197,8 @@ namespace Terminals.Configuration
             if (String.IsNullOrEmpty(fileLocations.Configuration))
                 throw new InvalidOperationException("Configuration file location is not initialized.");
 
-            try
-            {
-                CreateConfigFileIfNotExist();
-                return OpenConfiguration();
-            }
-            catch (Exception exc) // try to recover the file
-            {
-                Logging.Error("Get Configuration", exc);
-                BackUpConfigFile();
-                SaveDefaultConfigFile();
-                return OpenConfiguration();
-            }
+            CreateConfigFileIfNotExist();
+            return OpenConfiguration();
         }
 
         private void CreateConfigFileIfNotExist()
@@ -212,214 +228,128 @@ namespace Terminals.Configuration
             }
         }
 
-        private void BackUpConfigFile()
-        {
-            if (File.Exists(fileLocations.Configuration))
-            {
-                string backupFileName = GetBackupFileName();
-                // back it up before we do anything
-                File.Copy(fileLocations.Configuration, backupFileName);
-                // now delete it
-                File.Delete(fileLocations.Configuration);
-            }
-        }
-
-        private static string GetBackupFileName()
-        {
-            string newGUID = Guid.NewGuid().ToString();
-            long fileDate = DateTime.Now.ToFileTime();
-            string backupFile = String.Format("Terminals-{1}-{0}.config", newGUID, fileDate);
-            return FileLocations.GetFullPath(backupFile);
-        }
-
         internal void SaveDefaultConfigFile()
         {
             string templateConfigFile = Resources.Terminals;
             File.WriteAllText(fileLocations.Configuration, templateConfigFile);
         }
 
-        private static void MoveAndDeleteFile(string fileName, string tempFileName)
+        // Recover only unambiguous casing differences using the actual configuration schema.
+        // Never remap through Settings setters: those perform I/O and can recursively recover.
+        private static bool NormalizeAttributeNames(XElement element, Type schema)
         {
-            // delete the zerobyte file which is created by default
-            if (File.Exists(tempFileName))
-                File.Delete(tempFileName);
-
-            // move the error file to the temp file
-            File.Move(fileName, tempFileName);
-
-            // if its still hanging around, kill it
-            if (File.Exists(fileName))
-                File.Delete(fileName);
+            if (element == null) return false;
+            var names = schema.GetProperties()
+                .SelectMany(property => property.GetCustomAttributes(typeof(ConfigurationPropertyAttribute), true)
+                    .Cast<ConfigurationPropertyAttribute>())
+                .Select(property => property.Name).Distinct(StringComparer.Ordinal).ToArray();
+            bool changed = false;
+            foreach (XAttribute attribute in element.Attributes().ToArray())
+            {
+                if (attribute.IsNamespaceDeclaration || attribute.Name.Namespace != XNamespace.None ||
+                    names.Contains(attribute.Name.LocalName, StringComparer.Ordinal))
+                    continue;
+                var matches = names.Where(name => string.Equals(name, attribute.Name.LocalName,
+                    StringComparison.OrdinalIgnoreCase)).ToArray();
+                if (matches.Length != 1) continue;
+                if (element.Attribute(matches[0]) != null)
+                    throw new ConfigurationErrorsException("Conflicting configuration attributes: " + attribute.Name);
+                element.Add(new XAttribute(matches[0], attribute.Value));
+                attribute.Remove();
+                changed = true;
+            }
+            return changed;
         }
 
-        private System.Configuration.Configuration ImportConfiguration()
+        private SysConfig.Configuration ImportConfiguration()
         {
-            // get a temp filename to hold the current settings which are failing
-            string tempFile = Path.GetTempFileName();
+            string path = fileLocations.Configuration;
+            string original = File.ReadAllText(path);
+            XDocument document = XDocument.Parse(original, LoadOptions.PreserveWhitespace);
+            XElement root = document.Root == null ? null : document.Root.Element("settings");
+            if (root == null)
+                throw new ConfigurationErrorsException("Missing settings section in " + path);
 
-            if (String.IsNullOrEmpty(fileLocations.Configuration))
-                throw new InvalidOperationException("Configuration file location is not initialized.");
+            bool changed = NormalizeAttributeNames(root, typeof(TerminalsConfigurationSection));
+            foreach (XElement favorite in root.Elements().Where(element =>
+                element.Name == "favorites" || element.Name == "defaultFavorite").Elements("add"))
+                changed |= NormalizeAttributeNames(favorite, typeof(FavoriteConfigurationElement));
 
-            if (fileWatcher != null)
-                fileWatcher.StopObservation();
+            if (!changed)
+                throw new ConfigurationErrorsException("No safe automatic configuration repair is available for " + path);
+
+            string suffix = Guid.NewGuid().ToString("N");
+            string staged = path + ".repair-" + suffix;
+            string backup = path + ".backup-" + suffix;
             try
             {
-                MoveAndDeleteFile(fileLocations.Configuration, tempFile);
-                SaveDefaultConfigFile();
+                document.Save(staged);
+                var map = new ExeConfigurationFileMap { ExeConfigFilename = staged };
+                var candidate = ConfigurationManager.OpenMappedExeConfiguration(map, ConfigurationUserLevel.None);
+                var section = candidate.GetSection("settings") as TerminalsConfigurationSection;
+                if (section == null)
+                    throw new ConfigurationErrorsException("Repaired configuration has no settings section.");
+                // Force the collections to deserialize before replacing the original.
+                section.Favorites.ToList();
+                section.Tags.ToList();
+
+                fileLock.WaitOne();
+                try
+                {
+                    if (File.ReadAllText(path) != original)
+                        throw new IOException("Configuration changed during repair; no replacement was made.");
+                    fileWatcher.StopObservation();
+                    try
+                    {
+                        File.Replace(staged, path, backup);
+                    }
+                    finally
+                    {
+                        fileWatcher.StartObservation();
+                    }
+                }
+                finally
+                {
+                    fileLock.ReleaseMutex();
+                }
+                Logging.Info("Recovered configuration attribute names. Original retained at " + backup);
+                return OpenConfiguration();
             }
             finally
             {
-                if (fileWatcher != null)
-                    fileWatcher.StartObservation();
+                if (File.Exists(staged)) File.Delete(staged);
             }
-            System.Configuration.Configuration c = OpenConfiguration();
-
-            // get a list of the properties on the Settings object (static props)
-            PropertyInfo[] propList = typeof(Settings).GetProperties();
-
-            // read all the xml from the erroring file
-            XmlDocument doc = new XmlDocument();
-            doc.LoadXml(File.ReadAllText(tempFile));
-
-            // get the settings root
-            XmlNode root = doc.SelectSingleNode("/configuration/settings");
-            try
-            {
-                // for each setting's attribute
-                foreach (XmlAttribute att in root.Attributes)
-                {
-                    // scan for the related property if any
-                    try
-                    {
-                        foreach (PropertyInfo info in propList)
-                        {
-                            try
-                            {
-                                if (info.Name.ToLower() == att.Name.ToLower())
-                                {
-                                    // found a matching property, try to set it
-                                    string val = att.Value;
-                                    info.SetValue(null, Convert.ChangeType(val, info.PropertyType), null);
-                                    break;
-                                }
-                            }
-                            catch (Exception exc)
-                            {   // ignore the error
-                                Logging.Error("Remapping Settings Inner", exc);
-                            }
-                        }
-                    }
-                    catch (Exception exc) // ignore the error
-                    {
-                        Logging.Error("Remapping Settings Outer", exc);
-                    }
-                }
-            }
-            catch (Exception exc) // ignore the error
-            {
-                Logging.Error("Remapping Settings Outer Try", exc);
-            }
-
-            XmlNodeList favs = doc.SelectNodes("/configuration/settings/favorites/add");
-            try
-            {
-                foreach (XmlNode fav in favs)
-                {
-                    try
-                    {
-                        FavoriteConfigurationElement newFav = new FavoriteConfigurationElement();
-                        foreach (XmlAttribute att in fav.Attributes)
-                        {
-                            try
-                            {
-                                foreach (PropertyInfo info in newFav.GetType().GetProperties())
-                                {
-                                    try
-                                    {
-                                        if (info.Name.ToLower() == att.Name.ToLower())
-                                        {
-                                            // found a matching property, try to set it
-                                            string val = att.Value;
-                                            if (info.PropertyType.IsEnum)
-                                            {
-                                                info.SetValue(newFav, Enum.Parse(info.PropertyType, val), null);
-                                            }
-                                            else
-                                            {
-                                                info.SetValue(newFav, Convert.ChangeType(val, info.PropertyType), null);
-                                            }
-
-                                            break;
-                                        }
-                                    }
-                                    catch (Exception exc) // ignore the error
-                                    {
-                                        Logging.Error("Remapping Favorites 1", exc);
-                                    }
-                                }
-                            }
-                            catch (Exception exc) // ignore the error
-                            {
-                                Logging.Error("Remapping Favorites 2", exc);
-                            }
-                        }
-
-                        AddFavorite(newFav);
-                    }
-                    catch (Exception exc) // ignore the error
-                    {
-                        Logging.Error("Remapping Favorites 3", exc);
-                    }
-                }
-            }
-            catch (Exception exc) // ignore the error
-            {
-                Logging.Error("Remapping Favorites 4", exc);
-            }
-
-            return c;
         }
 
         private TerminalsConfigurationSection GetSection()
         {
-            // Path initialization is a programming error, not a corrupt config file.
             if (String.IsNullOrEmpty(fileLocations.Configuration))
                 throw new InvalidOperationException("Configuration file location is not initialized.");
 
             try
             {
-                return Config.GetSection("settings") as TerminalsConfigurationSection;
+                var section = Config.GetSection("settings") as TerminalsConfigurationSection;
+                if (section == null)
+                    throw new ConfigurationErrorsException("Missing settings section.");
+                return section;
             }
-            catch (Exception exc)
+            catch (ConfigurationErrorsException exception)
             {
-                if (exc.Message.Contains("telnet"))
-                {
-                    MessageBox.Show("You need to replace telnetrows, telnetcols, telnetfont, telnetbackcolor, "
-                    + "telnettextcolor, telnetcursorcolor with consolerows, consolecols, consolefont, consolebackcolor, "
-                    + "consoletextcolor, consolecursorcolor");
-                    return null;
-                }
-
-                Logging.Error("Telnet Section Failed", exc);
-
+                // Preserve the original on every unsupported or failed repair.
                 try
                 {
-                    // kick into the import routine
-                    System.Configuration.Configuration configuration = ImportConfiguration();
-                    configuration = GetConfiguration();
-                    if (configuration == null)
-                        MessageBox.Show("Terminals was able to automatically upgrade your existing connections.");
-                    return configuration.GetSection("settings") as TerminalsConfigurationSection;
+                    var candidate = ImportConfiguration();
+                    var section = candidate.GetSection("settings") as TerminalsConfigurationSection;
+                    if (section == null)
+                        throw new ConfigurationErrorsException("Missing settings section.");
+                    _config = candidate;
+                    return section;
                 }
-                catch (Exception importException)
+                catch (Exception repairException)
                 {
-                    Logging.Error("Trying to import connections failed", importException);
-#if !DEBUG
-                    string message = string.Format("Terminals was NOT able to automatically upgrade your existing connections.\r\nError:{0}",
-                        importException.Message);
-                    MessageBox.Show(message);
-#endif
-                    return new TerminalsConfigurationSection();
+                    Logging.Error("Configuration could not be safely recovered.", repairException);
+                    throw new ConfigurationErrorsException("Unable to read configuration: " +
+                        fileLocations.Configuration + ". Original file preserved. " + exception.Message, exception);
                 }
             }
         }

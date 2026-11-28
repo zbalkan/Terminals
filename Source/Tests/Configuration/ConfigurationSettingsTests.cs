@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Windows.Forms;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
@@ -93,6 +94,74 @@ namespace Tests
             settings.ConfigurationChanged += args => eventReceived = true;
             mockFileWatch.Raise(watch => watch.FileChanged += null, EventArgs.Empty);
             Assert.IsTrue(eventReceived, "When receiving file changed event, Settings have to fire configuration changed");
+        }
+
+        [TestMethod]
+        public void FileWatch_InvalidExternalWrite_PreservesLastValidSettingsAndFile()
+        {
+            settings.PreferredSshClient = "WindowsOpenSSH";
+            string path = settings.FileLocations.Configuration;
+            string original = File.ReadAllText(path);
+            bool eventReceived = false;
+            settings.ConfigurationChanged += args => eventReceived = true;
+            const string invalid = "<configuration><settings";
+            try
+            {
+                File.WriteAllText(path, invalid);
+                mockFileWatch.Raise(watch => watch.FileChanged += null, EventArgs.Empty);
+                Assert.IsFalse(eventReceived);
+                Assert.AreEqual(invalid, File.ReadAllText(path));
+                Assert.AreEqual("WindowsOpenSSH", settings.PreferredSshClient);
+            }
+            finally
+            {
+                File.WriteAllText(path, original);
+                settings.ForceReload();
+            }
+        }
+
+        [TestMethod]
+        public void LegacyAttributeCasing_RepairsKnownNamesAndPreservesTypedValues()
+        {
+            string path = settings.FileLocations.Configuration;
+            string original = File.ReadAllText(path);
+            string legacy = original.Replace("<settings>", "<settings configversion=\"4.0.1\" DEFAULTSORTPROPERTY=\"Protocol\" puttygenExecutablePath=\"C:\\Tools\\puttygen.exe\">");
+            Assert.AreNotEqual(original, legacy);
+            try
+            {
+                File.WriteAllText(path, legacy);
+                settings.ForceReload();
+                Assert.AreEqual(new Version(4, 0, 1), settings.ConfigVersion);
+                Assert.AreEqual(SortProperties.Protocol, settings.DefaultSortProperty);
+                Assert.AreEqual(@"C:\Tools\puttygen.exe", settings.PuttygenExecutablePath);
+            }
+            finally
+            {
+                File.WriteAllText(path, original);
+                settings.ForceReload();
+                foreach (string backup in Directory.GetFiles(Path.GetDirectoryName(path), Path.GetFileName(path) + ".backup-*"))
+                    File.Delete(backup);
+            }
+        }
+
+        [TestMethod]
+        public void UnknownConfigurationAttribute_FailsWithoutReplacingOriginal()
+        {
+            string path = settings.FileLocations.Configuration;
+            string original = File.ReadAllText(path);
+            string invalid = original.Replace("<settings>", "<settings unknownFutureAttribute=\"preserve me\">");
+            Assert.AreNotEqual(original, invalid);
+            try
+            {
+                File.WriteAllText(path, invalid);
+                Assert.ThrowsExactly<System.Configuration.ConfigurationErrorsException>(() => settings.ForceReload());
+                Assert.AreEqual(invalid, File.ReadAllText(path));
+            }
+            finally
+            {
+                File.WriteAllText(path, original);
+                settings.ForceReload();
+            }
         }
 
         [TestMethod]
