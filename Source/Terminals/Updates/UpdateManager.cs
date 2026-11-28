@@ -24,40 +24,19 @@ namespace Terminals.Updates
         {
             using (var client = new WebClient())
             {
-                // Try to enable TLS1.2. If the operating system does not support, then we won't be able to connect to Github which requires it.
-                var oldValue = ServicePointManager.SecurityProtocol;
-                ServicePointManager.SecurityProtocol = oldValue | (SecurityProtocolType)3072; // 3072 = System.Net.SecurityProtocolType.Tls12
-
-                const string agent = "Mozilla/5.0 (compatible; MSIE 10.0; Windows NT 6.2; WOW64; Trident / 6.0)";
+                string agent = "Terminals/" + Program.Info.Version;
                 client.Headers.Add("Accept", "application/json");
                 client.Headers.Add("User-Agent", agent);
-                var releases = client.DownloadString(Settings.Default.ReleasesUrl);
-
-                ServicePointManager.SecurityProtocol = oldValue;
-                return releases;
+                return client.DownloadString(Settings.Default.ReleasesUrl);
             }
         }
 
         /// <summary>
         /// Check for available application updates.
         /// </summary>
-        internal Task<ReleaseInfo> CheckForUpdates(bool automaticallyUpdate)
+        internal Task<ReleaseInfo> CheckForUpdates()
         {
-            return Task<ReleaseInfo>.Factory.StartNew(autoUpdate => this.PerformCheck((bool)autoUpdate), automaticallyUpdate);
-        }
-
-        private ReleaseInfo PerformCheck(bool automaticallyUpdate)
-        {
-            ReleaseInfo downLoaded = this.CheckForPublishedRelease(Program.Info.Version);
-
-            // todo the automatic updates point to wrong URL this feature is not working
-            bool autoUpdate = automaticallyUpdate; // obtain from command line arguments
-            if (autoUpdate)
-            {
-                // DownloadLatestRelease();
-            }
-
-            return downLoaded;
+            return Task.Run(() => this.CheckForPublishedRelease(Program.Info.Version));
         }
 
         internal ReleaseInfo CheckForPublishedRelease(Version currentVersion)
@@ -74,7 +53,7 @@ namespace Terminals.Updates
         }
 
         /// <summary>
-        /// check codeplex's rss feed to see if we have a new release available.
+        /// Check the configured JSON release feed for a newer version.
         /// Returns not null info about obtained current release.
         /// ReleaseInfo.NotAvailable in a case, new version was not checked or current version is the latest.
         /// </summary>
@@ -84,27 +63,27 @@ namespace Terminals.Updates
             if (!checksFile.ShouldCheckForUpdate)
                 return ReleaseInfo.NotAvailable;
 
-            ReleaseInfo downLoaded = this.DownLoadLatestReleaseInfo(currentVersion);
+            ReleaseInfo release = this.ReadLatestReleaseInfo(currentVersion);
             checksFile.WriteLastCheck();
-            return downLoaded;
+            return release;
         }
 
-        private ReleaseInfo DownLoadLatestReleaseInfo(Version currentVersion)
+        private ReleaseInfo ReadLatestReleaseInfo(Version currentVersion)
         {
             string downloaded = this.readReleases();
             Release[] feed = JsonConvert.DeserializeObject<Release[]>(downloaded);
 
             if (feed != null)
             {
-                Release newvestRssItem = SelectNewvestRssItem(feed, currentVersion);
-                if (newvestRssItem != null)
-                    return new ReleaseInfo(newvestRssItem.Published, newvestRssItem.Version.ToString());
+                Release newestRelease = SelectNewestRelease(feed, currentVersion);
+                if (newestRelease != null)
+                    return new ReleaseInfo(newestRelease.Published, newestRelease.Version.ToString());
             }
 
             return ReleaseInfo.NotAvailable;
         }
 
-        private static Release SelectNewvestRssItem(Release[] feed, Version currentVersion)
+        private static Release SelectNewestRelease(Release[] feed, Version currentVersion)
         {
             return feed.Where(item => item.Version > currentVersion)
                        .OrderByDescending(selected => selected.Version)

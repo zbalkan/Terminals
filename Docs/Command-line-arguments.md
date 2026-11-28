@@ -17,7 +17,7 @@ NOTE: "favsfile" and "cred" switches are new in version 3.0 CTP and aren't prese
 | console | c | Connect to the console. |
 | machine | v | Quick connect to machine via RDP on default port  (this switch matches mstsc.exe's parameter). |
 | fullscreen | f | Run terminals in Full Screen mode at startup. |
-| AutomaticallyUpdate | au | Enable Automatic Updates. Checks for updates during application start. |
+| AutomaticallyUpdate | au | Deprecated compatibility switch; has no effect. Release notifications are checked independently at startup. |
 | reuse | r | Force single instance application, even if the option isn't set in application options. |
 
 

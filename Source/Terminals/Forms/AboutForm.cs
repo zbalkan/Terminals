@@ -26,11 +26,6 @@ namespace Terminals
             ExternalLinks.ShowReleasePage();
         }
 
-        private void LinkLabel4_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
-        {
-            ExternalLinks.OpenAuthorPage();
-        }
-
         private void AboutForm_Load(object sender, EventArgs e)
         {
             this.titleLabel.Text += string.Format("({0})", Program.Info.Description);

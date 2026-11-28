@@ -445,7 +445,7 @@ namespace Terminals
         private void CheckForNewRelease()
         {
             var updateManager = new UpdateManager();
-            Task<ReleaseInfo> downloadTask = updateManager.CheckForUpdates(false);
+            Task<ReleaseInfo> downloadTask = updateManager.CheckForUpdates();
             downloadTask.ContinueWith(this.CheckForNewRelease, TaskScheduler.FromCurrentSynchronizationContext());
         }
 

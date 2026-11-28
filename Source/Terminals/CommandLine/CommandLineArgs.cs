@@ -35,8 +35,8 @@ namespace Terminals.CommandLine
         public string favoritesFile;
 
         [DataMember]
-        [Argument(ArgumentType.AtMostOnce, LongName = "AutomaticallyUpdate", ShortName = "au", HelpText = "Enable Automatic Updates")]
-        public bool AutomaticallyUpdate;
+        [Argument(ArgumentType.AtMostOnce, LongName = "AutomaticallyUpdate", ShortName = "au", HelpText = "Deprecated compatibility switch; has no effect.")]
+        public bool AutomaticallyUpdate; // Retained for legacy command lines and forwarded arguments.
 
         [DataMember]
         [Argument(ArgumentType.AtMostOnce, LongName="console", ShortName="c", HelpText = "Connect to the console")]

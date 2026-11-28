@@ -9,10 +9,10 @@ using Tests.FilePersisted;
 namespace Tests
 {
     /// <summary>
-    /// Check for new release to be able parse release rss feeds, to be able to download and unpack the update package.
+    /// Check JSON release notifications without downloading an update package.
     /// Expected implementation of UpdateManager:
     /// - the update check file is written after all checks
-    /// - release shouldn't be reported only, if there is a release with newer version, than current
+    /// - a release is reported only if its version is newer than the current version
     /// - new release should be reported once per day only
     /// </summary>
     [TestClass]
@@ -32,10 +32,10 @@ namespace Tests
         }
 
         /// <summary>
-        /// in debug there is never a newer version, because it is checked by build date
+        /// A current version does not produce a newer-release notification.
         /// </summary>
         [TestMethod]
-        public void CurrentBuild_CheckForCodeplexRelease_ReturnsNotAvailable()
+        public void CurrentBuild_CheckForPublishedRelease_ReturnsNotAvailable()
         {
             this.currentVersion = new Version(4, 0, 0);
             ReleaseInfo checkResult = this.RunUpdateCheck();
@@ -45,7 +45,7 @@ namespace Tests
         }
 
         [TestMethod]
-        public void OldestBuildDate_CheckForCodeplexRelease_ReturnsValidRelease()
+        public void OldestBuildDate_CheckForPublishedRelease_ReturnsValidRelease()
         {
             this.currentVersion = new Version(1, 0, 0);
             ReleaseInfo checkResult = this.RunUpdateCheck();
@@ -55,7 +55,7 @@ namespace Tests
         }
 
         [TestMethod]
-        public void TodayCheckedDate_CheckForCodeplexRelease_DoesnotUpdateCheckDate()
+        public void TodayCheckedDate_CheckForPublishedRelease_DoesnotUpdateCheckDate()
         {
             var previousCheck = DateTime.UtcNow.Date;
             File.WriteAllText(FileLocations.LastUpdateCheck, previousCheck.ToString(CultureInfo.InvariantCulture));
@@ -66,9 +66,17 @@ namespace Tests
             Assert.AreEqual(lastNoticed.Date, previousCheck.Date, "Last update check date wasn't saved");
         }
 
+        [TestMethod]
+        public void FailedReleaseDownload_DoesNotRecordSuccessfulCheck()
+        {
+            var updateManager = new UpdateManager(() => { throw new System.Net.WebException("Unavailable"); });
+            Assert.AreEqual(ReleaseInfo.NotAvailable, updateManager.CheckForPublishedRelease(this.currentVersion));
+            Assert.IsFalse(File.Exists(FileLocations.LastUpdateCheck));
+        }
+
         private ReleaseInfo RunUpdateCheck()
         {
-            const string CreateRss = @"
+            const string ReleaseJson = @"
 [
 {
     ""name"": ""Title"",
@@ -77,7 +85,7 @@ namespace Tests
 }
 ]";
 
-            var updateManager = new UpdateManager(() => CreateRss);
+            var updateManager = new UpdateManager(() => ReleaseJson);
             return updateManager.CheckForPublishedRelease(this.currentVersion);
         }
 

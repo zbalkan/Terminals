@@ -794,14 +794,6 @@
     <Compile Include="Updates\PasswordsV2Update.cs" />
     <Compile Include="Updates\Release.cs" />
     <Compile Include="Updates\ReleaseInfo.cs" />
-    <Compile Include="Updates\TerminalsUpdates.cs">
-      <DependentUpon>TerminalsUpdates.xsd</DependentUpon>
-    </Compile>
-    <Compile Include="Updates\TerminalsUpdates.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>TerminalsUpdates.xsd</DependentUpon>
-    </Compile>
     <Compile Include="Updates\UpdateChecksFile.cs" />
     <Compile Include="Updates\UpdateManager.cs" />
     <Compile Include="Updates\UpdateConfig.cs" />
@@ -1495,7 +1487,6 @@
     <None Include="Resources\Refresh.gif" />
     <None Include="Resources\server-administrator-icon.png" />
     <None Include="Resources\server_network.gif" />
-    <Content Include="Updates\TerminalsUpdates.xml" />
     <None Include="Resources\star.png" />
     <None Include="Resources\ShowPanel.PNG" />
     <None Include="Resources\tag_blue_delete.png" />
@@ -1509,18 +1500,6 @@
     <Content Include="Terminals.log4net.config">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <None Include="Updates\TerminalsUpdates.xsc">
-      <DependentUpon>TerminalsUpdates.xsd</DependentUpon>
-    </None>
-    <None Include="Updates\TerminalsUpdates.xsd">
-      <Generator>MSDataSetGenerator</Generator>
-      <LastGenOutput>TerminalsUpdates.Designer.cs</LastGenOutput>
-      <SubType>Designer</SubType>
-      <CustomToolNamespace>Terminals.Updates</CustomToolNamespace>
-    </None>
-    <None Include="Updates\TerminalsUpdates.xss">
-      <DependentUpon>TerminalsUpdates.xsd</DependentUpon>
-    </None>
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\TabControl\TabControl.csproj">

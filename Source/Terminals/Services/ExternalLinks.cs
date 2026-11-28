@@ -20,15 +20,6 @@ namespace Terminals.Services
             get { return Program.Resources.GetString("TerminalsURL"); }
         }
 
-        internal static void ShowWinPCapPage()
-        {
-            const string MESSAGE = "It appears that WinPcap is not installed.  In order to use this feature within Terminals you must first install that product.  Do you wish to visit the download location right now?";
-            if (MessageBox.Show(MESSAGE, "Download WinPcap?", MessageBoxButtons.OKCancel) == DialogResult.OK)
-            {
-                OpenPath("http://www.winpcap.org/install/default.htm");
-            }
-        }
-
         internal static void AskIfShowReleasePage(Settings settings, ReleaseInfo releaseInfo)
         {
             string message = string.Format("Version:{0}\r\nPublished:{1}\r\nDo you want to show the Terminals home page?",
@@ -44,11 +35,6 @@ namespace Terminals.Services
         internal static void ShowReleasePage()
         {
             OpenPath(TerminalsReleasesUrl);
-        }
-
-        internal static void OpenAuthorPage()
-        {
-            OpenPath("http://weblogs.asp.net/rchartier/");
         }
 
         internal static void OpenLogsFolder()
