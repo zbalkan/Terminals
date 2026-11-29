@@ -301,11 +301,28 @@ jobs:
           files=(distribution/*)
           [[ ${#zip[@]} -eq 1 && ${#exe[@]} -eq 1 && ${#files[@]} -eq 2 ]]
           [[ -f "${zip[0]}" && -s "${zip[0]}" && -f "${exe[0]}" && -s "${exe[0]}" ]]
+      - name: Check out exact build source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          path: release-source
+      - name: Archive exact project source
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$(git -C release-source rev-parse HEAD)" == "$GITHUB_SHA" ]]
+          archive="$PWD/distribution/Terminals-source-${GITHUB_SHA}.zip"
+          git -C release-source archive --format=zip --prefix=Terminals-source/ --output="$archive" "$GITHUB_SHA"
+          unzip -tq "$archive"
+          unzip -p "$archive" Terminals-source/LICENSE.md | cmp - release-source/LICENSE.md
+          unzip -p "$archive" Terminals-source/THIRD-PARTY-NOTICES.txt | cmp - release-source/THIRD-PARTY-NOTICES.txt
+          echo "Archived project source at $GITHUB_SHA"
       - name: Generate and verify release file checksums
         shell: bash
         working-directory: distribution
         run: |
-          sha256sum Terminals_v*.zip TerminalsSetup_*.exe > SHA256SUMS.txt
+          sha256sum Terminals_v*.zip TerminalsSetup_*.exe Terminals-source-*.zip > SHA256SUMS.txt
           sha256sum --check --strict SHA256SUMS.txt
           cat SHA256SUMS.txt
       - name: Upload Validated Distribution
