@@ -77,7 +77,7 @@ $payload = @(& (Join-Path $PSScriptRoot 'PackageFiles.ps1') |
     })
 $matchedPackages = @()
 foreach ($package in ($packages | Sort-Object Key)) {
-    $matches = @()
+    $matchedPayloadPaths = @()
     foreach ($file in (Get-ChildItem -LiteralPath $package.Directory -Filter '*.dll' -Recurse -File)) {
         $candidates = @($payload | Where-Object { $_.Name -ieq $file.Name })
         if ($candidates.Count -eq 0) { continue }
@@ -86,10 +86,10 @@ foreach ($package in ($packages | Sort-Object Key)) {
             if ($candidate.Sha256 -ne $hash) { continue }
             $relative = [IO.Path]::GetRelativePath($package.Directory, $file.FullName).Replace('\', '/')
             $candidate.Origins += "$($package.Key):$relative"
-            $matches += $candidate.Path
+            $matchedPayloadPaths += $candidate.Path
         }
     }
-    if ($matches.Count -eq 0) { continue }
+    if ($matchedPayloadPaths.Count -eq 0) { continue }
 
     $destination = Join-Path $evidence $package.Key
     New-Item -ItemType Directory -Path $destination -Force | Out-Null
@@ -132,7 +132,7 @@ foreach ($package in ($packages | Sort-Object Key)) {
         Repository = if ($null -ne $repository) { $repository.GetAttribute('url') } else { $null }
         RepositoryCommit = if ($null -ne $repository) { $repository.GetAttribute('commit') } else { $null }
         LegalFiles = @($legalPaths | Sort-Object)
-        Payload = @($matches | Sort-Object -Unique)
+        Payload = @($matchedPayloadPaths | Sort-Object -Unique)
     }
     $matchedPackages += $entry
     Write-Host "$($entry.Package): license=$($entry.LicenseType):$($entry.License); copyright=$($entry.Copyright); repository=$($entry.Repository); repository commit=$($entry.RepositoryCommit); license URL=$($entry.LicenseUrl); legal files=$($entry.LegalFiles -join ', '); payload=$($entry.Payload -join ', ')"
