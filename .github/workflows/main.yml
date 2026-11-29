@@ -186,6 +186,15 @@ jobs:
       - name: Verify Generated MSTSC COM Wrappers
         shell: pwsh
         run: ./Build/Test-MstscWrappers.ps1
+      - name: Collect distribution dependency evidence
+        shell: pwsh
+        run: ./Build/Write-DistributionEvidence.ps1
+      - name: Upload distribution dependency evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: terminals-dependency-evidence-attempt-${{ github.run_attempt }}
+          path: Build/Output/DependencyEvidence/
+          if-no-files-found: error
       - name: Verify Packaging Idempotency
         shell: pwsh
         run: ./Build/Test-PackagingIdempotency.ps1
