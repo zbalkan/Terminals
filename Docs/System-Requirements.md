@@ -1,31 +1,31 @@
 # System requirements
 
-## Operation system
-First and foremost you will need a Windows machine with at least Windows XP.  I have heard of people testing Terminals with Wine on non-Windows machines but most of what has been done locks us to good old Microsoft.
+## Windows and .NET Framework
 
-## Version 2.0
+Terminals targets .NET Framework 4.8.1 and the maintained desktop executable is built for x86. Use a currently supported Windows desktop environment that supports .NET Framework 4.8.1, with the x86 runtime and native components available. The automated build and packaging environment is Windows Server 2022; this does not certify every Windows edition or architecture for interactive use.
 
-**.NET Framework**:
-Because this project is based on .NET framework, you will need to install .NET runtime first. At least .NET framework 3.5 is required. You can download it from Microsoft sites:
-[x86 Redist Package](http://go.microsoft.com/fwlink/?LinkId=70848)
-[x64 Redist Package](http://go.microsoft.com/fwlink/?LinkId=70849)
-Select other languages then English here:
-[.NET Framework 3.5](http://www.microsoft.com/download/en/details.aspx?id=22)
+See Microsoft's [framework and Windows compatibility matrix](https://learn.microsoft.com/en-us/dotnet/framework/install/versions-and-dependencies) and [installation guidance](https://learn.microsoft.com/en-us/dotnet/framework/install/on-windows-and-server). Install the 4.8.1 runtime if it is not already present. Neither distribution installs the runtime. Windows XP and earlier .NET Framework versions are not supported by this build. Windows on Arm and Wine are not qualified.
 
-**Remote desktop client (RDP client)**
-Since Terminals 1.9, RDP connections require RDP Client 6 or higher to work correctly.
-No other remote control tool has to be installed. This version doesn't support RDP 8 protocol.
+## Optional feature prerequisites
 
-The RDP6 client comes with native installations of Windows Vista and above and can be downloaded for other operating Systems from the following links:
-* [Terminal Services Client 6.0 update for Windows Server 2003 (KB925876)](http://www.microsoft.com/downloads/details.aspx?FamilyId=CC148041-577F-4201-B62C-D71ADC98ADB1)
-* [Terminal Services Client 6.0 update for Windows Server 2003, x64-based versions (KB925876)](http://www.microsoft.com/downloads/details.aspx?FamilyId=43C0EAE9-6B64-428F-A9DC-F97F5A1B4493)
-* [Terminal Services Client 6.0 update for Windows XP (KB925876)](http://www.microsoft.com/downloads/details.aspx?FamilyId=26F11F0C-0D18-4306-ABCF-D4F18C8F5DF9)
-* [Terminal Services Client 6.0 update for Windows XP, x64-based versions (KB925876)](http://www.microsoft.com/downloads/details.aspx?FamilyId=160CE316-BF2B-48D0-A035-E2ABBC55D8E8)
+| Feature | Prerequisite |
+|---|---|
+| RDP | Windows Remote Desktop ActiveX control (`mstscax.dll`), registered and available to the x86 application. Terminals ships generated managed interop wrappers, not the Windows control itself. |
+| SSH and Telnet (PuTTY) | Independently installed [PuTTY](https://www.chiark.greenend.org.uk/~sgtatham/putty/). Pageant and PuTTYgen are optional. Password entry is interactive; stored passwords are not passed on the command line. |
+| SSH (Windows OpenSSH) | Windows OpenSSH client (`ssh.exe`) installed or enabled. |
+| VNC | Independently installed TightVNC, UltraVNC, TigerVNC or RealVNC viewer. See the [viewer configuration documentation](https://github.com/zbalkan/Terminals/blob/master/Docs/External-VNC-Viewers.md). |
+| Citrix | Independently installed Citrix Workspace with an appropriate account/store configuration. See the [Workspace documentation](https://github.com/zbalkan/Terminals/blob/master/Docs/Citrix-Workspace.md). |
+| Packet capture | Compatible [Npcap](https://npcap.com/) driver and user-mode library available to an x86 process; capture permissions depend on driver installation and configuration. Npcap is not bundled. Obtain it separately and comply with its [license](https://npcap.com/oem/). |
+| SQL persistence | An accessible, compatible SQL Server instance and appropriate database permissions. File persistence does not require SQL Server. |
 
-## Version 3.0 (under development):
+Legacy VMRC, RAS, embedded ICA and HTTP connection launch functionality have been retired. External clients remain subject to their own licenses and supported operating systems. Do not install obsolete clients solely to use older favorites.
 
-* .NET 4.0 is required: [http://www.microsoft.com/en-us/download/details.aspx?id=17718](http://www.microsoft.com/en-us/download/details.aspx?id=17718)
-* Also RDP 8 is supported:
-	* Not necessary 
-	* Not available for Windows XP
-	* [http://blogs.msdn.com/b/rds/archive/2012/10/23/rdp-8-0-update-for-windows-7-sp1-released-to-web.aspx](http://blogs.msdn.com/b/rds/archive/2012/10/23/rdp-8-0-update-for-windows-7-sp1-released-to-web.aspx)
+## Installation and data
+
+The Inno installer requires administrative privileges and uses user-profile data storage. The portable ZIP uses portable data storage; extract it to a writable directory. Back up existing favorites, groups, credentials and configuration before upgrading. The installer refuses legacy MSI installations and destinations containing portable Data directories. Uninstall the old MSI only after securing a backup; no automatic MSI-to-Inno data migration is provided.
+
+See [packaging and transition safeguards](https://github.com/zbalkan/Terminals/blob/master/Docs/Inno-packaging-transition.md).
+
+## Licensing
+
+See the accompanying LICENSE.md for the project's existing license. Third-party libraries retain their respective licenses. Obtain external clients separately; the distribution does not include their installers or the Npcap driver.

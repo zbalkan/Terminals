@@ -1178,6 +1178,14 @@
       <LastGenOutput>SQLPersistence.cs</LastGenOutput>
       <SubType>Designer</SubType>
     </None>
+    <Content Include="..\..\LICENSE.md">
+      <Link>LICENSE.md</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\Docs\System-Requirements.md">
+      <Link>System-Requirements.md</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="..\..\Resources\Images\Thumbs\certmgr.msc.jpg">
       <Link>Thumbs\certmgr.msc.jpg</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

@@ -1,5 +1,7 @@
 # Authoritative distribution payload for portable ZIP and Inno Setup EXE.
 @(
+    "LICENSE.md",
+    "System-Requirements.md",
     "AxInterop.MSTSCLib.dll",
     "MSTSCLib.dll",
     "de\ZedGraph.resources.dll",
