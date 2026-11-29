@@ -83,7 +83,7 @@ namespace Terminals.Wizard
                 command.Thumbnail = controlPanelImage;
                 string thumbName = FileLocations.FormatThumbFileName(file.Name);
 
-                Icon[] fileIcons = IconHandler.IconHandler.IconsFromFile(file.FullName, IconHandler.IconSize.Small);
+                Icon[] fileIcons = Terminals.Wizard.ExecutableIcons.LoadSmall(file.FullName);
                 if (fileIcons != null && fileIcons.Length > 0)
                 {
                     SaveIcon(fileIcons[0], thumbName);
@@ -108,8 +108,7 @@ namespace Terminals.Wizard
 
         private static void AddMmcCommands(SpecialCommandConfigurationElementCollection commands)
         {
-            Icon[] iconsList = IconHandler.IconHandler.IconsFromFile(Path.Combine(SystemRoot.FullName, "mmc.exe"),
-                IconHandler.IconSize.Small);
+            Icon[] iconsList = Terminals.Wizard.ExecutableIcons.LoadSmall(Path.Combine(SystemRoot.FullName, "mmc.exe"));
             Random rnd = new Random();
             FileLocations.EnsureImagesDirectory();
 
@@ -151,7 +150,7 @@ namespace Terminals.Wizard
         {
             const string REG_EDIT_EXE = "regedt32.exe";
             string regEditFile = Path.Combine(SystemRoot.FullName, REG_EDIT_EXE);
-            Icon[] regeditIcons = IconHandler.IconHandler.IconsFromFile(regEditFile, IconHandler.IconSize.Small);
+            Icon[] regeditIcons = Terminals.Wizard.ExecutableIcons.LoadSmall(regEditFile);
             var command = new SpecialCommandConfigurationElement("Registry Editor");
             
             if (regeditIcons != null && regeditIcons.Length > 0)

@@ -1166,6 +1166,7 @@
       <DependentUpon>IntroForm.cs</DependentUpon>
     </Compile>
     <Compile Include="Wizard\MMC\MMCFile.cs" />
+    <Compile Include="Wizard\ExecutableIcons.cs" />
     <Compile Include="Wizard\PasswordStrength.cs" />
     <Compile Include="Wizard\SpecialCommandsWizard.cs" />
     <None Include="app.config">

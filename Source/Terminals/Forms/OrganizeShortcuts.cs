@@ -124,7 +124,7 @@ namespace Terminals
         {
             try
             {
-                Icon[] IconsList = IconHandler.IconHandler.IconsFromFile(this.executableTextBox.Text, IconHandler.IconSize.Small);
+                Icon[] IconsList = Terminals.Wizard.ExecutableIcons.LoadSmall(this.executableTextBox.Text);
                 if (IconsList != null && IconsList.Length > 0)
                 {
                     this.iconPicturebox.Image = IconsList[0].ToBitmap();
