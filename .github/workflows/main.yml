@@ -218,6 +218,9 @@ jobs:
           name: terminals-dependency-evidence-attempt-${{ github.run_attempt }}
           path: Build/Output/DependencyEvidence/
           if-no-files-found: error
+      - name: Verify distribution notices against restored evidence
+        shell: pwsh
+        run: ./Build/Test-DistributionNotices.ps1
       - name: Verify Packaging Idempotency
         shell: pwsh
         run: ./Build/Test-PackagingIdempotency.ps1
