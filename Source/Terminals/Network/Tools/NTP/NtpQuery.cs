@@ -11,13 +11,14 @@ namespace Terminals.Network.NTP
     internal static class NtpQuery
     {
         internal const int TimeoutMilliseconds = 4000;
+        internal const string DefaultTimeServer = "pool.ntp.org";
         private const int PacketLength = 48;
         private const ulong NtpEpochTicks = 599266080000000000UL;
 
         internal static string NormalizeHost(string host)
         {
             if (string.IsNullOrWhiteSpace(host))
-                return Unified.Network.SNTP.NTPClient.DefaultTimeServer;
+                return DefaultTimeServer;
             host = host.Trim();
             if (host.Length > 253 || host.IndexOfAny(new[] { '/', '\\', ' ', '\t', '\r', '\n' }) >= 0)
                 throw new ArgumentException("Enter a valid NTP server hostname or IP address.", nameof(host));

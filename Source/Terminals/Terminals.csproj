@@ -866,6 +866,7 @@
       <DependentUpon>ServerComboBox.cs</DependentUpon>
     </Compile>
     <Compile Include="Network\Tools\NTP\NtpQuery.cs" />
+    <Compile Include="Network\Tools\WhoIs\WhoisQuery.cs" />
     <Compile Include="Network\Tools\NTP\NetworkTime.cs">
       <SubType>UserControl</SubType>
     </Compile>

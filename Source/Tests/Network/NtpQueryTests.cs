@@ -35,7 +35,7 @@ namespace Tests.Network
         [TestMethod]
         public void EmptyHostUsesConfiguredDefault()
         {
-            Assert.AreEqual(Unified.Network.SNTP.NTPClient.DefaultTimeServer, NtpQuery.NormalizeHost(" "));
+            Assert.AreEqual(NtpQuery.DefaultTimeServer, NtpQuery.NormalizeHost(" "));
         }
 
         [TestMethod]

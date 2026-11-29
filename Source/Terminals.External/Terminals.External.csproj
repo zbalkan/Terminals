@@ -62,10 +62,7 @@
     <Compile Include="Unified\Encryption\Encryptor.cs" />
     <Compile Include="Unified\Encryption\EncryptTransformer.cs" />
     <Compile Include="Unified\Encryption\Hash.cs" />
-    <Compile Include="Unified\Network\NTPClient.cs" />
     <Compile Include="Unified\Serialization\Serialize.cs" />
-    <Compile Include="WhoisResolver.cs" />
-    <Compile Include="WhoisQuery.cs" />
   </ItemGroup>
   <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

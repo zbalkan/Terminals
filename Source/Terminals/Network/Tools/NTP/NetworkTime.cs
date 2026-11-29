@@ -83,7 +83,7 @@ namespace Terminals.Network.NTP
 
         private void NetworkTime_Load(object sender, EventArgs e)
         {
-            TimeServerTextBox.Text = Unified.Network.SNTP.NTPClient.DefaultTimeServer;
+            TimeServerTextBox.Text = NtpQuery.DefaultTimeServer;
         }
     }
 }
