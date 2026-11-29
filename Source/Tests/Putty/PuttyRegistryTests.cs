@@ -1,4 +1,6 @@
-﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
+using System;
+using Microsoft.Win32;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Terminals.Plugins.Putty;
 
 namespace Tests.Putty
@@ -6,15 +8,32 @@ namespace Tests.Putty
     [TestClass]
     public class PuttyRegistryTests
     {
-        // TODO These registry integration tests will be removed.
-        [Ignore]
         [TestMethod]
-        public void LoadSessions()
+        public void LoadSessions_MissingKey_ReturnsEmpty()
         {
-            var puttyRegistry = new PuttyRegistry();
-            var result = puttyRegistry.GetSessions();
-            // session names arent case sensitive and are unique
-            Assert.IsNotNull(result);
+            string path = @"Software\Terminals.Tests." + Guid.NewGuid().ToString("N");
+            Assert.AreEqual(0, PuttyRegistry.GetSessions(Registry.CurrentUser, path).Length);
+        }
+
+        [TestMethod]
+        public void LoadSessions_IsolatedRegistryKey_ReturnsSortedSubkeys()
+        {
+            string path = @"Software\Terminals.Tests." + Guid.NewGuid().ToString("N");
+            try
+            {
+                using (RegistryKey root = Registry.CurrentUser.CreateSubKey(path))
+                {
+                    using (root.CreateSubKey("Zulu")) { }
+                    using (root.CreateSubKey("Alpha")) { }
+                    using (root.CreateSubKey("Beta")) { }
+                }
+                CollectionAssert.AreEqual(new[] { "Alpha", "Beta", "Zulu" },
+                    PuttyRegistry.GetSessions(Registry.CurrentUser, path));
+            }
+            finally
+            {
+                Registry.CurrentUser.DeleteSubKeyTree(path, false);
+            }
         }
     }
 }

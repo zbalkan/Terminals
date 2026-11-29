@@ -9,7 +9,12 @@ namespace Terminals.Plugins.Putty
 
         public string[] GetSessions()
         {
-            using (var sessionsHive = Registry.CurrentUser.OpenSubKey(HIVE))
+            return GetSessions(Registry.CurrentUser, HIVE);
+        }
+
+        internal static string[] GetSessions(RegistryKey root, string path)
+        {
+            using (var sessionsHive = root.OpenSubKey(path))
             {
                 if (null != sessionsHive)
                 {
