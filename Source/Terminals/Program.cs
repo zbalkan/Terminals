@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Resources;
 using System.Threading;
@@ -200,7 +201,7 @@ namespace Terminals
         {
             var commandline = new CommandLineArgs();
             String[] cmdLineArgs = Environment.GetCommandLineArgs();
-            Parser.ParseArguments(cmdLineArgs, commandline);
+            CommandLineParser.ParseArguments(cmdLineArgs.Skip(1), commandline, Console.Error.WriteLine);
             settings.FileLocations.AssignCustomFileLocations(commandline.configFile,
                 commandline.favoritesFile, commandline.credentialsFile);
             return commandline;

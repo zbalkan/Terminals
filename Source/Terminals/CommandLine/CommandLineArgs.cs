@@ -12,48 +12,33 @@ namespace Terminals.CommandLine
     public class CommandLineArgs
     {
         [DataMember]
-        [Argument(ArgumentType.AtMostOnce, HelpText = "URL to quick connect to.")]
         public string url;
 
         [DataMember]
-        [Argument(ArgumentType.AtMostOnce, LongName = "favs", HelpText = "Favorite list to quick connect to.")]
         public string favs;
 
         [DataMember]
-        [Argument(ArgumentType.AtMostOnce, LongName = "config",
-            HelpText = "Path to the config file to use. Defaults to the standard Terminals.config")]
         public string configFile;
 
         [DataMember]
-        [Argument(ArgumentType.AtMostOnce, LongName = "cred",
-            HelpText = "Path to the credentials file to use. Defaults to the standard Credentials.xml")]
         public string credentialsFile;
 
         [DataMember]
-        [Argument(ArgumentType.AtMostOnce, LongName = "favsfile", ShortName = "ff",
-            HelpText = "Path to the favorites and groups file to use. Defaults to the standard favorites.xml")]
         public string favoritesFile;
 
         [DataMember]
-        [Argument(ArgumentType.AtMostOnce, LongName = "AutomaticallyUpdate", ShortName = "au", HelpText = "Deprecated compatibility switch; has no effect.")]
         public bool AutomaticallyUpdate; // Retained for legacy command lines and forwarded arguments.
 
         [DataMember]
-        [Argument(ArgumentType.AtMostOnce, LongName="console", ShortName="c", HelpText = "Connect to the console")]
         public bool console;
 
         [DataMember]
-        [Argument(ArgumentType.AtMostOnce, ShortName="v", HelpText = "Quick connect machine to match mstsc.exe's parameter")]
         public string machine;
 
         [DataMember]
-        [Argument(ArgumentType.AtMostOnce, LongName = "fullscreen", ShortName = "f",
-            HelpText = "Run terminals in Full Screen mode at startup")]
         public bool fullscreen;
 
         [DataMember]
-        [Argument(ArgumentType.AtMostOnce, LongName = "reuse", ShortName = "r", 
-            HelpText = "Enforces start application in single instance mode. If defined, overrides the application option")]
         public bool reuse;
 
 

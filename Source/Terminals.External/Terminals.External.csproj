@@ -48,7 +48,6 @@
     <Compile Include="..\Terminals\Properties\Common.AssemblyInfo.cs">
       <Link>Properties\Common.AssemblyInfo.cs</Link>
     </Compile>
-    <Compile Include="CommandLineArguments.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Render\Office2007BlackColorTable.cs" />
     <Compile Include="Render\Office2007BlueColorTable.cs" />

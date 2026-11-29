@@ -494,6 +494,7 @@
     <Compile Include="Network\Services\CommandLineServer.cs" />
     <Compile Include="Network\Services\CommandLineService.cs" />
     <Compile Include="CommandLine\CommandLineArgs.cs" />
+    <Compile Include="CommandLine\CommandLineParser.cs" />
     <Compile Include="Configuration\SpecialCommandConfigurationElement.cs" />
     <Compile Include="Configuration\SpecialCommandConfigurationElementCollection.cs" />
     <Compile Include="Configuration\FavoriteAliasConfigurationElement.cs" />
