@@ -44,7 +44,6 @@
     "EntityFramework.dll",
     "EntityFramework.SqlServer.dll",
     "FluentValidation.dll",
-    "ICSharpCode.SharpZipLib.dll",
     "log4net.dll",
     "Newtonsoft.Json.dll",
     "PacketDotNet.dll",
