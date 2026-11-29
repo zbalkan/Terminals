@@ -1,7 +1,6 @@
 using System;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using NetTools;
 
 namespace Terminals.Network
 {
@@ -34,9 +33,10 @@ namespace Terminals.Network
                 // Retain the existing MagicPacket format and broadcast behavior.
                 var result = await Task.Run(() =>
                 {
-                    var packet = new MagicPacket(mac);
-                    int sent = packet.WakeUp();
-                    return new { Sent = sent, Address = packet.macAddress };
+                    string address;
+                    byte[] packet = WakeOnLanPacket.Create(mac, out address);
+                    int sent = WakeOnLanPacket.Send(packet);
+                    return new { Sent = sent, Address = address };
                 });
                 if (IsDisposed || Disposing || version != generation) return;
                 ResultsLabel.Text = string.Format("{0} bytes sent to {1}", result.Sent, result.Address);

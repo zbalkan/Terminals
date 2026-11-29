@@ -692,6 +692,7 @@
     </Compile>
     <Compile Include="Network\Tools\TraceRoute\TraceRouteHopData.cs" />
     <Compile Include="Network\Tools\WMI\PivotDataTable.cs" />
+    <Compile Include="Network\Tools\WakeOnLanPacket.cs" />
     <Compile Include="Network\Tools\WakeOnLan.cs">
       <SubType>UserControl</SubType>
     </Compile>
