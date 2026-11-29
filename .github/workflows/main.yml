@@ -120,6 +120,29 @@ jobs:
           "TERMINALS_VSTEST_PATH=$vstest" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           Write-Host "Using pinned VSTest from: $vstest"
           # The pinned executable prints its version when tests run. /version is not supported.
+      - name: Inspect CodePages assembly identities
+        if: matrix.suite == 'file-and-general'
+        shell: pwsh
+        run: |
+          . ./Build/Get-MSTestAdapter.ps1
+          $adapter = Get-MSTestAdapter
+          $roots = @(
+            'Build/Output/Release',
+            'Source/Tests/bin/Release',
+            (Split-Path -Parent $env:TERMINALS_VSTEST_PATH),
+            $adapter.DirectoryName
+          )
+          foreach ($root in $roots) {
+            Write-Host "CodePages evidence root: $root"
+            foreach ($file in (Get-ChildItem -LiteralPath $root -Filter System.Text.Encoding.CodePages.dll -Recurse -File)) {
+              $identity = [Reflection.AssemblyName]::GetAssemblyName($file.FullName).FullName
+              $hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash
+              Write-Host "$($file.FullName): $identity; file version=$($file.VersionInfo.FileVersion); SHA256=$hash"
+            }
+            Get-ChildItem -LiteralPath $root -Filter '*.config' -Recurse -File |
+              Select-String -Pattern 'System.Text.Encoding.CodePages' -Context 0,2 |
+              ForEach-Object { Write-Host $_ }
+          }
       - name: Validate Test Discovery Partition
         if: matrix.suite == 'file-and-general'
         timeout-minutes: 10
