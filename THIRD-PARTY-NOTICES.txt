@@ -9,12 +9,29 @@ not replacements for, the upstream notices.
 
 PacketDotNet MPL-2.0 covered-source reference:
 https://github.com/dotpcap/packetnet/tree/690707ce56d6e9c266daf6236c4f76ac5035334c
-ZedGraph LGPL-2.1 source reference (version tag):
+ZedGraph LGPL-2.1 source references:
 https://github.com/ZedGraph/ZedGraph/tree/235c5adef2afac54b40b97dbc8f10cb5ace8b52d
-These libraries are distributed as separate DLLs. No additional restrictions
-are imposed on exercising the rights granted by their respective licenses.
-Correspondence of the ZedGraph tag to the actual packaged binaries and the
-required source distribution arrangements must be established before release.
+https://github.com/ZedGraph/ZedGraph/tree/034c6a6212ad04e3beeadf4388cdd9f69cc82a81
+The ZedGraph 5.2.1 library and all 13 resource assemblies identify the second
+revision in their product version. The first revision is its immediate
+successor, tagged v5.2.1, containing version, release-note and packaging
+changes. The tagged library source is supplied with the release artifacts;
+the difference between source metadata and binary revision is recorded here.
+PacketDotNet's source archive uses the revision recorded in its package
+metadata and binary. Source archives are provided alongside the distributions:
+PacketDotNet-source-690707ce56d6e9c266daf6236c4f76ac5035334c.zip
+ZedGraph-source-235c5adef2afac54b40b97dbc8f10cb5ace8b52d.zip
+The source archives retain the upstream publicly tracked strong-name key pairs
+(packetnet.snk and source/zedgraphkey.snk) to preserve assembly identity
+when rebuilding the libraries. Strong naming is not publisher authentication
+or a security trust boundary. These are not confidential Authenticode keys.
+See https://learn.microsoft.com/dotnet/standard/library-guidance/strong-naming .
+These libraries are distributed as separate DLLs. Recipients may modify the
+LGPL-covered library for their own use and reverse engineer the combined work
+for debugging such modifications, as provided by LGPL-2.1 section 6.
+No additional restrictions are imposed on exercising the rights granted by
+their respective licenses. Source correspondence and replaceability have not
+been established by independent rebuild and runtime testing.
 This notice file does not establish full redistribution clearance; exact
 packaged legal files, in-tree legacy source/assets and generated COM wrapper
 terms require separate review. External clients and Npcap are not bundled.
@@ -3231,7 +3248,9 @@ That's all there is to it!
 
 
 ========================================================================
-Embedded source: Command Line Argument Parser
+Historical source attribution: Command Line Argument Parser (retired)
+The legacy parser source is no longer included in the current build. The
+original notice is retained as historical attribution pending final review.
 Source: https://github.com/zbalkan/Terminals/blob/eac633e7e74599b74ab05146c0c9dc3f5128a931/Source/Terminals.External/CommandLineArguments.cs
 Original license header (comment delimiters removed):
 
@@ -3290,14 +3309,27 @@ Command Line Argument Parser
    10.That all rights not expressly granted to you in this license are reserved.
 
 ========================================================================
-Other embedded source attribution (provenance review incomplete)
+Retained embedded source and historical attribution (provenance review incomplete)
 
 TabControl: source references the CodeProject article 13902, TabStrips - A
 TabControl in the Visual Studio 2005 way. Assembly copyright: 2006.
-IconHandler: Gil Schmidt; source refers to CodeGuru article c4261.
-MagicPaket: (c)2003 M. Kruppa.
+Historical IconHandler (retired): Gil Schmidt; source refers to CodeGuru article c4261.
+Historical MagicPaket (retired): (c)2003 M. Kruppa.
 Office 2007 Renderer: Phil Wright, ComponentFactory.
-NTPClient: Copyright (C)2001 Valer BOCAN; all rights reserved; source refers
-to CodeGuru article c4207. The original disclaimer is retained in source.
+Historical NTPClient (retired): Copyright (C)2001 Valer BOCAN; all rights
+reserved; source refers to CodeGuru article c4207. The original disclaimer
+remains in the historical repository revision.
+Historical WhoisResolver (retired): Copyright (C) 2002, The KPD-Team.
+Original source: https://github.com/zbalkan/Terminals/blob/4ff0c621501e0aa01e78ffbe514c7e2aaf15a18a/Source/Terminals.External/WhoisResolver.cs
 These attributions identify historical source references; they are not a
 substitute for verification of the applicable original redistribution terms.
+
+========================================================================
+Artwork attribution: FamFamFam Silk Icons
+Mark James
+Original project: http://www.famfamfam.com/lab/icons/silk/
+License: Creative Commons Attribution 2.5
+https://creativecommons.org/licenses/by/2.5/
+Source: https://github.com/markjames/famfamfam-silk-icons/tree/ae40eb194a6e4e86ad64d677611868c3d22d3c2a
+Identical icon blobs were identified in the Terminals, TabControl and RDP
+plugin resource directories. Other artwork remains subject to review.

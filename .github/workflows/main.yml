@@ -318,11 +318,45 @@ jobs:
           unzip -p "$archive" Terminals-source/LICENSE.md | cmp - release-source/LICENSE.md
           unzip -p "$archive" Terminals-source/THIRD-PARTY-NOTICES.txt | cmp - release-source/THIRD-PARTY-NOTICES.txt
           echo "Archived project source at $GITHUB_SHA"
+      - name: Check out PacketDotNet source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: dotpcap/packetnet
+          ref: 690707ce56d6e9c266daf6236c4f76ac5035334c
+          persist-credentials: false
+          path: packetnet-source
+      - name: Check out tagged ZedGraph library source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: ZedGraph/ZedGraph
+          ref: 235c5adef2afac54b40b97dbc8f10cb5ace8b52d
+          persist-credentials: false
+          path: zedgraph-source
+      - name: Archive pinned third-party library sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          packetnet=690707ce56d6e9c266daf6236c4f76ac5035334c
+          zedgraph=235c5adef2afac54b40b97dbc8f10cb5ace8b52d
+          [[ "$(git -C packetnet-source rev-parse HEAD)" == "$packetnet" ]]
+          [[ "$(git -C zedgraph-source rev-parse HEAD)" == "$zedgraph" ]]
+          packet_archive="$PWD/distribution/PacketDotNet-source-${packetnet}.zip"
+          zed_archive="$PWD/distribution/ZedGraph-source-${zedgraph}.zip"
+          git -C packetnet-source archive --format=zip --prefix=PacketDotNet-source/ --output="$packet_archive" "$packetnet"
+          # Include the library and its build inputs, not unrelated legacy NuGet/MSBuild binaries.
+          git -C zedgraph-source archive --format=zip --prefix=ZedGraph-source/ --output="$zed_archive" "$zedgraph" License-LGPL.txt README.md source
+          unzip -tq "$packet_archive"
+          unzip -tq "$zed_archive"
+          unzip -p "$packet_archive" PacketDotNet-source/LICENSE | cmp - packetnet-source/LICENSE
+          unzip -p "$zed_archive" ZedGraph-source/License-LGPL.txt | cmp - zedgraph-source/License-LGPL.txt
+          unzip -p "$packet_archive" PacketDotNet-source/PacketDotNet/PacketDotNet.csproj >/dev/null
+          unzip -p "$zed_archive" ZedGraph-source/source/ZedGraph/ZedGraph.csproj >/dev/null
+          echo "Archived pinned PacketDotNet and tagged ZedGraph library sources"
       - name: Generate and verify release file checksums
         shell: bash
         working-directory: distribution
         run: |
-          sha256sum Terminals_v*.zip TerminalsSetup_*.exe Terminals-source-*.zip > SHA256SUMS.txt
+          sha256sum Terminals_v*.zip TerminalsSetup_*.exe Terminals-source-*.zip PacketDotNet-source-*.zip ZedGraph-source-*.zip > SHA256SUMS.txt
           sha256sum --check --strict SHA256SUMS.txt
           cat SHA256SUMS.txt
       - name: Upload Validated Distribution
