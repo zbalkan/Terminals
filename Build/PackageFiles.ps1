@@ -1,6 +1,7 @@
 # Authoritative distribution payload for portable ZIP and Inno Setup EXE.
 @(
     "LICENSE.md",
+    "THIRD-PARTY-NOTICES.txt",
     "System-Requirements.md",
     "AxInterop.MSTSCLib.dll",
     "MSTSCLib.dll",
