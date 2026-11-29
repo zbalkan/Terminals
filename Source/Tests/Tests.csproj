@@ -127,6 +127,7 @@
     <Compile Include="Network\WakeOnLanPacketTests.cs" />
     <Compile Include="ExecutableIconsTests.cs" />
     <Compile Include="CommandLineParserTests.cs" />
+    <Compile Include="XmlSerializationTests.cs" />
     <Compile Include="Network\WhoisQueryTests.cs" />
     <Compile Include="Network\WmiServiceCommandTests.cs" />
     <Compile Include="Network\DnsLookupTests.cs" />

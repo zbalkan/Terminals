@@ -1,4 +1,3 @@
-
 using System;
 using System.IO;
 using System.Text;
@@ -6,81 +5,46 @@ using System.Xml.Serialization;
 
 namespace Unified
 {
+    // Preserve the historical public overloads, XML encoding, stream ownership
+    // and strict/forgiving error contracts while sharing the implementation.
     public class Serialize
     {
         public static object DeSerializeXML(MemoryStream memStream, Type type, bool ThrowException)
         {
-            object local2;
+            if (memStream.Position > 0 && memStream.CanSeek)
+                memStream.Position = 0;
 
-            if (memStream.Position > (long)0 && memStream.CanSeek)
-            {
-                memStream.Position = (long)0;
-            }
-
-            try
-            {
-                XmlSerializer xmlSerializer = new XmlSerializer(type);
-                local2 = xmlSerializer.Deserialize(memStream);
-            }
-            catch
-            {
-                local2 = null;
-                if (ThrowException)
-                    throw;
-            }
-
-            return local2;
+            return DeserializeCore(() => new XmlSerializer(type), () => memStream, false, ThrowException);
         }
 
         public static object DeSerializeXML(MemoryStream memStream, Type type)
         {
-            object local2;
-
-            if (memStream.Position > (long)0 && memStream.CanSeek)
-            {
-                memStream.Position = (long)0;
-            }
-
-            try
-            {
-                XmlSerializer xmlSerializer = new XmlSerializer(type);
-                local2 = xmlSerializer.Deserialize(memStream);
-            }
-            catch (Exception)
-            {
-                local2 = null;
-            }
-
-            return local2;
+            return DeSerializeXML(memStream, type, false);
         }
 
         public static byte[] SerializeXMLAsBytes(object request)
         {
-            using (MemoryStream stm = SerializeXML(request))
-            {
-                return stm == null ? null : stm.ToArray();
-            }
+            using (MemoryStream stream = SerializeXML(request))
+                return stream == null ? null : stream.ToArray();
         }
 
         public static void SerializeXMLToDisk(object request, string Filename)
         {
-            var xmlSerializer = new XmlSerializer(request.GetType());
-            SerializeXMLToDisk(request, Filename, xmlSerializer);
+            SerializeXMLToDisk(request, Filename, new XmlSerializer(request.GetType()));
         }
 
         public static void SerializeXMLToDisk(object request, string Filename, XmlAttributeOverrides attributes)
         {
-            var xmlSerializer = new XmlSerializer(request.GetType(), attributes);
-            SerializeXMLToDisk(request, Filename, xmlSerializer);
+            SerializeXMLToDisk(request, Filename, new XmlSerializer(request.GetType(), attributes));
         }
 
         public static void SerializeXMLToDisk(object request, string Filename, XmlSerializer xmlSerializer)
         {
-            if (System.IO.File.Exists(Filename))
-                System.IO.File.Delete(Filename);
-
-            string serialized = SerializeXMLAsString(request, xmlSerializer);
-            System.IO.File.WriteAllText(Filename, serialized, Encoding.UTF8);
+            // Keep the existing file-write contract; changing persistence policy
+            // is outside this consolidation.
+            if (File.Exists(Filename))
+                File.Delete(Filename);
+            File.WriteAllText(Filename, SerializeXMLAsString(request, xmlSerializer), Encoding.UTF8);
         }
 
         public static string SerializeXMLAsString(object request)
@@ -90,55 +54,41 @@ namespace Unified
 
         public static string SerializeXMLAsString(object request, XmlSerializer serializer)
         {
-            using (MemoryStream stm = SerializeXML(request, serializer))
-            {
-                return stm == null ? null : Encoding.UTF8.GetString(stm.ToArray());
-            }
+            using (MemoryStream stream = SerializeXML(request, serializer))
+                return stream == null ? null : Encoding.UTF8.GetString(stream.ToArray());
         }
 
         public static MemoryStream SerializeXML(object request)
         {
-            var xmlSerializer = new XmlSerializer(request.GetType());
-            return SerializeXML(request, xmlSerializer);
+            return SerializeXML(request, new XmlSerializer(request.GetType()));
         }
 
         public static MemoryStream SerializeXML(object request, Type type, bool ThrowException)
         {
-            MemoryStream memoryStream2;
-
-            try
-            {
-                XmlSerializer xmlSerializer = new XmlSerializer(type);
-                MemoryStream memoryStream1 = new MemoryStream();
-                xmlSerializer.Serialize(memoryStream1, request);
-                memoryStream2 = memoryStream1;
-            }
-            catch
-            {
-                memoryStream2 = null;
-                if (ThrowException) 
-                    throw;
-            }
-
-            return memoryStream2;
+            return SerializeCore(request, () => new XmlSerializer(type), ThrowException);
         }
 
         public static MemoryStream SerializeXML(object request, XmlSerializer xmlSerializer)
         {
-            MemoryStream memoryStream2;
+            return SerializeCore(request, () => xmlSerializer, false);
+        }
 
+        private static MemoryStream SerializeCore(object request, Func<XmlSerializer> createSerializer, bool throwException)
+        {
+            MemoryStream stream = null;
             try
             {
-                MemoryStream memoryStream1 = new MemoryStream();
-                xmlSerializer.Serialize(memoryStream1, request);
-                memoryStream2 = memoryStream1;
+                XmlSerializer serializer = createSerializer();
+                stream = new MemoryStream();
+                serializer.Serialize(stream, request);
+                return stream;
             }
             catch (Exception)
             {
-                memoryStream2 = null;
+                if (stream != null) stream.Dispose();
+                if (throwException) throw;
+                return null;
             }
-
-            return memoryStream2;
         }
 
         public static object DeserializeXMLFromDisk(string Filename, Type type)
@@ -148,40 +98,20 @@ namespace Unified
 
         public static object DeserializeXMLFromDisk(string Filename, Type type, XmlAttributeOverrides attributes)
         {
-            var xmlSerializer = new XmlSerializer(type, attributes);
-            return DeserializeXMLFromDisk(Filename, type, xmlSerializer);
+            return DeserializeXMLFromDisk(Filename, type, new XmlSerializer(type, attributes));
         }
 
         public static object DeserializeXMLFromDisk(string Filename, Type type, XmlSerializer xmlSerializer)
         {
-            if (File.Exists(Filename))
-            {
-                string contents = File.ReadAllText(Filename);
-                return DeSerializeXML(contents, xmlSerializer);
-            }
-
-            return Activator.CreateInstance(type);
+            return File.Exists(Filename)
+                ? DeSerializeXML(File.ReadAllText(Filename), xmlSerializer)
+                : Activator.CreateInstance(type);
         }
 
         public static object DeSerializeXML(string envelope, Type type, bool ThrowException)
         {
-            object local2;
-            try
-            {
-                XmlSerializer xmlSerializer = new XmlSerializer(type);
-                MemoryStream memoryStream = new MemoryStream(Encoding.UTF8.GetBytes(envelope));
-                object local1 = xmlSerializer.Deserialize(memoryStream);
-                memoryStream.Close();
-                local2 = local1;
-            }
-            catch
-            {
-                local2 = null;
-                if (ThrowException) 
-                    throw;
-            }
-
-            return local2;
+            return DeserializeCore(() => new XmlSerializer(type),
+                () => new MemoryStream(Encoding.UTF8.GetBytes(envelope)), true, ThrowException);
         }
 
         public static object DeSerializeXML(string envelope, Type type)
@@ -191,21 +121,29 @@ namespace Unified
 
         public static object DeSerializeXML(string envelope, XmlSerializer xmlSerializer)
         {
-            object local2;
+            return DeserializeCore(() => xmlSerializer,
+                () => new MemoryStream(Encoding.UTF8.GetBytes(envelope)), true, false);
+        }
+
+        private static object DeserializeCore(Func<XmlSerializer> createSerializer,
+            Func<MemoryStream> createStream, bool ownsStream, bool throwException)
+        {
+            MemoryStream stream = null;
             try
             {
-
-                MemoryStream memoryStream = new MemoryStream(Encoding.UTF8.GetBytes(envelope));
-                object local1 = xmlSerializer.Deserialize(memoryStream);
-                memoryStream.Close();
-                local2 = local1;
+                XmlSerializer serializer = createSerializer();
+                stream = createStream();
+                return serializer.Deserialize(stream);
             }
             catch (Exception)
             {
-                local2 = null;
+                if (throwException) throw;
+                return null;
             }
-
-            return local2;
+            finally
+            {
+                if (ownsStream && stream != null) stream.Dispose();
+            }
         }
     }
 }
