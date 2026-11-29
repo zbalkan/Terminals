@@ -33,6 +33,33 @@ foreach ($package in $legacy.packages.package) {
     if (-not (Test-Path -LiteralPath $directory -PathType Container)) {
         throw "Restored packages.config package not found: $key"
     }
+    # packages.config restores do not necessarily expose a loose nuspec.
+    # The same version is also restored by PackageReference in Tests. Use that
+    # cache only if the actual legacy DLL and cached DLL have identical bytes.
+    $nuspecs = @(Get-ChildItem -LiteralPath $directory -Filter '*.nuspec' -File)
+    if ($nuspecs.Count -eq 0) {
+        $cachePath = "$($package.id.ToLowerInvariant())/$($package.version)"
+        $cache = @($assets.packageFolders.Keys | ForEach-Object {
+            Join-Path $_ $cachePath
+        } | Where-Object {
+            (Test-Path -LiteralPath $_ -PathType Container) -and
+            @(Get-ChildItem -LiteralPath $_ -Filter '*.nuspec' -File).Count -eq 1
+        } | Select-Object -First 1)
+        if ($cache.Count -ne 1) { throw "No metadata cache found for legacy package: $key" }
+        $legacyDlls = @(Get-ChildItem -LiteralPath $directory -Filter '*.dll' -Recurse -File)
+        if ($legacyDlls.Count -eq 0) { throw "No DLLs restored for legacy package: $key" }
+        foreach ($dll in $legacyDlls) {
+            $relative = [IO.Path]::GetRelativePath([IO.Path]::GetFullPath($directory), $dll.FullName)
+            $cachedDll = Join-Path $cache[0] $relative
+            if (-not (Test-Path -LiteralPath $cachedDll -PathType Leaf) -or
+                (Get-FileHash -LiteralPath $dll.FullName -Algorithm SHA256).Hash -ne
+                (Get-FileHash -LiteralPath $cachedDll -Algorithm SHA256).Hash) {
+                throw "Legacy and PackageReference cache DLLs differ: $key/$relative"
+            }
+        }
+        Write-Host "Using identical restored PackageReference cache for legacy metadata: $key"
+        $directory = $cache[0]
+    }
     $packages += [pscustomobject]@{ Key = $key; Directory = [IO.Path]::GetFullPath($directory) }
 }
 
@@ -108,7 +135,7 @@ foreach ($package in ($packages | Sort-Object Key)) {
         Payload = @($matches | Sort-Object -Unique)
     }
     $matchedPackages += $entry
-    Write-Host "$($entry.Package): license=$($entry.LicenseType):$($entry.License); copyright=$($entry.Copyright); repository=$($entry.Repository); legal files=$($entry.LegalFiles -join ', '); payload=$($entry.Payload -join ', ')"
+    Write-Host "$($entry.Package): license=$($entry.LicenseType):$($entry.License); copyright=$($entry.Copyright); repository=$($entry.Repository); repository commit=$($entry.RepositoryCommit); license URL=$($entry.LicenseUrl); legal files=$($entry.LegalFiles -join ', '); payload=$($entry.Payload -join ', ')"
     if ($entry.LegalFiles.Count -eq 0) { Write-Host "  No packaged legal text found; upstream license/notice review required." }
 }
 foreach ($entry in $payload) {
