@@ -1,7 +1,13 @@
 # Exercise fail-closed Inno Setup preflight on an isolated Windows runner.
-param([string]$InstallerPath = (Join-Path $PSScriptRoot 'Output/TerminalsSetup_4.0.1.exe'),
+param([string]$InstallerPath,
       [string]$LogDirectory = (Join-Path $PSScriptRoot 'Output/InstallerLogs'))
 $ErrorActionPreference = 'Stop'
+if (-not $InstallerPath) {
+    $info = Get-Content -LiteralPath (Join-Path $PSScriptRoot '../Source/Terminals/Properties/Common.AssemblyInfo.cs') -Raw
+    if ($info -notmatch 'AssemblyVersion\("([^"]+)"\)') { throw 'AssemblyVersion not found' }
+    $version = $Matches[1] -replace '\.\*$', ''
+    $InstallerPath = Join-Path $PSScriptRoot "Output/TerminalsSetup_$version.exe"
+}
 if (-not (Test-Path -LiteralPath $InstallerPath -PathType Leaf)) { throw "Missing installer: $InstallerPath" }
 New-Item -ItemType Directory -Path $LogDirectory -Force | Out-Null
 $setup = [IO.Path]::GetFullPath($InstallerPath)

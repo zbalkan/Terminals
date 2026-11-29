@@ -298,6 +298,13 @@ jobs:
           files=(distribution/*)
           [[ ${#zip[@]} -eq 1 && ${#exe[@]} -eq 1 && ${#files[@]} -eq 2 ]]
           [[ -f "${zip[0]}" && -s "${zip[0]}" && -f "${exe[0]}" && -s "${exe[0]}" ]]
+      - name: Generate and verify release file checksums
+        shell: bash
+        working-directory: distribution
+        run: |
+          sha256sum Terminals_v*.zip TerminalsSetup_*.exe > SHA256SUMS.txt
+          sha256sum --check --strict SHA256SUMS.txt
+          cat SHA256SUMS.txt
       - name: Upload Validated Distribution
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
