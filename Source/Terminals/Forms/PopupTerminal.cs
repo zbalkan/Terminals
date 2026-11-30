@@ -36,6 +36,16 @@ namespace Terminals
             this.Text = tabControlItem.Title;
         }
 
+        internal bool HasConnection(Connection connection)
+        {
+            return this.filter.SelectedConnection == connection;
+        }
+
+        internal TerminalTabControlItem FindCaptureManagerTab()
+        {
+            return this.filter.FindCaptureManagerTab();
+        }
+
         internal bool HasFavorite(IFavorite updated)
         {
             return this.SelectedOriginFavorite != null && this.SelectedOriginFavorite.StoreIdEquals(updated);
@@ -45,7 +55,8 @@ namespace Terminals
         {
             if (this.SelectedOriginFavorite != null)
                 this.Text = this.SelectedOriginFavorite.Name;
-            this.tabControl1.Items[0].Title = this.Text;
+            if (this.tabControl1.SelectedItem != null)
+                this.tabControl1.SelectedItem.Title = this.Text;
         }
 
         private void PopupTerminal_Load(object sender, EventArgs e)
@@ -66,7 +77,7 @@ namespace Terminals
         private void CloseTimer_Tick(object sender, EventArgs e)
         {
             IConnection connection = this.filter.SelectedConnection;
-            if (connection != null && !connection.Connected)
+            if (connection != null && !connection.Connected && !(connection is Connection pending && pending.ConnectionPending))
             {
                 this.closeTimer.Stop();
                 this.Close();
@@ -94,12 +105,9 @@ namespace Terminals
             }
 
             TerminalTabControlItem activeTab = this.tabControl1.SelectedItem as TerminalTabControlItem;
-            this.mainTabsControler.UnRegisterPopUp(this);
+            this.mainTabsControler?.UnRegisterPopUp(this);
             if (activeTab != null)
-            {
-                // doesnt metter yet. Nobody closes connections
-                this.tabControl1.CloseTab(activeTab);
-            }
+                this.tabControl1.ForceCloseTab(activeTab);
         }
 
         private void CaptureToolStripButton_Click(object sender, EventArgs e)

@@ -13,7 +13,7 @@ $projects = @($projectFiles | ForEach-Object {
 # Check components with direct WinForms bases and the custom visual bases in this repository.
 # Data classes, render helpers and runtime-generated ToolStripMenuItems
 # are not stand-alone design-surface controls; only compiled sources are checked.
-$visualBases = 'Form|UserControl|ContainerControl|Control|Panel|Button|TextBox|ComboBox|ToolStripContainer|TabControlItem|BaseStyledPanel'
+$visualBases = 'Form|UserControl|ContainerControl|Control|Panel|Button|TextBox|ComboBox|ToolStripContainer'
 $declaration = '(?m)\bclass\s+(?<name>[A-Za-z_]\w*)\s*:\s*(?:global::)?(?:System\.Windows\.Forms\.)?(?:' + $visualBases + ')\b'
 $problems = New-Object System.Collections.Generic.List[string]
 $checked = 0

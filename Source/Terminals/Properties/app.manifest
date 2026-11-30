@@ -253,18 +253,6 @@
     </dependentAssembly>
   </dependency>
   <dependency>
-    <dependentAssembly dependencyType="install" allowDelayedBinding="true" codebase="TabControl.dll" size="38400">
-      <assemblyIdentity name="TabControl" version="1.0.0.0" language="neutral" processorArchitecture="msil" />
-      <hash>
-        <dsig:Transforms>
-          <dsig:Transform Algorithm="urn:schemas-microsoft-com:HashTransforms.Identity" />
-        </dsig:Transforms>
-        <dsig:DigestMethod Algorithm="http://www.w3.org/2000/09/xmldsig#sha1" />
-        <dsig:DigestValue>Ca4CP9YuE1l7dwATXridlrKwKTk=</dsig:DigestValue>
-      </hash>
-    </dependentAssembly>
-  </dependency>
-  <dependency>
     <dependentAssembly dependencyType="install" allowDelayedBinding="true" codebase="TerminalEmulator.dll" size="65536">
       <assemblyIdentity name="TerminalEmulator" version="1.0.3597.29309" language="neutral" processorArchitecture="msil" />
       <hash>

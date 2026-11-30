@@ -54,7 +54,6 @@
     "System.Runtime.CompilerServices.Unsafe.dll",
     "System.Text.Encoding.CodePages.dll",
     "System.Threading.Tasks.Extensions.dll",
-    "TabControl.dll",
     "Terminals.exe",
     "Terminals.exe.config",
     "Terminals.log4net.config",

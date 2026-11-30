@@ -1,7 +1,5 @@
 using System;
-using System.Linq;
 using System.Windows.Forms;
-using TabControl;
 using Terminals.Configuration;
 using Terminals.Connections;
 using Terminals.Forms;
@@ -19,26 +17,25 @@ namespace Terminals
 
         private readonly TerminalTabsSelectionControler selectionControler;
 
-        private readonly TabControl.TabControl tcTerminals;
+        private readonly TerminalTabsHost tcTerminals;
 
         internal TabControlRemover(Settings settings, MainForm mainForm,
-            TerminalTabsSelectionControler selectionControler, TabControl.TabControl tcTerminals)
+            TerminalTabsSelectionControler selectionControler, TerminalTabsHost tcTerminals)
         {
             this.settings = settings;
             this.mainForm = mainForm;
             this.selectionControler = selectionControler;
             this.tcTerminals = tcTerminals;
-            this.tcTerminals.TabControlItemClosing += new TabControlItemClosingHandler(this.TcTerminals_TabControlItemClosing);
-            this.tcTerminals.TabControlItemClosed += new TabControlItemClosedHandler(this.TcTerminals_TabControlItemClosed);
+            this.tcTerminals.TabClosing += this.TcTerminals_TabControlItemClosing;
+            this.tcTerminals.TabClosed += this.TcTerminals_TabControlItemClosed;
         }
 
         internal void Disconnect()
         {
             try
             {
-                TabControlItem tabToClose = this.tcTerminals.SelectedItem;
-                if (this.tcTerminals.Items.Contains(tabToClose))
-                    this.tcTerminals.CloseTab(tabToClose);
+                TerminalTabControlItem tabToClose = this.tcTerminals.SelectedItem;
+                this.tcTerminals.CloseTab(tabToClose);
             }
             catch (Exception exc)
             {
@@ -46,18 +43,18 @@ namespace Terminals
             }
         }
 
-        private void TcTerminals_TabControlItemClosed(object sender, TabControlItemClosedEventArgs e)
+        private void TcTerminals_TabControlItemClosed(object sender, TerminalTabEventArgs e)
         {
-            this.CloseTabControlItem(e.Item);
+            this.RestoreWindowAfterLastClosed();
         }
 
-        private void TcTerminals_TabControlItemClosing(TabControlItemClosingEventArgs e)
+        private void TcTerminals_TabControlItemClosing(object sender, TerminalTabClosingEventArgs e)
         {
             // we have to check the connection state in case tab is closing because of lost connection
-            IConnection currentConnection = this.selectionControler.CurrentConnection;
+            IConnection currentConnection = e.Item.Connection;
             if (currentConnection != null && currentConnection.Connected)
             {
-                if (!this.AskToClose())
+                if (!this.AskToClose(e.Item))
                     e.Cancel = true;
             }
         }
@@ -96,17 +93,14 @@ namespace Terminals
                 .FindTabToClose(connection);
             if (tabPage != null)
                 this.CloseTabPage(tabPage);
+            else
+                this.selectionControler.CloseDisconnectedWindow(connection);
         }
 
-        private void CloseTabPage(object tabObject)
+        private void CloseTabPage(TerminalTabControlItem tabPage)
         {
-            var tabPage = tabObject as TabControlItem;
-            if (tabPage == null)
-                return;
-
             bool wasSelected = tabPage.Selected;
-            this.tcTerminals.RemoveTab(tabPage);
-            this.CloseTabControlItem(tabPage);
+            this.tcTerminals.ForceCloseTab(tabPage);
 
             if (wasSelected)
                 this.mainForm.OnLeavingFullScreen();
@@ -114,13 +108,13 @@ namespace Terminals
             this.mainForm.UpdateControls();
         }
 
-        private bool AskToClose()
+        private bool AskToClose(TerminalTabControlItem tab)
         {
             if (this.settings.WarnOnConnectionClose)
             {
                 string message = Program.Resources.GetString("Areyousurethatyouwanttodisconnectfromtheactiveterminal");
                 string title = Program.Resources.GetString("Terminals");
-                YesNoDisableResult answer = YesNoDisableForm.ShowDialog(title, message);
+                YesNoDisableResult answer = YesNoDisableForm.ShowDialog(title, message + Environment.NewLine + tab.Title);
                 if (answer.Disable)
                     this.settings.WarnOnConnectionClose = false;
 
@@ -130,21 +124,7 @@ namespace Terminals
             return true;
         }
 
-        private void CloseTabControlItem(TabControlItem tabPage)
-        {
-            DisposeConnection(tabPage);
-            this.RestoreWindowAfterLastClosed();
-        }
 
-        private static void DisposeConnection(TabControlItem tabPage)
-        {
-            var toDispose = tabPage as TerminalTabControlItem;
-            if (toDispose != null && toDispose.Connection != null)
-            {
-                // Expecting all connections are disposable, because derive from Connection
-                toDispose.Connection.Dispose();
-            }
-        }
 
         private void RestoreWindowAfterLastClosed()
         {

@@ -13,14 +13,16 @@ namespace Tests.UserInterface
     {
         public TestContext TestContext { get; set; }
 
-        [TestMethod]
+        [STATestMethod]
         public void NoTab_PerformScreenCapture_TakesScreenShot()
         {
             this.ConfigureSettings();
             var expectedFiles = this.GetFilesCountInCaptureDirectory() + 1;
-            var tabControl = new TabControl.TabControl();
-            IFavorite favorite = new Mock<IFavorite>().Object;
-            CaptureManager.PerformScreenCapture(tabControl, favorite);
+            using (var tabControl = new Terminals.TerminalTabsHost())
+            {
+                IFavorite favorite = new Mock<IFavorite>().Object;
+                CaptureManager.PerformScreenCapture(tabControl, favorite);
+            }
             var actualFiles = this.GetFilesCountInCaptureDirectory();
             Assert.AreEqual(expectedFiles, actualFiles, "Screen capture should create new file in capture direcotry.");
         }

@@ -12,10 +12,10 @@ namespace Tests.UserInterface
     [TestClass]
     public class ShutdownLifecycleTests
     {
-        [TestMethod]
+        [STATestMethod]
         public void OpenTabs_EmptyAndAttached_ReturnExpectedNames()
         {
-            using (var tabs = new TabControl.TabControl())
+            using (var tabs = new TerminalTabsHost())
             using (var item = new TerminalTabControlItem("Attached"))
             {
                 var controller = CreateController(tabs);
@@ -28,10 +28,10 @@ namespace Tests.UserInterface
             }
         }
 
-        [TestMethod]
+        [STATestMethod]
         public void DetachedWindow_CancelledClosing_RetainsRegistrationAndTab()
         {
-            using (var tabs = new TabControl.TabControl())
+            using (var tabs = new TerminalTabsHost())
             using (var item = new TerminalTabControlItem("Detached"))
             {
                 var controller = CreateController(tabs);
@@ -49,10 +49,10 @@ namespace Tests.UserInterface
             }
         }
 
-        [TestMethod]
+        [STATestMethod]
         public void DetachedWindow_CommittedClosure_RemovesRegistration()
         {
-            using (var tabs = new TabControl.TabControl())
+            using (var tabs = new TerminalTabsHost())
             using (var attached = new TerminalTabControlItem("Attached"))
             using (var detached = new TerminalTabControlItem("Detached"))
             {
@@ -70,7 +70,34 @@ namespace Tests.UserInterface
             }
         }
 
-        private static TerminalTabsSelectionControler CreateController(TabControl.TabControl tabs)
+        [STATestMethod]
+        public void ReattachmentPreservesConnectionAndRemovesDetachedRegistration()
+        {
+            using (var tabs = new TerminalTabsHost())
+            using (var existing = new TerminalTabControlItem("Attached"))
+            using (var item = new TerminalTabControlItem("Detached"))
+            {
+                var controller = CreateController(tabs);
+                var connection = new Mock<Terminals.Connections.IConnection>();
+                item.Connection = connection.Object;
+                tabs.AddTab(existing);
+                using (var popup = new PopupTerminal(controller))
+                {
+                    popup.AddTerminal(item);
+                    RegisterDetached(controller, popup);
+                    controller.AttachTabFromWindow(item);
+                    Assert.AreSame(tabs, item.OwnerHost);
+                    Assert.AreSame(item, tabs.SelectedItem);
+                    CollectionAssert.AreEqual(new[] { "Attached", "Detached" }, controller.GetOpenTabNames());
+                    RaiseFormEvent(popup, "OnFormClosed", new FormClosedEventArgs(CloseReason.UserClosing));
+                    connection.Verify(value => value.Dispose(), Times.Never());
+                    Assert.IsTrue(tabs.CloseTab(item));
+                    connection.Verify(value => value.Dispose(), Times.Once());
+                }
+            }
+        }
+
+        private static TerminalTabsSelectionControler CreateController(TerminalTabsHost tabs)
         {
             var persistence = new Mock<IPersistence>();
             persistence.SetupGet(value => value.Dispatcher).Returns(new DataDispatcher());

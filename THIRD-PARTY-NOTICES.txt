@@ -3283,8 +3283,8 @@ Command Line Argument Parser
 ========================================================================
 Retained embedded source and historical attribution (provenance review incomplete)
 
-TabControl: source references the CodeProject article 13902, TabStrips - A
-TabControl in the Visual Studio 2005 way. Assembly copyright: 2006.
+Historical TabControl (retired): source referenced CodeProject article 13902,
+TabStrips - A TabControl in the Visual Studio 2005 way. Assembly copyright: 2006.
 Historical IconHandler (retired): Gil Schmidt; source refers to CodeGuru article c4261.
 Historical MagicPaket (retired): (c)2003 M. Kruppa.
 Office 2007 Renderer: Phil Wright, ComponentFactory.
@@ -3303,5 +3303,5 @@ Original project: http://www.famfamfam.com/lab/icons/silk/
 License: Creative Commons Attribution 2.5
 https://creativecommons.org/licenses/by/2.5/
 Source: https://github.com/markjames/famfamfam-silk-icons/tree/ae40eb194a6e4e86ad64d677611868c3d22d3c2a
-Identical icon blobs were identified in the Terminals, TabControl and RDP
-plugin resource directories. Other artwork remains subject to review.
+Identical icon blobs were identified in the Terminals and RDP plugin resource
+directories and the retired TabControl project. Other artwork remains subject to review.

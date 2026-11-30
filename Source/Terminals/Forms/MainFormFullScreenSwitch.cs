@@ -73,7 +73,7 @@ namespace Terminals
                     RestoreMainFormState();
 
                 HideToolBar(goFullScreen);
-                mainForm.tcTerminals.ShowTabs = !goFullScreen;
+                mainForm.tcTerminals.AutoHideHeaders = goFullScreen;
                 mainForm.Visible = true;
                 mainForm.PerformLayout();
             }

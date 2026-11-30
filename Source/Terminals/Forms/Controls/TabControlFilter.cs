@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Linq;
-using TabControl;
 using Terminals.Connections;
 using Terminals.Data;
 
@@ -57,14 +56,14 @@ namespace Terminals
             }
         }
 
-        private readonly TabControl.TabControl tabControl;
+        private readonly TerminalTabsHost tabControl;
 
-        public TabControlFilter(TabControl.TabControl tabControl)
+        public TabControlFilter(TerminalTabsHost tabControl)
         {
             this.tabControl = tabControl;
         }
 
-        internal TabControlItem FindAttachedTab(IFavorite updated)
+        internal TerminalTabControlItem FindAttachedTab(IFavorite updated)
         {
             return this.tabControl.Items.Cast<TerminalTabControlItem>()
                 .FirstOrDefault(tab => tab.OriginFavorite != null && tab.OriginFavorite.StoreIdEquals(updated));

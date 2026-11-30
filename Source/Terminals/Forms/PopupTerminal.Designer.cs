@@ -24,12 +24,11 @@
         /// </summary>
         private void InitializeComponent() {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(PopupTerminal));
-            this.tabControl1 = new TabControl.TabControl();
+            this.tabControl1 = new TerminalTabsHost();
             this.mainToolStrip = new System.Windows.Forms.ToolStrip();
             this.AttachToolStripButton = new System.Windows.Forms.ToolStripButton();
             this.CaptureToolStripButton = new System.Windows.Forms.ToolStripButton();
             this.toolStripButtonFullScreen = new System.Windows.Forms.ToolStripButton();
-            ((System.ComponentModel.ISupportInitialize)(this.tabControl1)).BeginInit();
             this.mainToolStrip.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -100,7 +99,6 @@
             this.FormClosed += new System.Windows.Forms.FormClosedEventHandler(this.PopupTerminal_FormClosed);
             this.Load += new System.EventHandler(this.PopupTerminal_Load);
             this.KeyUp += new System.Windows.Forms.KeyEventHandler(this.PopupTerminal_KeyUp);
-            ((System.ComponentModel.ISupportInitialize)(this.tabControl1)).EndInit();
             this.mainToolStrip.ResumeLayout(false);
             this.mainToolStrip.PerformLayout();
             this.ResumeLayout(false);
@@ -110,7 +108,7 @@
 
         #endregion
 
-        private TabControl.TabControl tabControl1;
+        private TerminalTabsHost tabControl1;
         private System.Windows.Forms.ToolStrip mainToolStrip;
         private System.Windows.Forms.ToolStripButton AttachToolStripButton;
         private System.Windows.Forms.ToolStripButton CaptureToolStripButton;

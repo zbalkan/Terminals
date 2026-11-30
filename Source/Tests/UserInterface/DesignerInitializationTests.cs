@@ -92,16 +92,14 @@ namespace Tests.UserInterface
             }
         }
 
-        [TestMethod]
+        [STATestMethod]
         public void CustomContainersAndButtons_ConstructSuccessfully()
         {
-            using (var panel = new TabControl.BaseStyledPanel())
-            using (var tabs = new TabControl.TabControl())
-            using (var item = new TabControl.TabControlItem())
+            using (var tabs = new Terminals.TerminalTabsHost())
+            using (var item = new Terminals.TerminalTabControlItem("Design"))
             using (var splitButton = new SplitButton())
             using (var toolStrips = new Terminals.Forms.Controls.ToolStripContainer())
             {
-                Assert.IsNotNull(panel);
                 Assert.AreEqual(new System.Drawing.Size(350, 200), tabs.Size);
                 Assert.IsNotNull(item);
                 Assert.IsTrue(splitButton.AutoSize);

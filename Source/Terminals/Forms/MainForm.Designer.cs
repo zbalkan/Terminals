@@ -37,11 +37,8 @@ namespace Terminals
             this.toolStripMenuItem3 = new System.Windows.Forms.ToolStripMenuItem();
             this.ilTagConnections = new System.Windows.Forms.ImageList(this.components);
             this.ilTags = new System.Windows.Forms.ImageList(this.components);
-            this.timerHover = new System.Windows.Forms.Timer(this.components);
             this.MainWindowNotifyIcon = new System.Windows.Forms.NotifyIcon(this.components);
             this.QuickContextMenu = new System.Windows.Forms.ContextMenuStrip(this.components);
-            this.tabControlItem1 = new TabControl.TabControlItem();
-            this.tabControlItem2 = new TabControl.TabControlItem();
             this.toolStripContainer = new Terminals.Forms.Controls.ToolStripContainer();
             this.splitContainer1 = new System.Windows.Forms.SplitContainer();
             this.pnlTagsFavorites = new System.Windows.Forms.Panel();
@@ -50,7 +47,7 @@ namespace Terminals
             this.pbHideTagsFavorites = new System.Windows.Forms.PictureBox();
             this.pnlShowTagsFavorites = new System.Windows.Forms.Panel();
             this.pbShowTagsFavorites = new System.Windows.Forms.PictureBox();
-            this.tcTerminals = new TabControl.TabControl();
+            this.tcTerminals = new TerminalTabsHost();
             this.menuStrip = new System.Windows.Forms.MenuStrip();
             this.fileToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.newTerminalToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -145,7 +142,6 @@ namespace Terminals
             ((System.ComponentModel.ISupportInitialize)(this.pbHideTagsFavorites)).BeginInit();
             this.pnlShowTagsFavorites.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pbShowTagsFavorites)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.tcTerminals)).BeginInit();
             this.menuStrip.SuspendLayout();
             this.tsRemoteToolbar.SuspendLayout();
             this.toolbarStd.SuspendLayout();
@@ -177,10 +173,7 @@ namespace Terminals
             this.ilTags.TransparentColor = System.Drawing.Color.Transparent;
             this.ilTags.Images.SetKeyName(0, "tag.png");
             // 
-            // timerHover
             // 
-            this.timerHover.Interval = 200;
-            this.timerHover.Tick += new System.EventHandler(this.TimerHover_Tick);
             // 
             // MainWindowNotifyIcon
             // 
@@ -197,21 +190,9 @@ namespace Terminals
             this.QuickContextMenu.Size = new System.Drawing.Size(61, 4);
             this.QuickContextMenu.Opening += new System.ComponentModel.CancelEventHandler(this.QuickContextMenu_Opening);
             // 
-            // tabControlItem1
             // 
-            this.tabControlItem1.IsDrawn = true;
-            this.tabControlItem1.Name = "tabControlItem1";
-            this.tabControlItem1.TabIndex = 2;
-            this.tabControlItem1.Title = "TabControl Page 3";
-            this.tabControlItem1.ToolTipText = "";
             // 
-            // tabControlItem2
             // 
-            this.tabControlItem2.IsDrawn = true;
-            this.tabControlItem2.Name = "tabControlItem2";
-            this.tabControlItem2.TabIndex = 3;
-            this.tabControlItem2.Title = "TabControl Page 4";
-            this.tabControlItem2.ToolTipText = "";
             // 
             // toolStripContainer
             // 
@@ -329,22 +310,16 @@ namespace Terminals
             // tcTerminals
             // 
             this.tcTerminals.AllowDrop = true;
-            this.tcTerminals.AlwaysShowClose = false;
             this.tcTerminals.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tcTerminals.Font = new System.Drawing.Font("Tahoma", 8.25F);
             this.tcTerminals.Location = new System.Drawing.Point(0, 0);
             this.tcTerminals.Name = "tcTerminals";
-            this.tcTerminals.ShowBorder = false;
             this.tcTerminals.ShowToolTipOnTitle = false;
             this.tcTerminals.Size = new System.Drawing.Size(757, 499);
             this.tcTerminals.TabIndex = 3;
-            this.tcTerminals.TabControlItemSelectionChanged += new TabControl.TabControlItemChangedHandler(this.TcTerminals_TabControlItemSelectionChanged);
-            this.tcTerminals.TabControlMouseOnTitle += new TabControl.TabControlMouseOnTitleHandler(this.TcTerminals_TabControlMouseOnTitle);
-            this.tcTerminals.TabControlMouseLeftTitle += new TabControl.TabControlMouseLeftTitleHandler(this.TcTerminals_TabControlMouseLeftTitle);
+            this.tcTerminals.SelectionChanged += this.TcTerminals_TabControlItemSelectionChanged;
             this.tcTerminals.MenuItemsLoaded += new System.EventHandler(this.TcTerminals_MenuItemsLoaded);
             this.tcTerminals.DoubleClick += new System.EventHandler(this.TcTerminals_DoubleClick);
-            this.tcTerminals.MouseLeave += new System.EventHandler(this.TcTerminals_MouseLeave);
-            this.tcTerminals.MouseHover += new System.EventHandler(this.TcTerminals_MouseHover);
             // 
             // menuStrip
             // 
@@ -1167,7 +1142,6 @@ namespace Terminals
             ((System.ComponentModel.ISupportInitialize)(this.pbHideTagsFavorites)).EndInit();
             this.pnlShowTagsFavorites.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.pbShowTagsFavorites)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.tcTerminals)).EndInit();
             this.menuStrip.ResumeLayout(false);
             this.menuStrip.PerformLayout();
             this.tsRemoteToolbar.ResumeLayout(false);
@@ -1197,7 +1171,7 @@ namespace Terminals
         private System.Windows.Forms.ToolStripButton tsbDisconnect;
         private System.Windows.Forms.ToolStripMenuItem terminalToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem grabInputToolStripMenuItem;
-        private TabControl.TabControl tcTerminals;
+        private TerminalTabsHost tcTerminals;
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator5;
         private System.Windows.Forms.ToolStripMenuItem disconnectToolStripMenuItem;
         private System.Windows.Forms.ToolStripButton tsbManageConnections;
@@ -1213,7 +1187,6 @@ namespace Terminals
         private System.Windows.Forms.ToolStripMenuItem addTerminalToGroupToolStripMenuItem;
         private System.Windows.Forms.ToolStripSeparator groupsSeparator;
         private Terminals.Forms.Controls.ToolStripContainer toolStripContainer;
-        private System.Windows.Forms.Timer timerHover;
         private System.Windows.Forms.ToolStripMenuItem organizeFavoritesToolbarToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem toolsToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem optionsToolStripMenuItem;
@@ -1251,8 +1224,6 @@ namespace Terminals
         private System.Windows.Forms.ToolStripMenuItem updateToolStripItem;
         private System.Windows.Forms.ToolStripButton toolStripButton5;
         private System.Windows.Forms.ToolStripMenuItem rebuildTagsIndexToolStripMenuItem;
-        private TabControl.TabControlItem tabControlItem2;
-        private TabControl.TabControlItem tabControlItem1;
         private System.Windows.Forms.ToolStripMenuItem viewInNewWindowToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem rebuildShortcutsToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem rebuildToolbarsToolStripMenuItem;

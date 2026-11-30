@@ -1,16 +1,61 @@
-﻿using TabControl;
+﻿using System;
+using System.Windows.Forms;
 using Terminals.Connections;
 using Terminals.Data;
 
 namespace Terminals
 {
-    internal partial class TerminalTabControlItem : TabControlItem
+    internal partial class TerminalTabControlItem : Panel
     {
         /// <summary>
         /// Gets or sets the associated favorite.
         /// Not all tabs are using it, so it is optional.
         /// </summary>
         public IConnection Connection { get; set; }
+        internal TerminalTabsHost OwnerHost { get; set; }
+        internal bool Selected { get { return this.OwnerHost?.SelectedItem == this; } }
+        internal string Title { get { return this.Text; } set { this.Text = value; } }
+        private string toolTipText = string.Empty;
+        private bool canClose = true;
+        internal event EventHandler HeaderChanged;
+
+        internal string ToolTipText
+        {
+            get { return this.toolTipText; }
+            set { this.toolTipText = value; this.HeaderChanged?.Invoke(this, EventArgs.Empty); }
+        }
+
+        internal bool CanClose
+        {
+            get { return this.canClose; }
+            set { this.canClose = value; this.HeaderChanged?.Invoke(this, EventArgs.Empty); }
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            try
+            {
+                if (disposing)
+                {
+                    IConnection connection = this.Connection;
+                    this.Connection = null;
+                    var control = connection as Connection;
+                    if (control != null)
+                    {
+                        var main = control.ParentForm as MainForm;
+                        if (main != null) control.OnDisconnected -= main.OnDisconnected;
+                        if (control.Parent == this) this.Controls.Remove(control);
+                        if (!control.IsDisposed && !control.Disposing) control.Dispose();
+                    }
+                    else
+                        connection?.Dispose();
+                }
+            }
+            finally
+            {
+                base.Dispose(disposing);
+            }
+        }
 
         /// <summary>
         /// Gets or sets the associated configured favorite.
@@ -40,9 +85,9 @@ namespace Terminals
         }
 
         public TerminalTabControlItem(string caption)
-            : base(caption, null)
         {
             InitializeComponent();
+            this.Title = caption;
         }
     }
 }

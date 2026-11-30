@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using TabControl;
 using Terminals.CaptureManager;
 using Terminals.Configuration;
 using Terminals.Connections;
@@ -17,7 +16,7 @@ namespace Terminals
     {
         private readonly Settings settings = Settings.Instance;
         private readonly List<PopupTerminal> detachedWindows = new List<PopupTerminal>();
-        private readonly TabControl.TabControl mainTabControl;
+        private readonly TerminalTabsHost mainTabControl;
         private ConnectionsUiFactory connectionsUiFactory;
 
         private readonly TabControlFilter filter;
@@ -54,11 +53,11 @@ namespace Terminals
 
         internal string[] GetOpenTabNames()
         {
-            return this.mainTabControl.Items.Cast<TabControlItem>().Select(tab => tab.Title)
+            return this.mainTabControl.Items.Cast<TerminalTabControlItem>().Select(tab => tab.Title)
                 .Concat(this.detachedWindows.Select(window => window.Text)).ToArray();
         }
 
-        internal TerminalTabsSelectionControler(TabControl.TabControl tabControl, IPersistence persistence)
+        internal TerminalTabsSelectionControler(TerminalTabsHost tabControl, IPersistence persistence)
         {
             this.mainTabControl = tabControl;
             this.filter = new TabControlFilter(tabControl);
@@ -82,7 +81,7 @@ namespace Terminals
 
         private void UpdateAttachedTabTitle(IFavorite updated)
         {
-            TabControlItem attachedTab = this.filter.FindAttachedTab(updated);
+            TerminalTabControlItem attachedTab = this.filter.FindAttachedTab(updated);
             if (attachedTab != null)
                 attachedTab.Title = updated.Name;
         }
@@ -106,7 +105,10 @@ namespace Terminals
         /// <param name="toSelect">new terminal tabControl to assign as selected</param>
         internal void Select(TerminalTabControlItem toSelect)
         {
-            this.mainTabControl.SelectedItem = toSelect;
+            if (toSelect == null || toSelect.OwnerHost == this.mainTabControl)
+                this.mainTabControl.SelectedItem = toSelect;
+            else if (toSelect.FindForm() is PopupTerminal popup)
+                popup.Activate();
         }
 
         /// <summary>
@@ -120,14 +122,16 @@ namespace Terminals
 
         internal void AddAndSelect(TerminalTabControlItem toAdd)
         {
-            this.mainTabControl.Items.Add(toAdd);
+            this.mainTabControl.AddTab(toAdd);
             this.Select(toAdd);
         }
 
         internal void RemoveAndUnSelect(TerminalTabControlItem toRemove)
         {
-            this.mainTabControl.Items.Remove(toRemove);
-            this.UnSelect();
+            if (toRemove.OwnerHost != null)
+                toRemove.OwnerHost.ForceCloseTab(toRemove);
+            else
+                toRemove.Dispose();
         }
 
         /// <summary>
@@ -141,24 +145,33 @@ namespace Terminals
 
         internal void DetachTabToNewWindow(TerminalTabControlItem tabControlToOpen)
         {
-            if (tabControlToOpen != null)
+            if (tabControlToOpen == null || tabControlToOpen.OwnerHost != this.mainTabControl)
+                return;
+
+            var previousSelection = this.mainTabControl.SelectedItem;
+            var popup = new PopupTerminal(this);
+            try
             {
-                this.mainTabControl.Items.SuspendEvents();
-
-                PopupTerminal pop = new PopupTerminal(this);
-                mainTabControl.RemoveTab(tabControlToOpen);
-                pop.AddTerminal(tabControlToOpen);
-
-                this.mainTabControl.Items.ResumeEvents();
-                this.detachedWindows.Add(pop);
-                pop.Show();
+                popup.AddTerminal(tabControlToOpen);
+                this.detachedWindows.Add(popup);
+                popup.Show();
+            }
+            catch
+            {
+                this.UnRegisterPopUp(popup);
+                if (!tabControlToOpen.IsDisposed) this.mainTabControl.AddTab(tabControlToOpen);
+                if (previousSelection?.OwnerHost == this.mainTabControl)
+                    this.mainTabControl.SelectedItem = previousSelection;
+                popup.Dispose();
+                throw;
             }
         }
 
         internal void AttachTabFromWindow(TerminalTabControlItem tabControlToAttach)
         {
-            this.mainTabControl.AddTab(tabControlToAttach);
             PopupTerminal popupTerminal = tabControlToAttach.FindForm() as PopupTerminal;
+            this.mainTabControl.AddTab(tabControlToAttach);
+            this.mainTabControl.SelectedItem = tabControlToAttach;
             if (popupTerminal != null)
             {
                 UnRegisterPopUp(popupTerminal);
@@ -173,6 +186,20 @@ namespace Terminals
             }
         }
 
+        internal bool CloseDisconnectedWindow(Connection connection)
+        {
+            var popup = this.detachedWindows.FirstOrDefault(window => window.HasConnection(connection));
+            if (popup == null) return false;
+            popup.Close();
+            return true;
+        }
+
+        internal void CloseDetachedWindows()
+        {
+            foreach (var popup in this.detachedWindows.ToArray())
+                popup.Close();
+        }
+
         internal void CaptureScreen()
         {
             this.CaptureScreen(this.mainTabControl);
@@ -181,9 +208,9 @@ namespace Terminals
         /// <summary>
         /// We need to provide the tab from outside, because it may be tab from PopUp window
         /// </summary>
-        internal void CaptureScreen(TabControl.TabControl tabControl)
+        internal void CaptureScreen(TerminalTabsHost tabControl)
         {
-            CaptureManager.CaptureManager.PerformScreenCapture(tabControl, this.SelectedOriginFavorite);
+            CaptureManager.CaptureManager.PerformScreenCapture(tabControl, new TabControlFilter(tabControl).SelectedOriginFavorite);
             this.RefreshCaptureManagerAndCreateItsTab(false);
         }
 
@@ -238,7 +265,8 @@ namespace Terminals
 
         private CaptureManagerLayout FindCaptureManagerControl()
         {
-            TerminalTabControlItem tab = this.filter.FindCaptureManagerTab();
+            TerminalTabControlItem tab = this.filter.FindCaptureManagerTab()
+                ?? this.detachedWindows.Select(window => window.FindCaptureManagerTab()).FirstOrDefault(item => item != null);
             if (tab != null)
             {
                 // after the connection is removed, this index moves to zero

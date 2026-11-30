@@ -70,7 +70,6 @@ namespace Terminals.Forms
             {
                 Logging.Error(openErrorMessage, exc);
                 this.terminalsControler.RemoveAndUnSelect(terminalTabPage);
-                terminalTabPage.Dispose();
             }
         }
 
@@ -259,7 +258,7 @@ namespace Terminals.Forms
             catch (Exception exc)
             {
                 Logging.Error("Error Creating A Terminal Tab", exc);
-                this.terminalsControler.UnSelect();
+                this.terminalsControler.RemoveAndUnSelect(terminalTabPage);
             }
         }
 

@@ -6,7 +6,6 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using TabControl;
 using Terminals.Data;
 using Terminals.Forms;
 using Terminals.Forms.Controls;
@@ -36,8 +35,6 @@ namespace Terminals
 
 
         private readonly FormSettings formSettings;
-        private TabControlItem currentToolTipItem;
-        private ToolTip currentToolTip;
         private Boolean allScreens;
         private readonly TerminalTabsSelectionControler terminalsControler;
         private readonly FavoritesMenuLoader menuLoader;
@@ -159,7 +156,7 @@ namespace Terminals
                 this.LoadWindowState();
                 this.CheckForMultiMonitorUse();
 
-                this.tcTerminals.TabControlItemDetach += new TabControlItemChangedHandler(this.TcTerminals_TabDetach);
+                this.tcTerminals.DetachRequested += this.TcTerminals_TabDetach;
                 this.tcTerminals.MouseClick += new MouseEventHandler(this.TcTerminals_MouseClick);
 
                 this.QuickContextMenu.ItemClicked += new ToolStripItemClickedEventHandler(QuickContextMenu_ItemClicked);
@@ -568,8 +565,15 @@ namespace Terminals
             }
             finally
             {
-                this.MainWindowNotifyIcon.Visible = false;
-                SingleInstanceApplication.Instance.Close();
+                try
+                {
+                    this.terminalsControler.CloseDetachedWindows();
+                }
+                finally
+                {
+                    this.MainWindowNotifyIcon.Visible = false;
+                    SingleInstanceApplication.Instance.Close();
+                }
             }
         }
 
@@ -620,10 +624,9 @@ namespace Terminals
             }
         }
 
-        private void TcTerminals_TabDetach(TabControlItemChangedEventArgs args)
+        private void TcTerminals_TabDetach(object sender, TerminalTabEventArgs args)
         {
-            this.tcTerminals.SelectedItem = args.Item;
-            this.terminalsControler.DetachTabToNewWindow();
+            this.terminalsControler.DetachTabToNewWindow(args.Item);
         }
 
         private void TcTerminals_MouseClick(object sender, MouseEventArgs e)
@@ -847,7 +850,7 @@ namespace Terminals
             this.tabControlRemover.OnDisconnected(connection);
         }
 
-        private void TcTerminals_TabControlItemSelectionChanged(TabControlItemChangedEventArgs e)
+        private void TcTerminals_TabControlItemSelectionChanged(object sender, TerminalTabEventArgs e)
         {
             this.UpdateControls();
             this.AssingTitle();
@@ -866,7 +869,7 @@ namespace Terminals
 
         private void AssingTitle()
         {
-            TabControlItem selectedTab = this.tcTerminals.SelectedItem;
+            TerminalTabControlItem selectedTab = this.tcTerminals.SelectedItem;
             if (settings.ShowInformationToolTips && selectedTab != null)
                 this.Text = selectedTab.ToolTipText.Replace("\r\n", "; ");
             else
@@ -878,24 +881,7 @@ namespace Terminals
             this.UpdateControls();
         }
 
-        private void TcTerminals_MouseHover(object sender, EventArgs e)
-        {
-            if (this.tcTerminals != null && !this.tcTerminals.ShowTabs)
-                this.timerHover.Enabled = true;
-        }
 
-        private void TcTerminals_MouseLeave(object sender, EventArgs e)
-        {
-            this.timerHover.Enabled = false;
-            if (this.FullScreen && this.tcTerminals.ShowTabs && !this.tcTerminals.MenuOpen)
-                this.tcTerminals.ShowTabs = false;
-
-            if (this.currentToolTipItem != null)
-            {
-                this.currentToolTip.Hide(this.currentToolTipItem);
-                this.currentToolTip.Active = false;
-            }
-        }
 
         private void TcTerminals_DoubleClick(object sender, EventArgs e)
         {
@@ -927,8 +913,7 @@ namespace Terminals
         {
             foreach (ToolStripItem menuItem in this.tcTerminals.Menu.Items)
             {
-                // the menu item always has name of connected favorite, so search by name works
-                IFavorite favorite = this.tabsFilter.FindFavoriteByTabTitle(menuItem.Text);
+                IFavorite favorite = (menuItem.Tag as TerminalTabControlItem)?.Favorite;
 
                 if (favorite != null)
                     menuItem.Image = this.PersistedFavorites.LoadFavoriteIcon(favorite);
@@ -959,59 +944,8 @@ namespace Terminals
             }
         }
 
-        private void TcTerminals_TabControlMouseOnTitle(TabControlMouseOnTitleEventArgs e)
-        {
-            if (settings.ShowInformationToolTips)
-            {
-                if (this.currentToolTip == null)
-                {
-                    this.currentToolTip = new ToolTip();
-                    this.currentToolTip.Active = false;
-                }
-                else if ((this.currentToolTipItem != null) && (this.currentToolTipItem != e.Item))
-                {
-                    this.currentToolTip.Hide(this.currentToolTipItem);
-                    this.currentToolTip.Active = false;
-                }
 
-                if (!this.currentToolTip.Active)
-                {
-                    this.currentToolTip = new ToolTip();
-                    this.currentToolTip.ToolTipTitle = Program.Resources.GetString("ConnectionInformation");
-                    this.currentToolTip.ToolTipIcon = ToolTipIcon.Info;
-                    this.currentToolTip.UseFading = true;
-                    this.currentToolTip.UseAnimation = true;
-                    this.currentToolTip.IsBalloon = false;
-                    this.currentToolTip.Show(e.Item.ToolTipText, e.Item, (int)e.Item.StripRect.X, 2);
-                    this.currentToolTipItem = e.Item;
-                    this.currentToolTip.Active = true;
-                }
-            }
-        }
 
-        private void TcTerminals_TabControlMouseLeftTitle(TabControlMouseOnTitleEventArgs e)
-        {
-            if (this.currentToolTipItem != null)
-            {
-                this.currentToolTip.Hide(this.currentToolTipItem);
-                this.currentToolTip.Active = false;
-            }
-            /*if (previewPictureBox != null)
-            {
-                previewPictureBox.Image.Dispose();
-                previewPictureBox.Dispose();
-                previewPictureBox = null;
-            }*/
-        }
-
-        private void TimerHover_Tick(object sender, EventArgs e)
-        {
-            if (this.timerHover.Enabled)
-            {
-                this.timerHover.Enabled = false;
-                this.tcTerminals.ShowTabs = true;
-            }
-        }
 
         private void OrganizeFavoritesToolbarToolStripMenuItem_Click(object sender, EventArgs e)
         {

@@ -201,6 +201,12 @@
     <Compile Include="Data\FilePersisted\FavoritesFileSerializer.cs" />
     <Compile Include="Forms\Controls\ProtocolImageListBuilder.cs" />
     <Compile Include="Forms\Controls\TabControlFilter.cs" />
+    <Compile Include="Forms\Controls\TerminalTabsHost.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Forms\Controls\TerminalTabsHost.Designer.cs">
+      <DependentUpon>TerminalTabsHost.cs</DependentUpon>
+    </Compile>
     <Compile Include="Integration\Import\ImportTerminalsContext.cs" />
     <Compile Include="Network\PortScanner\ServiceDetector.cs" />
     <Compile Include="Network\Tools\NettworkingTools.cs" />
@@ -1511,10 +1517,6 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\TabControl\TabControl.csproj">
-      <Project>{3D54DB4B-DC8A-44AA-8EE0-4EDF58CE1331}</Project>
-      <Name>TabControl</Name>
-    </ProjectReference>
     <ProjectReference Include="..\Terminals.Common\Terminals.Common.csproj">
       <Project>{1f720fd0-21a5-4bed-90f6-02cdabb8854d}</Project>
       <Name>Terminals.Common</Name>
