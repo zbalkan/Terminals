@@ -1,6 +1,6 @@
 # UI runtime-exception smoke tests
 
-This is an intentionally small black-box test suite. It launches a private copy of
+This is an intentionally small black-box test suite of five tests. It launches a private copy of
 `Terminals.exe` and checks startup, Options, the Plugins and Capture pages, and New Favorite.
 
 The tests fail if the application terminates unexpectedly, displays its fatal-error

@@ -4,7 +4,7 @@ But anyway, don't search here for SSH specification, or how to enable remote des
 
 ## Key application terms:
 * **Connection** - session between computer, which offers remote control, and your Terminals application
-* **Terminal** - text window, which can be used for not GUI remote control protocols like Telnet or SSH
+* **Terminal** - a remote session; SSH and Telnet use independently installed terminal clients.
 * **Favorite** - stored configuration, which allows you to connect to one service on one server using one user login
 * **Tag** - text associated with one or more favorites, which allows you to group your favorites into logical groups visible in tree.
 * **Group** - set of favorites used for batch connection operations. Since version 3.0 only Groups and Tags are used in the same meaning
@@ -13,7 +13,9 @@ But anyway, don't search here for SSH specification, or how to enable remote des
 * **Protocol** - type of remote control service offered by server you want to connect to
 * **Credentials** - authentication information (Domain, user name and password). Note, that you don't have to store your passwords. For more details check the documentation.
 
-Note: New version 3.0 CTP doesn't distinguish between Tag and group
+Groups and Tags refer to the same grouping concept in the current persistence model.
+
+See [system requirements](System-Requirements.md) for supported connections and external clients. Historical screenshots do not document the current interface.
 
 ## How to ... 
 * [Manage connections](Manage-connections.md)

@@ -15,7 +15,7 @@ If the "New connection configuration" window appears,
 
 You can later change to configuration by right click on the connection and select Properties.
 If there already is connection with the same name you typed into the "Connection name" text box, you will overwrite that connection settings.
-For HTTP, the computer name left blank and type the connection address into the "URL" text box on HTTP tab page.
+For HTTPS, configure the HTTPS URL. HTTP targets are retired; existing historical favorites require explicit migration or replacement.
 To close opened connection close its window or from "Terminal" menu select "Disconnect" command
 
 To use advanced favorites management continue to [Organize favorites](Organize-favorites.md)
@@ -24,25 +24,22 @@ Tip: Note, that changed connection properties immediately save the changes into 
 ## Check why i can't connect 
 Because there are different protocols with different reasons, why the connection couldn't be established, you usually wouldn't be able to identify, whats the problem.
 So, you will see only a poor error message telling you to check the log file.
-The log file is stored under the application Logs directory as currentlog.txt.
+Find CurrentLog.txt in the Logs subdirectory of the active [data directory](Backup-and-restore-settings-files.md).
 Here are some tips, what to check, if you aren't able to connect:
 * Check the general network setting: firewall, service ports configuration, authentication method used on both sides, if your account isn't locked, that you typed the password properly etc.
-* And now the SSH: This protocol is able to use different authentication methods. If you configure the SSH client and the server isn't satisfied, than the authentication fails. Our protocol ssh implementation isn't able to use Host authentication and requires, that you type the password into the configuration for Password authentication,  Otherwise the connection is forced to use keyboard interactive authentication (you type the password into the terminal console window prompt) and server doesn't have to support this type of authentication (e.g. the Linux based wifi access points).
-* ICA Citrix: the client is version 2.4, which is actually an old version. We plan to upgrade it in next version. It means, that you will be able to connect only to old severs.
+* SSH: check the selected PuTTY or Windows OpenSSH executable, host-key validation, authentication configuration and the external client's diagnostics. Stored SSH passwords are not passed on the command line.
+* Citrix: use [Citrix Workspace](Citrix-Workspace.md) with its own authentication. Legacy embedded ICA favorites remain non-launchable.
 
 For troubles with Firewall , here are default service ports:
 
 | Service name | Default port number |
 |---|---|
 | Remote desktop | 3389 |
-| VNC,VMRC | 5900 |
+| VNC | 5900 |
 | Telnet | 23 |
 | SSH | 22 |
-| ICA | 1494 |
-| HTTP | 80 |
 | HTTPS | 443 |
 
-NOTE: In a case of "**a website is trying to start a remote connection**" warning message, install the KB2592687 Windows update for RDP 8.0 to remove the warning.
 
 ## Move opened connection to the other monitor
 Usually the connection opens in tab page inside the main window.  If you are using multimonitor environment, it can be helpful to use different connections on each monitor. 

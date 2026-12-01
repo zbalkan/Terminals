@@ -136,7 +136,7 @@ namespace Terminals.Connections
         }
 
         /// <summary>
-        /// Ensures web based protocol shortcut. Returns true in case of HTTP or HTTPS.
+        /// Identifies web-style favorites, including the retired HTTP identifier; only HTTPS can launch.
         /// </summary>
         /// <param name="protocol">One of connection short cuts.</param>
         internal bool IsProtocolWebBased(string protocol)

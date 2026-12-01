@@ -1,35 +1,36 @@
-# Terminals Project
-Terminals is a secure, multi tab terminal services/remote desktop client. RDP, VNC, VMRC, SSH, Telnet, RAS, ICA Citrix, HTTP and HTTPs based protocols are integrated. It uses Terminal Services ActiveX Client (mstscax.dll). The project started from the need of controlling multiple connections simultaneously. It is a complete replacement for the mstsc.exe (Terminal Services) client. This is official source moved from Codeplex. See [features list](/Docs/Features-and-Screen-shots.md)
+# Terminals
 
-# Downloads
-* [Terminals Version 4.0.1](https://github.com/Terminals-Origin/Terminals/releases/tag/4.0.1)
-* [Chocolatey package](https://chocolatey.org/packages/terminals) 
+Terminals is a Windows multi-session remote connection manager. This maintained fork modernises the original Terminals project, preserving its favorites, groups, history, file and SQL persistence, credential management, RDP ActiveX sessions, and network tools.
 
-# News
+## Current development and downloads
 
-> **October 2022** **NOTE:** Project RESURECTED, but we are still searching for maintainers!
+Development is preparing version 5.0.0. The maintained distributions are an Inno Setup installer and a portable ZIP. See the [releases of this fork](https://github.com/zbalkan/Terminals/releases) for published versions; a CI artifact is not a published release.
 
-* **February 2019** - Project is no longer under active development, we are searching for maintainers!
-* **June 26, 2017** - New release version 4.0.1
-* **May 17, 2017** - New record 40k downloads of version 4.0
-* **April 5, 2017** - [Road map](/Docs/Road-map.md) for next features
-* **April 2, 2017** - Version 4.0.0 release published  
-New Options to disable protocol plugins
-* **December 16,2016** - New Official [Chocolatey package](https://chocolatey.org/packages/terminals)  
-We are happy to announce that Chocolatey terminals package is now maintained by our team. 
+Read the [system requirements](Docs/System-Requirements.md) and [installation transition safeguards](Docs/Inno-packaging-transition.md) before upgrading. Back up existing user data. The installer does not automatically migrate a legacy MSI installation.
 
-# Donate
-* Keep the project Alive!
-* [![$25](https://img.shields.io/badge/Donate-PayPal-green.svg)](https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=X28G9FEYUN6CJ)
+## Connection support
 
-# Documentation
-* **[User documentation](/Docs/User-documentation.md)**
-* Installation
-	* [System requirements](/Docs/System-Requirements.md)
-	* [Upgrade to version 3.0](/Docs/Upgrade-to-version-3.0.md)
-* [Features and Screen shots](/Docs/Features-and-Screen-shots.md)
-* [Developer guide](/Docs/Developer-guide.md) (How to contribute)
-* [Road map](/Docs/Road-map.md)
-* [Powershell script to create import file](/Docs/Powershell-script-to-create-import-file.md)
+| Connection | Implementation |
+|---|---|
+| RDP | Embedded Windows Remote Desktop ActiveX |
+| SSH and Telnet | Independently installed PuTTY; Windows OpenSSH is available for SSH |
+| VNC | Independently installed supported VNC viewer |
+| Citrix Workspace | External Workspace launcher |
+| HTTPS | HTTPS web connection |
 
-# [License](LICENSE.md)
+Legacy VMRC, RAS, embedded ICA and HTTP launch support are retired. Historical identifiers and compatible migration paths are retained where necessary. External tools have their own authentication and installation requirements.
+
+## Documentation
+
+- [User documentation](Docs/User-documentation.md)
+- [Feature overview and historical screenshots](Docs/Features-and-Screen-shots.md)
+- [Developer guide](Docs/Developer-guide.md)
+- [Backup and restore](Docs/Backup-and-restore-settings-files.md)
+- [Original project history](Docs/Welcome-To-Terminals.md)
+- [Third-party notices](THIRD-PARTY-NOTICES.txt)
+
+## Project history and license
+
+The original project was developed on CodePlex and migrated to [Terminals-Origin/Terminals](https://github.com/Terminals-Origin/Terminals). Its release history and contributor attribution are preserved in Git history and the historical documentation. This fork is separate from the historical upstream release and Chocolatey channels.
+
+See [LICENSE.md](LICENSE.md) for the existing project license.

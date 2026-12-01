@@ -1,63 +1,30 @@
 # Developer guide
-## Continuous integration
-* There are a private Team City and SonarQube servers configured for our project 
-* As a project developer ask for developer access
-* These builds shouldn't be used as public available development builds (beta or RC)
 
-## How to configure environment
-* Install Visual Studio, With Database tools, Install Wix, Resharper.
-* Configure the database server to accept the database connection string in test project app.config file.
-* Run chocolatey script Build\installprerequisities.ps1 to configure development tools.
+## Build environment
 
-# Application life cycle
-* To publish release version:
-  * the application version should be updated in Setup project and in Common.AsssemblyInfo.cs
-  * Use build.ps1 script in build directory and publish both generated files
-  * Update related build version in Team City builds
-  * Mark release with tag. If you want to rollback to previous version load selected version release tag
-  * Create and publish the Chocolatey package at Chocolatey.org using Build\createChocolateyPackage.ps1 script
-* When fixing an issue, mark it as Closed, after the changes are released (not when it is fixed in code base).
+Use Windows with Visual Studio/MSBuild, the .NET Framework 4.8.1 targeting pack, and Windows x86 Remote Desktop ActiveX available for wrapper generation. For packaging, install Inno Setup 7 or set INNO_ISCC_PATH to the compiler executable. Use the supported PowerShell environment from Visual Studio Developer PowerShell.
 
-## Cooperation rules
-* Miguel de Icaza has a good post on [Open Source Contribution Etiquette](http://tirania.org/blog/archive/2010/Dec-31.html)
- that is worth reading, as the guidance he gives applies well to Terminals (inspired by Nuget project).
-* Pickup from task stack by Votings
-* Select only task, which you are able to solve in no more than two months
-* Don't keep your checkouts long time, use Shelve sets instead
-* Always associate check-in change set with task, if your check in is related to it
-* In case of formatting make two separate checkins: one which holds only code formatting changes, second with fix/feature changes
+The solution is Source/Terminals.sln. Build/Build.ps1 performs clean restore, Release build and both distribution packages. Build/PackageFiles.ps1 is the authoritative shared payload. Generated interop wrappers and restored packages are build outputs, not checked-in binaries.
+
+## Qualification
+
+GitHub Actions runs the Release build, database and file/general MSTest partitions, packaging checks, installer safety tests, dependency evidence and source archives. The database partition uses SQL Server LocalDB. Inspect the exact-SHA workflow evidence before integrating or publishing a change.
+
+The separate [interactive UI smoke tests](../Source/Tests.UI/README.md) require a Windows interactive desktop; compiling them in CI does not execute them. Real connection acceptance requires the corresponding remote services and independently installed clients.
+
+## Contribution and release
+
+Keep changes focused, preserve historical persistence and migration contracts, and include regression tests for correctness fixes. Use [the current packaging transition procedure](Inno-packaging-transition.md). Versioning, signing, final licensing checks and release publication require explicit release preparation. Do not publish historical upstream MSI or Chocolatey packages.
 
 ## Project structure
-* Current development tool is Visual Studio 2017 with .NET C#.
-* The main solution project is configured to target .NET framework 4. But there are other external projects, which are still targeting .NET 2.0. Don't change the target framework for them.
-* Terminals solution references libraries and images from Resources directory.
-* For Logging the Log4Net is configured. Log files are stored under application Logs subdirectory.
-* To build the release setup use the "Distribution release" solution configuration. For general development use standard debug and release.
-* Output directory is "Build\Output" directory.
-* Put all localize able resources under the Localization directory in resource file stored there.
-* All external components and other resources like images should be stored under "Resources" directory in its branch
 
-## Develop new plugins
-It is also possible to provide new protocol specific connection extension see [Write new plugin](/Docs/WriteNewPlugin.md)
+Terminals contains the desktop UI, persistence and tools; Terminals.Common defines connection contracts; Terminals.External contains retained shared helpers and rendering. Five first-party plugin projects provide RDP, PuTTY, VNC, HTTPS and Citrix Workspace support. Tests and Tests.UI provide automated and interactive coverage respectively. See [plugin development](WriteNewPlugin.md).
 
-## External components
-* SSH protocol from Granados project (actually developed as [Poderosa](http://sourceforge.net/projects/poderosa/))
-* Terminal emulator control for ssh and telnet [Terminal control](http://www.codeproject.com/KB/IP/Terminal_Control_Project.aspx)
-* Amazon S3 component from Amazon SDK [Amazon SDK for .NET](http://aws.amazon.com/sdkfornet/)
-* zLib compression library [zLib](http://www.componentace.com/)
-* VNC client library [VncSharp](http://cdot.senecac.on.ca/projects/vncsharp/)
-* [Log4Net](http://logging.apache.org/log4net/)
-* Packet manipulation library [SharpPcap](http://www.tamirgal.com/blog/page/SharpPcap.aspx)
-* ICA Citrix component
-* RDP imported as activeX component
-* Setup WIX toolkit [WIX Toolkit](http://WixToolSet.org)
-* PowerShell comunity extensions
-* Chocolatey to download external dependecies in build
+For third-party dependencies and required external applications consult [the notices](../THIRD-PARTY-NOTICES.txt) and [system requirements](System-Requirements.md), rather than a historical list of removed libraries.
 
 ## Coding rules
-* Use Visual Studio 2017 default settings or similar settings in another editor.
-* For developer who are using Resharper, there is a Team shared configuration file for coding rules. Don't change this file, if you want to apply some rules. Discuss it first within the team.
-* Indents are 4 spaces. You can use Productivity Power Tools for VS to convert tab characters into spaces.
+* Follow the repository .editorconfig.
+* Indent with four spaces.
 * Fields should be declared private and above all methods.
 * Put curly brackets on a new line and close it in the same indentation.
 * Keep classes small up to maximum 500 lines

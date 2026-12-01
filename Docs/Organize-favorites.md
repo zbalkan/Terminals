@@ -15,8 +15,6 @@ Supported file formats are:
 |---|---|---|---|
 | Terminals | XML | X | X |
 | Microsoft remote desktop | RDP | X | X |
-| Multiple remote desktops manager | MRC | X | - |
-| Visionapp remote desktop | VRB | X | - |
 | Microsoft remote desktop connection manager | RDG | X | - |
 
 Immediately after first time Terminals starts, you will be prompted, if you want to import RDP connections from Windows registry.
@@ -37,9 +35,8 @@ In large networks or if you don't know server name, it is comfortable to search 
 
 * Scan Active Directory: If your computer is member of Microsoft Active Directory, you can search the active directory for computer entries. Later you can select computers in results list and create favorites for them.
 * Scan Network using port scanner: This feature offers you to scan all IP addresses in required range for known services. By default your IP address range is selected and all services used by Terminals are searched. 
-* Direct connect to other Terminals
 
-Active directory scan:
+Historical Active Directory scan illustration:
 
 ![Organize favorites](Organize-favorites_Terminals._ADSearch.png)
 
@@ -51,7 +48,7 @@ Active directory scan:
 
 Note: Some properties are available since version 3.0.
 
-On second page "Direct connection" in "Scan Network" dialog you can establish a direct connection with another machine on the network in order to share connections. In this case the server application and the client application is Terminals running on both sides. Follow the steps described in this dialog.
+The legacy direct TCP favorites-sharing feature is retired. Use local import/export or configured SQL persistence instead.
 
 ## Grouping connections
 Some people are working simultaneously on more than one remote computer. In this case you will need to group favorites and start all connections in one group at once. First you have to create groups. You can do so by selecting "Create group from active connections" from "Groups menu". This command opens dialog, where you type group name and all active connections will be added to the newly created group. Or you can select "Add current connection to" command, if you want to add the active connection to already created group. To use more custom groups management, open "Organize groups" from the same menu. The opened dialog will present two tables. In the left side you define groups and on the right side you select connections associated with selected group. Each table has its own two buttons to Add/Remove items.

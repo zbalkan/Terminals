@@ -1,4 +1,7 @@
 # Upgrade to version 3.0
+
+> Historical document for the transition to Terminals 3.0. It is not the maintained 5.0.0 installation procedure. See [current packaging and transition safeguards](Inno-packaging-transition.md).
+
 This page describes installation scenarios when upgrading from previous versions to version 3.0 using setup and by using new binaries. Purpose of this page is to allow downgrade and specially help when changing between installation types. Notes to portable setup are also relevant to previous version. Purpose of this page is to prepare for an upgrade and specially help when changing between installation types. Notes to portable setup are also relevant to previous versions.
 
 NOTE: Always backup all your files before doing an upgrade!

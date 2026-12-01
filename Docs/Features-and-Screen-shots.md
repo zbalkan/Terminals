@@ -1,4 +1,6 @@
-# Features and Screen shots
+# Feature overview and historical screenshots
+
+The images on this page show earlier releases and are retained as historical illustrations, not as evidence of the current Silver, Blue or Black interface.
 ## User interface
 * Multi tab interface 
 * Open terminal in full screen, switch between full screen mode 
@@ -16,8 +18,8 @@
      
 ## Connection options 
 * Select one of available protocols and custom port 
-* Terminal fonts and colors (ssh) 
-* Automatically connect with stored credentials 
+* SSH and Telnet via external clients; their terminal appearance is configured in the client 
+* Reuse stored credentials where the protocol supports them; external clients authenticate independently 
 * Custom connection icon 
 * Screen size and screen mode (RDP) 
 * Before connection scripts 
@@ -53,13 +55,12 @@
 * Reuse them for more then one connection 
 * Define default connection credentials 
 
-![Capture manager](Features-and-Screen-shots_Terminals_credentials_manager.PNG )
+![Historical credentials manager](Features-and-Screen-shots_Terminals_credentials_manager.PNG)
 
 ## Capture manager 
 * Create screen shots of your terminal sessions 
 * Manage and view captured pictures 
-* Automated capture for all opened sessions
-* Publish your captures gallery on Flicker
+* Capture the active session to the clipboard or as PNG
 
 ![ Capture manager](Features-and-Screen-shots_Terminals_capture_manager.PNG)
  
@@ -68,7 +69,7 @@
 * Set application master password and other security 
 * Define settings files directory 
 * Define capture behavior 
-* Synchronize your configuration to Amazon S3
+* Select Silver, Blue or Black themes
 
 ![Options](Features-and-Screen-shots_Terminals_Options.PNG)
   

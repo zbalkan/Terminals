@@ -1,14 +1,14 @@
 # Packaging transition: WiX to Inno Setup
 
-This PR changes the maintained distribution outputs to an Inno Setup EXE and a portable ZIP. It does not remove or alter existing remote connection protocols. Both distribution formats share `Build/PackageFiles.ps1`; the application is compiled using the existing `Release` configuration instead of `DistributionRelease`.
+The maintained distribution outputs changed to an Inno Setup EXE and a portable ZIP. Protocol modernisation was handled in separate work packages. Both distribution formats share `Build/PackageFiles.ps1`; the application is compiled using the existing `Release` configuration instead of `DistributionRelease`.
 
 **Data handling:** the ZIP preserves `Portable=True`; the installer stages `Portable=False` and uses the existing user-profile log directory. Existing favorites and credentials must remain untouched. Do not uninstall or overwrite a previous MSI installation automatically until the transition behavior has been tested with realistic legacy configurations.
 
 **Acceptance:** the Inno 7 compiler must be version-pinned and hash-checked; create ZIP and EXE twice successfully; silent install and uninstall with diagnostic logs; verify installed application and plugins; validate interactive startup and user-profile persistence separately.
 
-**Completed cleanup:** The Inno script now lives at `Source/Setup/Terminals.iss` and appears in the existing Visual Studio `Setup` solution folder. Obsolete `Source/TerminalsSetup`, `Source/CustomSetupAction`, and orphaned `Source/CustomInstaller` have been removed, along with their solution references and MSI-only tests. `DistributionRelease` and the WiX-specific prerequisite script were retired. **Outstanding:** update or retire the legacy Chocolatey MSI-centric scripts in `Build/createChocolateyPackage.ps1` and `Build/tools/`; they must not be published unchanged.
+**Completed cleanup:** The Inno script now lives at `Source/Setup/Terminals.iss` and appears in the existing Visual Studio `Setup` solution folder. Obsolete `Source/TerminalsSetup`, `Source/CustomSetupAction`, and orphaned `Source/CustomInstaller` have been removed, along with their solution references and MSI-only tests. `DistributionRelease` and the WiX-specific prerequisite script were retired. The historical Chocolatey MSI packaging scripts have also been retired. No current Chocolatey package is produced.
 
-**Possible later simplification:** audit duplicate root-level MSTSC wrappers, language satellites, VNC/ICA plugin binaries, and legacy resources by tracing real consumers. Remove a protocol only through a separately reviewed functional change with backward-compatibility tests. Dependencies are not an intrinsic blocker to an Inno installer.
+**Distribution qualification:** retain generated MSTSC wrappers, active language satellites, supported plugin assemblies and required resources according to demonstrated consumers. Remove a protocol only through a separately reviewed functional change with backward-compatibility tests. Dependencies are not an intrinsic blocker to an Inno installer.
 
 
 ## Build and transition safeguards

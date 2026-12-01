@@ -1,11 +1,9 @@
 # Application Options
 Because application contains large number of options used to configure its behavior and it is not possible to describe the behavior directly in the option, here is list of the options and their explanations. To configure the application options go to "Tools > Options" (Shortcut {"Ctrl+Shift+P"}).
 
-NOTE: This page is under construction!
-
 ## Startup & Shutdown
 * Allow a single instance of the application: When starting Terminals it is checked, if the application is running. If running, the command line arguments are executed on the running instance. If disabled, you are able to start more than one instance of Terminals.
-* Don't keep me up-to-date on Terminals project: If enabled, shows information about new releases during application start up.
+* Don't keep me up-to-date on Terminals project: If checked, suppresses the startup release notification dialog; release checks still run independently.
 * Show close confirmation dialog: When closing Terminals main window, you will be prompted, if you want to do so.
 * Save connections on close: If enabled and you are closing the application, you can store list of opened connections and Terminals will try to restore them after you start the app again.
 
@@ -15,7 +13,7 @@ NOTE: This page is under construction!
 * Show full information: Like previous option, but tool tip will contain more detailed information (Groups, Notes)
 * Minimize to System Tray: If enabled, click on the application icon in the Windows task bar, Terminals will minimize (disappear) from the task bar and only its icon will be available in system tray. 
 * Enable Groups menu: When disabled, removes "Groups" menu from the main window main menu.
-* Theme: Defines color of the tool bars and application main menu. Choose Normal to define usual color.
+* Theme: Choose Silver (default), Blue or Black. Historical Normal settings resolve to Silver.
 * Favorites:
 	* Enable Favorites panel: When disabled favorites panel (Favorites tree and History) is removed from main window
 	* Auto expand (show) favorites Panel, when hidden: Favorites panel is automatically expanded whe mouse is over its collapse/expand handle.
@@ -24,7 +22,6 @@ NOTE: This page is under construction!
 ## Security
 * Master password: You can change the application master password. This password is used to protect all passwords you store in the app. Even if not defined, your passwords are not readable to others, but are weak to be hacked. You may be prompt to provide it during application upgrades. NOTE: **Requires application restart**.
 * Default password: Credentials to be used only when opening new connection and no credentials are provided by the favorite. 
-* Amazon S3 Service: Synchronize your Terminals.config file only to the Cloud provided by Amazon S3 service. Use "Backup" button to upload the file or "Restore" button to replace your current file by the service store.
 
 ## Connections
 * Validate Server names: When editing favorite, the "Server Name" field is validate to be valid computer name or IP address. If not valid you can't save the favorite
@@ -34,15 +31,16 @@ NOTE: This page is under construction!
 * [Default Desktop Share](Configure-connection-share.md)
 * Port scanner timeout: Number in seconds, the maximum time the networking tool "Port scanner" will try to check opened port on target machine. Range 0 - 60, default value is 5.
 * Execute before connect: This options allow you to execute some application (or script) each time you open new connection. Applies to all connections and the configured command starts on your computer locally.
-* Proxy: Applies only to Download manger to inform you about latest releases. If not defined, the application will use the system proxy defined for your browsers. Currently doesn't apply to the HTTP or HTTPS favorites.
+## Proxy
+* Automatic: use the Windows/.NET system proxy for release notifications.
+* Manual: enter a proxy hostname or IP address and a port from 1 to 65535. This applies only to release notifications, not the HTTPS viewer or external connection clients.
 
-## Screen capture
+## Capture
 See also: ([How to use screen capture](Capture-connection-screen.md))
 * Enable screen capture to clipboard: When you press button to capture screen the screen shot is stored into the Windows clipboard.
-* Enable screen capture to folder: Like the previous option, but the picture is saved to the directory, configured as Screen capture root folder.
+* Enable screen capture to folder: Saves a PNG image to the configured capture root folder.
 * Auto switch to Capture manager on capture: After taking a screen capture, Capture manager tool is automatically opened.
 * Screen capture root folder: Folder used to store captured pictures and is shown as root folder when opening Capture manager. By default the capture manager points to "Terminals Captures" in your "Pictures" directory.
-* Flicker: Online service which allows to synchronize and publish your pictures online. Authorize first and then you can access your service. 
 
 ## Data Store
 NOTE: **Requires application restart**.

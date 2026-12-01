@@ -1,12 +1,5 @@
-Because each product needs its vision here is our plan for next releases, so called long term vision.
-These features are "big rocks" and they explain long period between some previous releases, where such large features required lot of design changes...
+# Historical roadmap
 
-* Putty integration - putty as defacto industry standard allows integration into other products and provides lot of features and supported protocols, which allow terminals to extend range of supported protocols with minimum effort. This is the most requested feature ever and will also fix lot of issues in current ssh and terminal UI.
+The original roadmap discussed PuTTY integration, improved tab hosting, database optimisations and external credential providers. This page is preserved as a historical summary, not as an active development commitment.
 
-* UI tabs enhancements - Current UI is limited with possible customization and will allow new features like dock the tabs, dock favorites to other sides, close button directly on the tab etc.
-
-* Database optimizations - Database was implemented with low performance and to allow larger environments we will need to enhance its implementation.
-
-* External credentials providers integrations - Keepass and Windows credentials store are logical extension of credentials providers.
-
-* Citrix Workspace modernization (CITRIX-01–07): **implemented on the feature branch; manual compatibility acceptance pending**. Replace legacy embedded ICA ActiveX with a launch-only Citrix Workspace protocol, preserve historical ICA favorites for inspection, and remove bundled Receiver and COM dependencies. See [Citrix Workspace integration](Citrix-Workspace.md). Validation gates: Windows CI (file and SQL), Workspace current/LTSR Cloud SSO and StoreFront, UI behavior, and MSI upgrade checks.
+The current modernisation already integrates PuTTY-based external connections, a native tab host, and Citrix Workspace launch support. Historical source and decisions remain available in Git history. Release acceptance and the remaining maintenance work are tracked separately in the [documentation roadmap branch](https://github.com/zbalkan/Terminals/tree/docs/dependency-modernization-roadmap).
