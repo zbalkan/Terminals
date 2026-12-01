@@ -178,7 +178,6 @@ namespace Terminals
                 this.Visible = true;
 
             this.lockToolbarsToolStripMenuItem.Checked = settings.ToolbarsLocked;
-            this.MainMenuStrip.GripStyle = settings.ToolbarsLocked ? ToolStripGripStyle.Hidden : ToolStripGripStyle.Visible;
 
             this.tcTerminals.ShowToolTipOnTitle = settings.ShowInformationToolTips;
             IFavorite selectedFavorite = this.terminalsControler.SelectedFavorite;
@@ -221,6 +220,7 @@ namespace Terminals
             this.toolStripContainer.SpecialCommandsToolStrip = this.SpecialCommandsToolStrip;
             this.toolStripContainer.ShortcutsToolStripMenuItem = this.shortcutsToolStripMenuItem;
             this.toolStripContainer.MenuStrip = this.menuStrip;
+            this.toolStripContainer.MenubarMenuItem = this.menubarToolStripMenuItem;
             this.toolStripContainer.TsRemoteToolbar = this.tsRemoteToolbar;
             this.toolStripContainer.AssignToolStripsLocationChangedEventHandler();
         }
@@ -677,9 +677,7 @@ namespace Terminals
                         break;
                     case FavoritesMenuLoader.COMMAND_SHOWMENU:
                         {
-                            Boolean visible = !this.menuStrip.Visible;
-                            this.menuStrip.Visible = visible;
-                            this.menubarToolStripMenuItem.Checked = visible;
+                            this.MenubarToolStripMenuItem_Click(null, null);
                         }
                         break;
                     case FavoritesMenuLoader.COMMAND_SPECIAL:
@@ -1130,7 +1128,9 @@ namespace Terminals
 
         private void MenubarToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            this.AddShowStrip(this.menuStrip, this.menubarToolStripMenuItem, !this.menuStrip.Visible);
+            this.toolStripContainer.SetMenuVisibility(!this.menubarToolStripMenuItem.Checked);
+            if (!this.FullScreen)
+                this.toolStripContainer.SaveLayout();
         }
 
         private void AddShowStrip(ToolStrip strip, ToolStripMenuItem menu, Boolean visible)

@@ -101,7 +101,7 @@ namespace Terminals
                 this.mainForm.Height = Screen.FromControl(this.mainForm.tcTerminals).Bounds.Height;
                 this.mainForm.WindowState = FormWindowState.Normal;
 
-                this.mainForm.menuStrip.Visible = false;
+                this.mainForm.toolStripContainer.SetMenuSuppressed(true);
                 this.mainForm.BringToFront();
             }
 
@@ -157,7 +157,7 @@ namespace Terminals
                 }
 
                 
-                this.mainForm.menuStrip.Visible = true;
+                this.mainForm.toolStripContainer.SetMenuSuppressed(false);
             }
 
             private void BackUpToolBarsVisibility()
