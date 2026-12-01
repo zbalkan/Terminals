@@ -42,6 +42,7 @@ namespace Terminals.Forms
             System.Windows.Forms.TreeNode treeNode10 = new System.Windows.Forms.TreeNode("Connections", new System.Windows.Forms.TreeNode[] {
             treeNode8,
             treeNode9});
+            System.Windows.Forms.TreeNode treeNode12 = new System.Windows.Forms.TreeNode("Capture");
             System.Windows.Forms.TreeNode treeNode13 = new System.Windows.Forms.TreeNode("Data store");
             System.Windows.Forms.TreeNode treeNode14 = new System.Windows.Forms.TreeNode("Plugins");
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(OptionDialog));
@@ -169,6 +170,9 @@ namespace Terminals.Forms
             treeNode10.Name = "Connections";
             treeNode10.Tag = "Connections";
             treeNode10.Text = "Connections";
+            treeNode12.Name = "Capture";
+            treeNode12.Tag = "ScreenCapture";
+            treeNode12.Text = "Capture";
             treeNode13.Name = "Data store";
             treeNode13.Tag = "Persistence";
             treeNode13.Text = "Data store";
@@ -180,6 +184,7 @@ namespace Terminals.Forms
             treeNode3,
             treeNode7,
             treeNode10,
+            treeNode12,
             treeNode13,
             treeNode14});
             this.OptionsTreeView.ShowLines = false;

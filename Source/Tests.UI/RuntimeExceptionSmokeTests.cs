@@ -56,6 +56,32 @@ namespace Tests.UI
 
         [TestMethod]
         [TestCategory("UI")]
+        public void Options_CapturePageExposesDestinationControls()
+        {
+            Run(session =>
+            {
+                var options = session.OpenOptions();
+                var capture = options.FindFirstDescendant(cf =>
+                    cf.ByControlType(ControlType.TreeItem).And(cf.ByName("Capture")));
+                if (capture == null)
+                    throw new InvalidOperationException("Options/Capture tree item was not exposed by UIA2.");
+
+                capture.Click();
+                var heading = options.FindFirstDescendant(cf => cf.ByAutomationId("OptionTitelLabel"));
+                if (heading == null || heading.Properties.Name.Value != "Capture")
+                    throw new InvalidOperationException("Capture page was not selected.");
+                foreach (var id in new[] { "chkEnableCaptureToClipboard", "chkEnableCaptureToFolder",
+                    "chkAutoSwitchToCaptureCheckbox", "txtScreenCaptureFolder" })
+                {
+                    if (options.FindFirstDescendant(cf => cf.ByAutomationId(id)) == null)
+                        throw new InvalidOperationException("Capture option not found: " + id);
+                }
+                session.CloseDialog(options);
+            });
+        }
+
+        [TestMethod]
+        [TestCategory("UI")]
         public void NewFavorite_OpensWithoutRuntimeExceptions()
         {
             Run(session =>
