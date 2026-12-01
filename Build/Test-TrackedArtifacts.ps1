@@ -43,6 +43,25 @@ if ($grepExit -eq 0) {
     throw 'Residual reference to removed image resource'
 }
 
+# The removed application resource copies remain available in their owning
+# plugins, so check only application consumers and explicit resource references.
+$duplicateResourceReferences = 'Resources\.(treeIcon_(ssh|telnet|rdp|vnc|http)|vnc|folder|Progress|server_network)\b|Resources[/\\](treeIcon_(ssh|telnet|rdp|vnc|http)|vnc|folder|Progress|server_network)\.(png|gif)'
+$matches = @(git grep -n -I -i -E $duplicateResourceReferences -- Source/Terminals)
+$grepExit = $LASTEXITCODE
+if ($grepExit -gt 1) { throw "Application resource search failed: $grepExit" }
+if ($grepExit -eq 0) {
+    $matches | Write-Host
+    throw 'Residual consumer of removed application resource copy'
+}
+$fixtureReferences = 'DockerLab|id_rsa\.ppk|Resources[/\\]TestData[/\\](Credentials|History)\.xml|TESTDATA_DIRECTORY[[:space:]]*\+[[:space:]]*"(Credentials|History)\.xml"'
+$matches = @(git grep -n -I -i -E $fixtureReferences -- Source .github)
+$grepExit = $LASTEXITCODE
+if ($grepExit -gt 1) { throw "Fixture search failed: $grepExit" }
+if ($grepExit -eq 0) {
+    $matches | Write-Host
+    throw 'Residual consumer of removed test fixture or laboratory'
+}
+
 Write-Host "BIN-01: checked $($paths.Count) tracked paths; no prohibited artifacts found."
 # git grep returns 1 for the expected absence of matches.
 $global:LASTEXITCODE = 0

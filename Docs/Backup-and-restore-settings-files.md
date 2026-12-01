@@ -7,7 +7,7 @@ Close Terminals before copying or replacing user files. Back up the entire appli
 | Distribution | Default data location |
 |---|---|
 | Portable ZIP | Data directory beside Terminals.exe in a writable installation directory |
-| Inno Setup installation | %LOCALAPPDATA%\\Robert_Chartier\\Terminals\\Data |
+| Inno Setup installation | `%LOCALAPPDATA%\Robert_Chartier\Terminals\Data` |
 
 The application can use explicitly selected configuration, favorites and credentials paths. SQL persistence stores shared favorites and related data in the configured SQL Server database; use the corresponding database backup procedure as well. The application registers its trm URI handler in the current user's registry, so a data-directory backup is not a registry backup.
 

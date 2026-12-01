@@ -121,9 +121,6 @@
   <data name="arrow_up" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\arrow_up.png;System.Drawing.Bitmap, System.Drawing, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
-  <data name="treeIcon_telnet" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\treeIcon_telnet.png;System.Drawing.Bitmap, System.Drawing, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
-  </data>
   <data name="RotatedHeaderForWizard" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\RotatedHeaderForWizard.png;System.Drawing.Bitmap, System.Drawing, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
@@ -139,9 +136,6 @@
   <data name="Refresh" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\resources\Refresh.gif;System.Drawing.Bitmap, System.Drawing, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
-  <data name="server_network" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\server_network.gif;System.Drawing.Bitmap, System.Drawing, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
-  </data>
   <data name="BasicTree" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\resources\BasicTree.xml;System.String, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;utf-8</value>
   </data>
@@ -150,15 +144,6 @@
   </data>
   <data name="ControlPanel" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\ControlPanel.png;System.Drawing.Bitmap, System.Drawing, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
-  </data>
-  <data name="folder" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\folder.png;System.Drawing.Bitmap, System.Drawing, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
-  </data>
-  <data name="treeIcon_rdp" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\treeIcon_rdp.png;System.Drawing.Bitmap, System.Drawing, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
-  </data>
-  <data name="treeIcon_ssh" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\treeIcon_ssh.png;System.Drawing.Bitmap, System.Drawing, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="screen_capture_box" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\screen-capture-box.gif;System.Drawing.Bitmap, System.Drawing, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
@@ -172,14 +157,8 @@
   <data name="terminalsicon" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\terminalsicon.png;System.Drawing.Bitmap, System.Drawing, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
-  <data name="treeIcon_http" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\treeIcon_http.png;System.Drawing.Bitmap, System.Drawing, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
-  </data>
   <data name="terminalsbanner-left" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\terminalsbanner-left.png;System.Drawing.Bitmap, System.Drawing, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
-  </data>
-  <data name="Progress" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\Progress.gif;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="amber" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\amber.png;System.Drawing.Bitmap, System.Drawing, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
@@ -277,9 +256,6 @@
   <data name="Terminals" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\resources\Terminals.config;System.String, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;Windows-1252</value>
   </data>
-  <data name="treeIcon_vnc" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\treeIcon_vnc.png;System.Drawing.Bitmap, System.Drawing, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
-  </data>
   <data name="DeleteHS" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\DeleteHS.png;System.Drawing.Bitmap, System.Drawing, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
@@ -300,9 +276,6 @@
   </data>
   <data name="application_user" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\application_user.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
-  </data>
-  <data name="vnc" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\vnc.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="PluginSelectionErrorMessage" xml:space="preserve">
     <value>Atleast one protocol needs to be selected.</value>

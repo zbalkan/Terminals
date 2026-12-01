@@ -16,6 +16,4 @@ RdcManInheritedProperties.rdg: RdcManImporterTests, hierarchy and inheritance.
 Terminals.config: linked test-project default configuration.
 EmptyTerminals.config is also used by the interactive UI smoke tests.
 
-Credentials.xml and History.xml: historical standalone v2 samples, not linked
-into the test project. Retained pending verification of migration coverage and
-all repository consumers; not release payloads.
+Standalone historical Credentials.xml and History.xml samples and the obsolete Docker laboratory were retired after a tracked-consumer inventory. The active runtime data filenames are unchanged. Manual connection acceptance uses independently configured test endpoints and installed clients.

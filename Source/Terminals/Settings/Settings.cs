@@ -703,20 +703,6 @@ namespace Terminals.Configuration
 
         #region Startup settings
 
-        public string UpdateSource
-        {
-            get
-            {
-                return GetSection().UpdateSource;
-            }
-
-            set
-            {
-                GetSection().UpdateSource = value;
-                SaveImmediatelyIfRequested();
-            }
-        }
-
         public bool ShowWizard
         {
             get

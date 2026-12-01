@@ -1280,13 +1280,7 @@
     <None Include="Resources\red.png" />
     <None Include="Resources\XPfolder_Open.bmp" />
     <None Include="Resources\XPfolder_closed.bmp" />
-    <None Include="Resources\treeIcon_ssh.png" />
-    <None Include="Resources\treeIcon_telnet.png" />
-    <None Include="Resources\treeIcon_vnc.png" />
-    <None Include="Resources\treeIcon_http.png" />
-    <None Include="Resources\treeIcon_rdp.png" />
     <None Include="Resources\RotatedHeaderForWizard.png" />
-    <None Include="Resources\Progress.gif" />
     <None Include="Resources\search_glyph.png" />
     <Content Include="Resources\terminalsbanner-install.jpg">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
@@ -1295,7 +1289,6 @@
     <None Include="Resources\terminalsbanner-small.png" />
     <None Include="Resources\terminalsbanner.png" />
     <None Include="Resources\terminalsicon.png" />
-    <None Include="Resources\vnc.png" />
     <Content Include="terminalsicon.ico">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
@@ -1329,7 +1322,6 @@
     <None Include="Resources\arrow_down.png" />
     <None Include="Resources\application_get.png" />
     <None Include="Resources\application_put.png" />
-    <None Include="Resources\folder.png" />
     <None Include="Resources\application_lightning.png" />
     <None Include="Resources\camera.png" />
     <None Include="Resources\application_xp_terminal.png" />
@@ -1474,7 +1466,6 @@
     <None Include="Resources\screen-capture-box.gif" />
     <None Include="Resources\Refresh.gif" />
     <None Include="Resources\server-administrator-icon.png" />
-    <None Include="Resources\server_network.gif" />
     <None Include="Resources\star.png" />
     <None Include="Resources\tag_blue_delete.png" />
     <None Include="Resources\tag_blue_add.png" />
