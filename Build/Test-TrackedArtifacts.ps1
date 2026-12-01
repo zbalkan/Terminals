@@ -15,8 +15,7 @@ if ($violations.Count -gt 0) {
     throw "BIN-01 tracked-artifact guard found $($violations.Count) violation(s)."
 }
 # Reject obsolete project-level source-control bindings and retired explicit items.
-foreach ($path in @($paths | Where-Object { $_ -match '\.csproj $($paths.Count) tracked paths; no prohibited artifacts found."
- })) {
+foreach ($path in @($paths | Where-Object { $_ -match '\.csproj$' })) {
     [xml]$project = Get-Content -LiteralPath $path -Raw
     foreach ($node in $project.SelectNodes('//*[local-name()="SccProjectName" or local-name()="SccLocalPath" or local-name()="SccAuxPath" or local-name()="SccProvider" or local-name()="BootstrapperPackage"]')) {
         throw "Obsolete project metadata in ${path}: $($node.LocalName)"
@@ -31,4 +30,16 @@ foreach ($path in @($paths | Where-Object { $_ -match '\.csproj $($paths.Count) 
         }
     }
 }
+
+# Reject residual references to removed image assets. Generic resource names
+# (e.g. amber) remain valid for the retained PNG representations.
+$removedResourceReferences = 'amazon\.jpg|amber\.jpg|green\.jpg|red\.jpg|computer_security\.ico|ico101\.ico|history_icon_(halfyear|month|overmonth|twoweeks|week|year|yesterday)|\b(HidePanel|ShowPanel)\b'
+$matches = @(git grep -n -i -E $removedResourceReferences -- Source ':!*.config')
+$grepExit = $LASTEXITCODE
+if ($grepExit -gt 1) { throw "Resource reference search failed: $grepExit" }
+if ($grepExit -eq 0) {
+    $matches | Write-Host
+    throw 'Residual reference to removed image resource'
+}
+
 Write-Host "BIN-01: checked $($paths.Count) tracked paths; no prohibited artifacts found."

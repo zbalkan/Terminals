@@ -46,21 +46,6 @@ namespace Terminals.Wizard.MMC
                     }
 
 
-                    //System.Xml.XmlNode binarynode = xDoc.SelectSingleNode("/MMC_ConsoleFile/BinaryStorage");
-                    //foreach (System.Xml.XmlNode child in binarynode.ChildNodes)
-                    //{
-                    //    string childname = child.Attributes["Name"].Value;
-                    //    if (childname.ToLower().Contains("small"))
-                    //    {
-                    //        string image = child.InnerText;
-                    //        byte[] buff = System.Convert.FromBase64String(child.InnerText.Trim());
-                    //        System.IO.MemoryStream stm = new System.IO.MemoryStream(buff);
-                    //        if (stm.Position > 0 && stm.CanSeek) stm.Seek(0, System.IO.SeekOrigin.Begin);
-                    //        System.IO.File.WriteAllBytes(@"C:\Users\Administrator\Desktop\foo.ico", buff);
-                    //        System.Drawing.Icon ico = new System.Drawing.Icon(stm);
-
-                    //    }
-                    //}
 
 
                     System.Xml.XmlNode visual = xDoc.SelectSingleNode("/MMC_ConsoleFile/VisualAttributes/Icon");

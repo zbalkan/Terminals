@@ -1334,7 +1334,6 @@
     <None Include="Resources\application_put.png" />
     <None Include="Resources\folder.png" />
     <None Include="Resources\application_lightning.png" />
-    <None Include="Resources\HidePanel.PNG" />
     <None Include="Resources\camera.png" />
     <None Include="Resources\application_xp_terminal.png" />
     <EmbeddedResource Include="CaptureManager\CaptureManagerLayout.resx">
@@ -1480,7 +1479,6 @@
     <None Include="Resources\server-administrator-icon.png" />
     <None Include="Resources\server_network.gif" />
     <None Include="Resources\star.png" />
-    <None Include="Resources\ShowPanel.PNG" />
     <None Include="Resources\tag_blue_delete.png" />
     <None Include="Resources\tag_blue_add.png" />
     <None Include="Resources\tag.png" />

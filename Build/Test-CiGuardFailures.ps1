@@ -39,6 +39,14 @@ try {
         git add -- allowed.txt
         if ($LASTEXITCODE -ne 0) { throw 'Fixture git add failed' }
         & (Join-Path $PSScriptRoot 'Test-TrackedArtifacts.ps1')
+        Set-Content -LiteralPath 'invalid.csproj' -Value '<Project><PropertyGroup><SccProjectName>SAK</SccProjectName></PropertyGroup></Project>'
+        git add -- invalid.csproj
+        if ($LASTEXITCODE -ne 0) { throw 'Fixture project staging failed' }
+        Assert-Rejected { & (Join-Path $PSScriptRoot 'Test-TrackedArtifacts.ps1') } 'Obsolete project metadata'
+        Set-Content -LiteralPath 'invalid.csproj' -Value '<Project><ItemGroup><Compile Include="absent.cs" /></ItemGroup></Project>'
+        Assert-Rejected { & (Join-Path $PSScriptRoot 'Test-TrackedArtifacts.ps1') } 'Missing explicit project file'
+        git rm -f -- invalid.csproj
+        if ($LASTEXITCODE -ne 0) { throw 'Fixture project removal failed' }
         git add -f -- Build/Generated/Mstsc/MSTSCLib.dll
         if ($LASTEXITCODE -ne 0) { throw 'Fixture binary staging failed' }
         Assert-Rejected { & (Join-Path $PSScriptRoot 'Test-TrackedArtifacts.ps1') } 'tracked-artifact guard found 1 violation'
