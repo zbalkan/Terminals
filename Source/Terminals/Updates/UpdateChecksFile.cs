@@ -20,7 +20,7 @@ namespace Terminals.Updates
                 if (File.Exists(releaseFile))
                 {
                     DateTime lastUpdate = this.ReadLastUpdate();
-                    if (lastUpdate.Date >= DateTime.UtcNow.Date)
+                    if (lastUpdate.Date == DateTime.UtcNow.Date)
                         return false;
                 }
                 return true;
@@ -31,7 +31,7 @@ namespace Terminals.Updates
         {
             String text = File.ReadAllText(this.releaseFile).Trim();
             DateTime lastUpdate = DateTime.MinValue;
-            DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal,  out lastUpdate);
+            DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal,  out lastUpdate);
             return lastUpdate;
         }
 

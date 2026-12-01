@@ -17,9 +17,14 @@ namespace Terminals.Updates
                 if (tag.StartsWith("v", StringComparison.OrdinalIgnoreCase))
                     tag = tag.Substring(1);
                 Version version;
-                return System.Version.TryParse(tag, out version) ? version : null;
+                return System.Version.TryParse(tag, out version) ? NormalizeVersion(version) : null;
             }
             set { TagName = value == null ? null : value.ToString(); }
+        }
+
+        internal static Version NormalizeVersion(Version version)
+        {
+            return new Version(version.Major, version.Minor, Math.Max(0, version.Build), Math.Max(0, version.Revision));
         }
 
         [JsonProperty("draft")]

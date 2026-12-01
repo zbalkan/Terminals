@@ -92,6 +92,29 @@ namespace Tests
             Assert.AreSame(System.Net.WebRequest.DefaultWebProxy, UpdateManager.CreateProxy(false, "invalid address", -1));
         }
 
+        [TestMethod]
+        public void EquivalentReleaseVersions_DoNotNotify()
+        {
+            var manager = new UpdateManager(() => "[{\"tag_name\":\"v5.0.0.0\"}]");
+            Assert.AreEqual(ReleaseInfo.NotAvailable, manager.CheckForPublishedRelease(new Version(5, 0, 0)));
+        }
+
+        [TestMethod]
+        public void FutureCheckDate_DoesNotSuppressCheck()
+        {
+            File.WriteAllText(FileLocations.LastUpdateCheck, DateTime.UtcNow.AddDays(10).ToString(CultureInfo.InvariantCulture));
+            Assert.AreNotEqual(ReleaseInfo.NotAvailable, this.RunUpdateCheck());
+            this.AssertLastUpdateCheck();
+        }
+
+        [TestMethod]
+        public void NullFeed_DoesNotRecordSuccessfulCheck()
+        {
+            var manager = new UpdateManager(() => "null");
+            Assert.AreEqual(ReleaseInfo.NotAvailable, manager.CheckForPublishedRelease(this.currentVersion));
+            Assert.IsFalse(File.Exists(FileLocations.LastUpdateCheck));
+        }
+
         private ReleaseInfo RunUpdateCheck()
         {
             const string ReleaseJson = @"
