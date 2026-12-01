@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Windows.Forms;
 using Terminals.Configuration;
+using Terminals.Updates;
 
 namespace Terminals.Forms
 {
@@ -25,9 +26,24 @@ namespace Terminals.Forms
 
         public void SaveSettings()
         {
+            ValidateProxySettings();
+            if (this.ProxyRadionButton.Checked)
+            {
+                settings.ProxyAddress = this.ProxyAddressTextbox.Text.Trim();
+                settings.ProxyPort = int.Parse(this.ProxyPortTextbox.Text);
+            }
             settings.UseProxy = this.ProxyRadionButton.Checked;
-            settings.ProxyAddress = this.ProxyAddressTextbox.Text;
-            settings.ProxyPort = Convert.ToInt32(this.ProxyPortTextbox.Text);
+        }
+
+        internal void ValidateProxySettings()
+        {
+            if (!this.ProxyRadionButton.Checked)
+                return;
+
+            int port;
+            if (!int.TryParse(this.ProxyPortTextbox.Text, out port))
+                throw new ArgumentException("Enter a proxy port from 1 to 65535.");
+            UpdateManager.CreateProxy(true, this.ProxyAddressTextbox.Text, port);
         }
 
         private void ProxyRadioButton_CheckedChanged(object sender, EventArgs e)

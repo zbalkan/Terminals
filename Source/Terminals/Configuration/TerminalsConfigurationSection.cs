@@ -670,21 +670,13 @@ namespace Terminals
 
         #region Startup section
 
+        // Retained only to read existing configuration files; release checks
+        // use the application-scoped ReleasesUrl setting.
         [ConfigurationProperty("updateSource", IsRequired = false)]
         public string UpdateSource
         {
-            get
-            {
-                if (this["updateSource"] == null || (this["updateSource"] as string) == "")
-                {
-                    this["updateSource"] = @"http://tools.mscorlib.com/Terminals/TerminalsUpdates.xml";
-                }
-                return (string)this["updateSource"];
-            }
-            set
-            {
-                this["updateSource"] = value;
-            }
+            get { return (string)this["updateSource"]; }
+            set { this["updateSource"] = value; }
         }
 
         [ConfigurationProperty("showWizard", DefaultValue = true)]

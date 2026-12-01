@@ -153,6 +153,17 @@ namespace Terminals.Forms
         {
             try
             {
+                this.panelProxy.ValidateProxySettings();
+            }
+            catch (ArgumentException exception)
+            {
+                this.DialogResult = DialogResult.None;
+                MessageBox.Show(this, exception.Message, "Invalid proxy settings");
+                return;
+            }
+
+            try
+            {
                 settings.StartDelayedUpdate();
                 SaveAllPanels();
             }

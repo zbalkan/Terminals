@@ -27,8 +27,24 @@ namespace Terminals.Updates
                 string agent = "Terminals/" + Program.Info.Version;
                 client.Headers.Add("Accept", "application/json");
                 client.Headers.Add("User-Agent", agent);
+                var settings = Configuration.Settings.Instance;
+                client.Proxy = CreateProxy(settings.UseProxy, settings.ProxyAddress, settings.ProxyPort);
                 return client.DownloadString(Settings.Default.ReleasesUrl);
             }
+        }
+
+        // Keep the system proxy in automatic mode; a manual address is a host,
+        // not an arbitrary URL or a URI containing credentials.
+        internal static IWebProxy CreateProxy(bool useProxy, string address, int port)
+        {
+            if (!useProxy)
+                return WebRequest.DefaultWebProxy;
+
+            string host = (address ?? string.Empty).Trim();
+            if (Uri.CheckHostName(host) == UriHostNameType.Unknown || port < 1 || port > 65535)
+                throw new ArgumentException("Enter a proxy hostname or IP address and a port from 1 to 65535.");
+
+            return new WebProxy(new UriBuilder(Uri.UriSchemeHttp, host, port).Uri);
         }
 
         /// <summary>
@@ -85,7 +101,8 @@ namespace Terminals.Updates
 
         private static Release SelectNewestRelease(Release[] feed, Version currentVersion)
         {
-            return feed.Where(item => item.Version > currentVersion)
+            return feed.Where(item => item != null && !item.Draft && !item.Prerelease &&
+                                      item.Version != null && item.Version > currentVersion)
                        .OrderByDescending(selected => selected.Version)
                        .FirstOrDefault();
         }

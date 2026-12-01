@@ -74,6 +74,24 @@ namespace Tests
             Assert.IsFalse(File.Exists(FileLocations.LastUpdateCheck));
         }
 
+        [TestMethod]
+        public void ReleaseFeed_IgnoresDraftPrereleaseAndNonVersionTags()
+        {
+            const string feed = "[{\"tag_name\":\"nightly\"},{\"tag_name\":\"v5.0.0\"},{\"tag_name\":\"6.0.0\",\"prerelease\":true},{\"tag_name\":\"7.0.0\",\"draft\":true}]";
+            var manager = new UpdateManager(() => feed);
+            Assert.AreEqual("5.0.0", manager.CheckForPublishedRelease(new Version(4, 0, 0)).Version);
+        }
+
+        [TestMethod]
+        public void ManualProxy_ValidatesHostAndPort()
+        {
+            var proxy = (System.Net.WebProxy)UpdateManager.CreateProxy(true, "proxy.example.invalid", 8080);
+            Assert.AreEqual(new Uri("http://proxy.example.invalid:8080/"), proxy.Address);
+            Assert.ThrowsExactly<ArgumentException>(() => UpdateManager.CreateProxy(true, "proxy.example.invalid", 0));
+            Assert.ThrowsExactly<ArgumentException>(() => UpdateManager.CreateProxy(true, "https://proxy.example.invalid/path", 8080));
+            Assert.AreSame(System.Net.WebRequest.DefaultWebProxy, UpdateManager.CreateProxy(false, "invalid address", -1));
+        }
+
         private ReleaseInfo RunUpdateCheck()
         {
             const string ReleaseJson = @"
