@@ -137,6 +137,15 @@ namespace Terminals.CaptureManager
             }
         }
 
+        internal System.Drawing.Image CreateThumbnail(System.Drawing.Size size)
+        {
+            using (var stream = File.OpenRead(this.filepath))
+            using (var decoded = System.Drawing.Image.FromStream(stream))
+            {
+                return new System.Drawing.Bitmap(decoded, size);
+            }
+        }
+
         public string Comments
         {
             get 

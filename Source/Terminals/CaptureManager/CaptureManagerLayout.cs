@@ -72,7 +72,17 @@ namespace Terminals.CaptureManager
             Captures c = CaptureManager.LoadCaptures(Path);
             foreach (Capture cap in c)
             {
-                AddNewCaptureListViewItem(cap);
+                try
+                {
+                    AddNewCaptureListViewItem(cap);
+                }
+                catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException ||
+                    exception is ArgumentException || exception is System.Runtime.InteropServices.ExternalException ||
+                    exception is OutOfMemoryException)
+                {
+                    cap.Dispose();
+                    Logging.Error("Unable to load capture: " + cap.FilePath, exception);
+                }
             }
         }
 
@@ -93,14 +103,18 @@ namespace Terminals.CaptureManager
 
         private void AddNewCaptureListViewItem(Capture cap)
         {
-            this.ownedCaptures.Add(cap);
             ListViewItem item = new ListViewItem();
             item.Tag = cap;
             item.Text = cap.Name;
             item.ToolTipText = cap.FilePath;
-            int index = this.imageList1.Images.Add(cap.Image, Color.HotPink);
-            item.ImageIndex = index;
+            using (Image thumbnail = cap.CreateThumbnail(this.imageList1.ImageSize))
+            {
+                // Force the native list to own its copy before disposing the source.
+                var handle = this.imageList1.Handle;
+                item.ImageIndex = this.imageList1.Images.Add(thumbnail, Color.HotPink);
+            }
             this.listViewFiles.Items.Add(item);
+            this.ownedCaptures.Add(cap);
         }
 
         private void treeView1_AfterSelect(object sender, TreeViewEventArgs e)
@@ -234,15 +248,27 @@ namespace Terminals.CaptureManager
         private void listView1_SelectedIndexChanged(object sender, EventArgs e)
         {
             this.pictureBox1.Image = null;
+            foreach (Capture capture in this.ownedCaptures)
+                capture.Dispose();
             this.pictureCommentsTextBox.Text = string.Empty;
             this.saveButton.Enabled = false;
             this.deleteButton.Enabled = false;
             if (this.listViewFiles.SelectedItems != null && this.listViewFiles.SelectedItems.Count > 0)
             {
                 Capture cap = (this.listViewFiles.SelectedItems[0].Tag as Capture);
-                this.pictureBox1.Image = cap.Image;
-                this.pictureCommentsTextBox.Text = cap.Comments;
-                this.saveButton.Enabled = true;
+                try
+                {
+                    this.pictureBox1.Image = cap.Image;
+                    this.pictureCommentsTextBox.Text = cap.Comments;
+                    this.saveButton.Enabled = true;
+                }
+                catch (Exception exception)
+                {
+                    this.pictureBox1.Image = null;
+                    cap.Dispose();
+                    Logging.Error("Unable to preview capture: " + cap.FilePath, exception);
+                    MessageBox.Show(exception.Message, "Capture preview failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
                 this.deleteButton.Enabled = true;
             }
         }

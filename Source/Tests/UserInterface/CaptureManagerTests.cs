@@ -173,6 +173,28 @@ namespace Tests.UserInterface
             finally { Directory.Delete(root, true); }
         }
 
+        [TestMethod]
+        public void CaptureThumbnail_DoesNotLockOriginalFile()
+        {
+            string path = Path.Combine(Path.GetTempPath(), System.Guid.NewGuid().ToString("N") + ".png");
+            try
+            {
+                using (var bitmap = new System.Drawing.Bitmap(32, 32))
+                    bitmap.Save(path, System.Drawing.Imaging.ImageFormat.Png);
+                using (var capture = new Terminals.CaptureManager.Capture(path))
+                using (var thumbnail = capture.CreateThumbnail(new System.Drawing.Size(8, 8)))
+                {
+                    Assert.AreEqual(8, thumbnail.Width);
+                    File.Delete(path);
+                    Assert.IsFalse(File.Exists(path));
+                }
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+        }
+
         private void ConfigureSettings()
         {
             FilePersistedTestLab.SetDefaultFileLocations();
