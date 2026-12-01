@@ -5,7 +5,7 @@ using Terminals.Services;
 
 namespace Terminals.CaptureManager
 {
-    internal class Capture
+    internal class Capture : IDisposable
     {
         private System.Drawing.Image image;
         private string comments;
@@ -98,9 +98,7 @@ namespace Terminals.CaptureManager
             {
                 if (this.image == null)
                 {
-                    string copy = Path.Combine(Path.GetDirectoryName(Path.GetTempFileName()), Path.GetFileName(this.filepath));
-                    if (!File.Exists(copy)) File.Copy(this.filepath, copy);
-                    using (System.Drawing.Image i = System.Drawing.Image.FromFile(copy))
+                    using (System.Drawing.Image i = System.Drawing.Image.FromFile(this.filepath))
                     {
                         this.image = (System.Drawing.Image)i.Clone();
                     }
@@ -118,11 +116,7 @@ namespace Terminals.CaptureManager
                 {
                     if (File.Exists(this.CommentsFilename))
                     {
-                        string copy = Path.Combine(Path.GetDirectoryName(Path.GetTempFileName()), Path.GetFileName(this.CommentsFilename));
-                        if (!File.Exists(copy))
-                            File.Copy(this.CommentsFilename, copy);
-
-                        this.comments = File.ReadAllText(copy);
+                        this.comments = File.ReadAllText(this.CommentsFilename);
                     }
                 }
 
@@ -132,6 +126,15 @@ namespace Terminals.CaptureManager
             set 
             {
                 this.comments = value;
+            }
+        }
+
+        public void Dispose()
+        {
+            if (this.image != null)
+            {
+                this.image.Dispose();
+                this.image = null;
             }
         }
 

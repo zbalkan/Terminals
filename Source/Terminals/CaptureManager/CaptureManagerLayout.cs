@@ -14,10 +14,12 @@ namespace Terminals.CaptureManager
     {
         public const string ControlName = "layout1";
         private TreeNode root = new TreeNode("Capture Root Folder");
+        private readonly List<Capture> ownedCaptures = new List<Capture>();
 
         public CaptureManagerLayout()
         {
             this.InitializeComponent();
+            this.Disposed += (sender, args) => this.DisposeCaptures();
         }
         
         private void CaptureManagerLayout_Load(object sender, EventArgs e)
@@ -56,7 +58,10 @@ namespace Terminals.CaptureManager
 
         private void LoadFolder(string Path, TreeNode Parent)
         {
+            this.pictureBox1.Image = null;
             this.listViewFiles.Items.Clear();
+            this.imageList1.Images.Clear();
+            this.DisposeCaptures();
             Parent.Nodes.Clear();
             List<DirectoryInfo> directories = CaptureManager.LoadCaptureFolder(Path);
             foreach (DirectoryInfo folder in directories)
@@ -79,8 +84,16 @@ namespace Terminals.CaptureManager
             Parent.Nodes.Add(child);
         }
 
+        private void DisposeCaptures()
+        {
+            foreach (Capture capture in this.ownedCaptures)
+                capture.Dispose();
+            this.ownedCaptures.Clear();
+        }
+
         private void AddNewCaptureListViewItem(Capture cap)
         {
+            this.ownedCaptures.Add(cap);
             ListViewItem item = new ListViewItem();
             item.Tag = cap;
             item.Text = cap.Name;
@@ -293,8 +306,8 @@ namespace Terminals.CaptureManager
                     {
                         Capture cap = (lvi.Tag as Capture);
                         cap.Delete();
-                        this.listViewFiles.Items.Remove(lvi);
                     }
+                    this.RefreshView();
                 }
             }
         }

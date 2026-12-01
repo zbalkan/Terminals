@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Drawing.Imaging;
 using System.IO;
 using System.Windows.Forms;
 using Terminals.Configuration;
@@ -48,15 +49,44 @@ namespace Terminals.CaptureManager
 
         internal static void PerformScreenCapture(Control control, IFavorite favorite)
         {
-            string name = ResolveFileName(favorite);
-            string formatedDate = DateTime.Now.ToString("yyyy_MM_dd_hh_mm_ss");
-            string filename = String.Format("{0}{1}.png", name, formatedDate);
-            string tempFile = Path.Combine(CaptureRoot, filename);
-            var sc = new ScreenCapture();
-            Bitmap bmp = sc.CaptureControl(control, tempFile, ImageFormatTypes.imgPNG);
+            bool saveToFolder = settings.EnableCaptureToFolder;
+            bool saveToClipboard = settings.EnableCaptureToClipboard;
+            if (!saveToFolder && !saveToClipboard)
+                return;
 
-            if (settings.EnableCaptureToClipboard)
-                Clipboard.SetImage(bmp);
+            try
+            {
+                using (Bitmap bitmap = ScreenCapture.CaptureControl(control))
+                {
+                    if (saveToFolder)
+                    {
+                        try
+                        {
+                            string name = ResolveFileName(favorite);
+                            string formattedDate = DateTime.Now.ToString("yyyy_MM_dd_hh_mm_ss");
+                            string filename = String.Format("{0}{1}.png", name, formattedDate);
+                            bitmap.Save(Path.Combine(CaptureRoot, filename), ImageFormat.Png);
+                        }
+                        catch (Exception exception)
+                        {
+                            ReportCaptureFailure(exception);
+                        }
+                    }
+
+                    if (saveToClipboard)
+                        Clipboard.SetImage(bitmap);
+                }
+            }
+            catch (Exception exception)
+            {
+                ReportCaptureFailure(exception);
+            }
+        }
+
+        private static void ReportCaptureFailure(Exception exception)
+        {
+            Logging.Error("Screen capture failed", exception);
+            MessageBox.Show(exception.Message, "Capture failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
 
         private static string ResolveFileName(IFavorite favorite)

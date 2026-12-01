@@ -74,6 +74,45 @@ namespace Tests.UserInterface
             }
         }
 
+        [TestMethod]
+        public void CaptureGallery_SameFilenameInDifferentFoldersUsesOriginalFile()
+        {
+            string root = Path.Combine(Path.GetTempPath(), "TerminalsCapture-" + System.Guid.NewGuid().ToString("N"));
+            string first = Path.Combine(root, "first");
+            string second = Path.Combine(root, "second");
+            Directory.CreateDirectory(first);
+            Directory.CreateDirectory(second);
+            try
+            {
+                string one = Path.Combine(first, "capture.png");
+                string two = Path.Combine(second, "capture.png");
+                using (var bitmap = new System.Drawing.Bitmap(2, 2))
+                {
+                    bitmap.SetPixel(0, 0, System.Drawing.Color.Red);
+                    bitmap.Save(one, System.Drawing.Imaging.ImageFormat.Png);
+                    bitmap.SetPixel(0, 0, System.Drawing.Color.Blue);
+                    bitmap.Save(two, System.Drawing.Imaging.ImageFormat.Png);
+                }
+                File.WriteAllText(one + ".comments", "first");
+                File.WriteAllText(two + ".comments", "second");
+                using (var left = new Capture(one))
+                using (var right = new Capture(two))
+                {
+                    Assert.AreEqual(System.Drawing.Color.Red.ToArgb(), ((System.Drawing.Bitmap)left.Image).GetPixel(0, 0).ToArgb());
+                    Assert.AreEqual(System.Drawing.Color.Blue.ToArgb(), ((System.Drawing.Bitmap)right.Image).GetPixel(0, 0).ToArgb());
+                    Assert.AreEqual("first", left.Comments);
+                    Assert.AreEqual("second", right.Comments);
+                    // The gallery does not retain locks on the original files.
+                    File.Delete(one);
+                    File.Delete(two);
+                }
+            }
+            finally
+            {
+                Directory.Delete(root, true);
+            }
+        }
+
         private void ConfigureSettings()
         {
             FilePersistedTestLab.SetDefaultFileLocations();

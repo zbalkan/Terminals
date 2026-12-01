@@ -409,9 +409,6 @@
       <DependentUpon>CaptureManagerLayout.cs</DependentUpon>
     </Compile>
     <Compile Include="CaptureManager\Captures.cs" />
-    <Compile Include="CaptureManager\CaptureType.cs" />
-    <Compile Include="CaptureManager\ImageFormatHandler.cs" />
-    <Compile Include="CaptureManager\ImageFormatTypes.cs" />
     <Compile Include="Configuration\FileLocations.cs" />
     <Compile Include="Data\DB\BeforeConnectExecuteLogic.cs" />
     <Compile Include="Data\DB\CredentialBaseLogic.cs" />
