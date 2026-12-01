@@ -28,32 +28,38 @@ namespace Terminals.CaptureManager
             }
         }
 
-        public void Move(string Destination)
+        public void Move(string destination)
         {
+            string source = this.FilePath;
+            string sourceComments = this.CommentsFilename;
             try
             {
-                if (File.Exists(Destination))
-                {
-                    File.Delete(this.FilePath);
-                }
-                else
-                {
-                    File.Move(this.FilePath, Destination);
-                }
+                if (string.Equals(Path.GetFullPath(source), Path.GetFullPath(destination),
+                    StringComparison.OrdinalIgnoreCase))
+                    return;
 
-                Destination = Destination + ".comments";
-                if (File.Exists(Destination))
+                string destinationComments = destination + ".comments";
+                if (File.Exists(destination) || File.Exists(destinationComments))
+                    throw new IOException("A capture or comments file already exists at the destination.");
+
+                File.Move(source, destination);
+                try
                 {
-                    File.Delete(this.CommentsFilename);
+                    if (File.Exists(sourceComments))
+                        File.Move(sourceComments, destinationComments);
                 }
-                else
+                catch
                 {
-                    File.Move(this.CommentsFilename, Destination);
+                    // Preserve both files if moving the sidecar fails. Never
+                    // delete an existing capture to resolve a collision.
+                    File.Move(destination, source);
+                    throw;
                 }
+                this.FilePath = destination;
             }
-            catch (Exception exc)
+            catch (Exception exception)
             {
-                Logging.Error("Error trying to call Move (file)", exc);                
+                Logging.Error("Unable to move capture", exception);
             }
         }
 

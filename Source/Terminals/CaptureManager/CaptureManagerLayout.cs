@@ -278,7 +278,11 @@ namespace Terminals.CaptureManager
 
         private void treeView1_KeyDown(object sender, KeyEventArgs e)
         {
-            this.deleteFolderToolStripMenuItem_Click(null, null);
+            if (e.KeyCode == Keys.Delete)
+            {
+                e.Handled = true;
+                this.deleteFolderToolStripMenuItem_Click(null, null);
+            }
         }
 
         private void deleteFileToolStripMenuItem_Click(object sender, EventArgs e)

@@ -113,6 +113,40 @@ namespace Tests.UserInterface
             }
         }
 
+        [TestMethod]
+        public void CaptureMove_SamePathAndDestinationCollisionPreserveFiles()
+        {
+            string root = Path.Combine(Path.GetTempPath(), "TerminalsCaptureMove-" + System.Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(root);
+            try
+            {
+                string source = Path.Combine(root, "source.png");
+                string destination = Path.Combine(root, "destination.png");
+                File.WriteAllText(source, "source image");
+                File.WriteAllText(source + ".comments", "source comments");
+                File.WriteAllText(destination, "destination image");
+                using (var capture = new Terminals.CaptureManager.Capture(source))
+                {
+                    capture.Move(source);
+                    Assert.AreEqual("source image", File.ReadAllText(source));
+                    capture.Move(destination);
+                    Assert.AreEqual("source image", File.ReadAllText(source));
+                    Assert.AreEqual("destination image", File.ReadAllText(destination));
+                    Assert.AreEqual("source comments", File.ReadAllText(source + ".comments"));
+                    File.Delete(destination);
+                    capture.Move(destination);
+                    Assert.AreEqual(destination, capture.FilePath);
+                    Assert.IsFalse(File.Exists(source));
+                    Assert.AreEqual("source image", File.ReadAllText(destination));
+                    Assert.AreEqual("source comments", File.ReadAllText(destination + ".comments"));
+                }
+            }
+            finally
+            {
+                Directory.Delete(root, true);
+            }
+        }
+
         private void ConfigureSettings()
         {
             FilePersistedTestLab.SetDefaultFileLocations();
