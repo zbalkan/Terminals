@@ -17,7 +17,7 @@ namespace Tests
     /// Till the Settings is static class we have not chance to isolate the other unit test.
     /// So we have to reset all settings possibly conflicting with other unit tests.
     /// Update passwords, are tested as part of Update config file.
-    /// Tags (Groups) and Favorites are obsolete and will be removed, so we dont test them here.
+    /// Favorites and groups have separate persistence and migration coverage.
     /// </summary>
     [TestClass]
     public class ConfigurationSettingsTests
@@ -44,6 +44,27 @@ namespace Tests
             // Reset previous test run changes in config fie
             settings.SaveDefaultConfigFile();
             settings.ForceReload();
+        }
+
+        [TestMethod]
+        public void MissingConfiguration_IsCreatedFromEmbeddedSeed()
+        {
+            var directory = Path.Combine(Path.GetTempPath(), "TerminalsSeed-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(directory);
+            try
+            {
+                string config = Path.Combine(directory, "Terminals.config");
+                var isolated = new Settings(new Mock<IDataFileWatcher>().Object);
+                isolated.FileLocations.AssignCustomFileLocations(config, string.Empty, string.Empty);
+                Assert.IsFalse(File.Exists(config));
+                var ignored = isolated.ConfigVersion;
+                Assert.IsTrue(File.Exists(config));
+                Assert.AreEqual(Terminals.Properties.Resources.Terminals, File.ReadAllText(config));
+            }
+            finally
+            {
+                Directory.Delete(directory, true);
+            }
         }
 
         [TestMethod]

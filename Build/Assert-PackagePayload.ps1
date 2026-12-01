@@ -19,14 +19,12 @@ foreach ($entry in $manifest) {
     }
 }
 
-# These are an explicit build-only seed template
-# that is already embedded in the application. Do not silently exclude arbitrary files.
-$buildOnly = @('Data/Terminals.config')
+# No separate configuration seed belongs in the build output.
 $prefix = $root.TrimEnd('\','/').Length + 1
 $unlisted = @(Get-ChildItem -LiteralPath $root -Recurse -File | ForEach-Object {
     $file = $_
     $relative = $file.FullName.Substring($prefix).Replace('\','/')
-    if ($files.Contains($relative) -or $relative -in $buildOnly) { return }
+    if ($files.Contains($relative)) { return }
     if ($file.Extension.ToLowerInvariant() -in @('.pdb','.log','.binlog')) { return }
     if ($file.Extension.ToLowerInvariant() -eq '.xml') {
         $stem = $file.FullName.Substring(0, $file.FullName.Length - 4)
