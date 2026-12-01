@@ -28,6 +28,20 @@ namespace Terminals.Forms.Controls
 
         #endregion
 
+        private bool favoriteToolbarSuppressed;
+
+        internal void SetFavoriteToolbarSuppressed(bool suppressed)
+        {
+            this.favoriteToolbarSuppressed = suppressed;
+            UpdateFavoriteToolbarVisibility();
+        }
+
+        internal void UpdateFavoriteToolbarVisibility()
+        {
+            this.FavoriteToolBar.Visible = this.ToolStripMenuItemShowHideFavoriteToolbar.Checked
+                && this.FavoriteToolBar.Items.Count > 0 && !this.favoriteToolbarSuppressed;
+        }
+
         internal void AssignToolStripsLocationChangedEventHandler()
         {
             this.ToolbarStd.EndDrag += new EventHandler(this.OnToolStripLocationChanged);
@@ -57,15 +71,48 @@ namespace Terminals.Forms.Controls
 
         private void SaveAllPanels()
         {
+            CaptureLayout().Save();
+        }
+
+        internal ToolStripSettings CaptureLayout()
+        {
             var newSettings = new ToolStripSettings();
             SaveToolStripPanel(this.TopToolStripPanel, "Top", newSettings);
             SaveToolStripPanel(this.LeftToolStripPanel, "Left", newSettings);
             SaveToolStripPanel(this.RightToolStripPanel, "Right", newSettings);
             SaveToolStripPanel(this.BottomToolStripPanel, "Bottom", newSettings);
-            newSettings.Save();
+            // Hidden strips may be absent from the panel's rows. Keep the
+            // requested visibility separate from effective visibility.
+            EnsureFavoriteToolbarSetting(newSettings);
+            return newSettings;
         }
 
-        private static void SaveToolStripPanel(ToolStripPanel panel, String position, ToolStripSettings newSettings)
+        private void EnsureFavoriteToolbarSetting(ToolStripSettings settings)
+        {
+            foreach (ToolStripSetting setting in settings.Values)
+            {
+                if (setting.Name == this.FavoriteToolBar.Name)
+                    return;
+            }
+
+            var parent = this.FavoriteToolBar.Parent;
+            var dock = parent == this.LeftToolStripPanel ? "Left"
+                : parent == this.RightToolStripPanel ? "Right"
+                : parent == this.BottomToolStripPanel ? "Bottom" : "Top";
+            int key = settings.Count;
+            while (settings.ContainsKey(key))
+                key++;
+            settings.Add(key, new ToolStripSetting
+            {
+                Name = this.FavoriteToolBar.Name,
+                Dock = dock,
+                Left = this.FavoriteToolBar.Left,
+                Top = this.FavoriteToolBar.Top,
+                Visible = this.ToolStripMenuItemShowHideFavoriteToolbar.Checked
+            });
+        }
+
+        private void SaveToolStripPanel(ToolStripPanel panel, String position, ToolStripSettings newSettings)
         {
             for (Int32 rowIndex = 0; rowIndex < panel.Rows.Length; rowIndex++)
             {
@@ -74,7 +121,7 @@ namespace Terminals.Forms.Controls
             }
         }
 
-        private static void SaveToolStripRow(ToolStripPanelRow row, ToolStripSettings newSettings, String position, int rowIndex)
+        private void SaveToolStripRow(ToolStripPanelRow row, ToolStripSettings newSettings, String position, int rowIndex)
         {
             foreach (ToolStrip strip in row.Controls)
             {
@@ -84,28 +131,39 @@ namespace Terminals.Forms.Controls
                 setting.Left = strip.Left;
                 setting.Top = strip.Top;
                 setting.Name = strip.Name;
-                setting.Visible = strip.Visible;
+                setting.Visible = strip == this.FavoriteToolBar
+                    ? this.ToolStripMenuItemShowHideFavoriteToolbar.Checked : strip.Visible;
                 newSettings.Add(newSettings.Count, setting);
             }
         }
 
         internal void LoadToolStripsState()
         {
-            ToolStripSettings newSettings = ToolStripSettings.Load();
+            RestoreLayout(ToolStripSettings.Load());
+        }
+
+        internal void RestoreLayout(ToolStripSettings newSettings)
+        {
             if (newSettings != null && newSettings.Count > 0)
             {
+                EnsureFavoriteToolbarSetting(newSettings);
                 this.SuspendLayout();
-                this.ClearAllPanels();
-                ReJoinAllPanels(newSettings);
+                try
+                {
+                    this.ClearAllPanels();
+                    ReJoinAllPanels(newSettings);
 
-                // paranoic, because the previous join can reset the position
-                // dont assign if already there. Because it can reorder the toolbars
-                // http://www.visualbasicask.com/visual-basic-language/toolstrips-controls-becoming-desorganized.shtml
-                AplyAllPanelPositions(newSettings);
-                this.ResumeLayout(true);
+                    // Joining can reset positions or reorder toolbars.
+                    AplyAllPanelPositions(newSettings);
+                }
+                finally
+                {
+                    this.ResumeLayout(true);
+                }
 
                 ChangeLockState();
             }
+            UpdateFavoriteToolbarVisibility();
         }
 
         private void ClearAllPanels()
@@ -149,6 +207,8 @@ namespace Terminals.Forms.Controls
             {
                 strip.Visible = setting.Visible;
                 this.JoinPanelOnLastPosition(strip, setting);
+                if (strip == this.FavoriteToolBar)
+                    UpdateFavoriteToolbarVisibility();
             }
         }
 

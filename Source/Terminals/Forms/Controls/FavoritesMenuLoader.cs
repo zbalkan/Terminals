@@ -22,6 +22,7 @@ namespace Terminals
         {
             private readonly Settings settings = Settings.Instance;
             private readonly IPersistence persistence;
+            private readonly MainForm mainForm;
 
             private ToolStripMenuItem favoritesToolStripMenuItem;
             private GroupMenuItem untaggedToolStripMenuItem;
@@ -87,6 +88,7 @@ namespace Terminals
             internal FavoritesMenuLoader(MainForm mainForm, IPersistence persistence)
             {
                 this.persistence = persistence;
+                this.mainForm = mainForm;
                 this.toolTipBuilder = new ToolTipBuilder(this.persistence.Security);
                 AssignMainFormFields(mainForm);
                 this.favoritesToolStripMenuItem.DropDownItems.Add("-");
@@ -267,11 +269,15 @@ namespace Terminals
                     favoriteToolBar.SuspendLayout();
                     ClearFavoriteButtons();
                     CreateFavoriteButtons();
-                    favoriteToolBar.ResumeLayout();
                 }
                 catch (Exception exc)
                 {
                     Logging.Error("Error Loading Favorites Toolbar", exc);
+                }
+                finally
+                {
+                    this.mainForm.toolStripContainer.UpdateFavoriteToolbarVisibility();
+                    favoriteToolBar.ResumeLayout();
                 }
             }
 

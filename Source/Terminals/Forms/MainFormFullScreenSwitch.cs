@@ -16,7 +16,6 @@ namespace Terminals
             private Boolean fullScreen;
             private Boolean stdToolbarState = true;
             private Boolean specialToolbarState = true;
-            private Boolean favToolbarState = true;
 
             internal MainFormFullScreenSwitch(MainForm mainForm)
             {
@@ -165,7 +164,6 @@ namespace Terminals
             {
                 this.stdToolbarState = this.mainForm.toolbarStd.Visible;
                 this.specialToolbarState = this.mainForm.SpecialCommandsToolStrip.Visible;
-                this.favToolbarState = this.mainForm.favoriteToolBar.Visible;
                 mainForm.toolStripContainer.SaveLayout();
             }
 
@@ -175,14 +173,13 @@ namespace Terminals
                 {
                     mainForm.toolbarStd.Visible = this.stdToolbarState;
                     mainForm.SpecialCommandsToolStrip.Visible = this.specialToolbarState;
-                    mainForm.favoriteToolBar.Visible = this.favToolbarState;
                 }
                 else
                 {
                     mainForm.toolbarStd.Visible = false;
                     mainForm.SpecialCommandsToolStrip.Visible = false;
-                    mainForm.favoriteToolBar.Visible = false;
                 }
+                mainForm.toolStripContainer.SetFavoriteToolbarSuppressed(goFullScreen);
             }
         }
     }

@@ -80,6 +80,75 @@ namespace Tests.UserInterface
             CollectionAssert.AreEqual(values, restored);
         }
 
+        [STATestMethod]
+        public void FavoriteToolbar_EmptyAndFullscreen_DoNotChangeRequestedVisibility()
+        {
+            using (var container = CreateToolbarContainer())
+            {
+                var menu = container.ToolStripMenuItemShowHideFavoriteToolbar;
+                var strip = container.FavoriteToolBar;
+                container.UpdateFavoriteToolbarVisibility();
+                Assert.IsTrue(menu.Checked);
+                Assert.IsFalse(strip.Visible);
+                strip.Items.Add("Favorite");
+                container.UpdateFavoriteToolbarVisibility();
+                Assert.IsTrue(strip.Visible);
+                container.SetFavoriteToolbarSuppressed(true);
+                Assert.IsFalse(strip.Visible);
+                Assert.IsTrue(menu.Checked);
+                container.SetFavoriteToolbarSuppressed(false);
+                Assert.IsTrue(strip.Visible);
+                menu.Checked = false;
+                container.UpdateFavoriteToolbarVisibility();
+                Assert.IsFalse(strip.Visible);
+                strip.Items.Clear();
+                strip.Items.Add("Another favorite");
+                container.UpdateFavoriteToolbarVisibility();
+                Assert.IsFalse(strip.Visible);
+            }
+        }
+
+        [STATestMethod]
+        public void FavoriteToolbar_EmptyLayoutRoundtrip_PreservesRequestedVisibility()
+        {
+            using (var container = CreateToolbarContainer())
+            {
+                var menu = container.ToolStripMenuItemShowHideFavoriteToolbar;
+                var strip = container.FavoriteToolBar;
+                container.UpdateFavoriteToolbarVisibility();
+                var layout = container.CaptureLayout();
+                menu.Checked = false;
+                container.RestoreLayout(layout);
+                Assert.IsTrue(menu.Checked);
+                Assert.IsFalse(strip.Visible);
+                strip.Items.Add("Favorite");
+                container.UpdateFavoriteToolbarVisibility();
+                Assert.IsTrue(strip.Visible);
+                menu.Checked = false;
+                container.UpdateFavoriteToolbarVisibility();
+                layout = container.CaptureLayout();
+                menu.Checked = true;
+                container.RestoreLayout(layout);
+                Assert.IsFalse(menu.Checked);
+                Assert.IsFalse(strip.Visible);
+            }
+        }
+
+        private static Terminals.Forms.Controls.ToolStripContainer CreateToolbarContainer()
+        {
+            var container = new Terminals.Forms.Controls.ToolStripContainer();
+            container.ToolbarStd = new System.Windows.Forms.ToolStrip { Name = "Standard" };
+            container.FavoriteToolBar = new System.Windows.Forms.ToolStrip { Name = "Favorites" };
+            container.SpecialCommandsToolStrip = new System.Windows.Forms.ToolStrip { Name = "Shortcuts" };
+            container.MenuStrip = new System.Windows.Forms.MenuStrip { Name = "Menu" };
+            container.TsRemoteToolbar = new System.Windows.Forms.ToolStrip { Name = "Remote" };
+            container.StandardToolbarToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            container.ToolStripMenuItemShowHideFavoriteToolbar = new System.Windows.Forms.ToolStripMenuItem { Checked = true };
+            container.ShortcutsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            container.TopToolStripPanel.Join(container.FavoriteToolBar, 0);
+            return container;
+        }
+
         private static void SaveSampleSettings()
         {
             var newSettings = new ToolStripSettings();

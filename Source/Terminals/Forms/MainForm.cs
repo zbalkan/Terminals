@@ -143,12 +143,11 @@ namespace Terminals
 
                 // Set notifyicon icon from embedded png image
                 this.MainWindowNotifyIcon.Icon = Icon.FromHandle(Properties.Resources.terminalsicon.GetHicon());
+                this.AssignToolStripsToContainer();
                 this.menuLoader = new FavoritesMenuLoader(this, this.persistence);
-                this.favoriteToolBar.Visible = this.toolStripMenuItemShowHideFavoriteToolbar.Checked;
                 this.fullScreenSwitch = new MainFormFullScreenSwitch(this);
                 this.tabControlRemover = new TabControlRemover(this.settings, this, this.terminalsControler, this.tcTerminals);
                 this.favsList1.AssignServices(this.persistence, this.connectionManager, favoriteIcons, this);
-                this.AssignToolStripsToContainer();
                 this.ApplyControlsEnableAndVisibleState();
 
                 this.menuLoader.LoadGroups();
@@ -1119,7 +1118,9 @@ namespace Terminals
 
         private void ToolStripMenuItemShowHideFavoriteToolbar_Click(object sender, EventArgs e)
         {
-            this.AddShowStrip(this.favoriteToolBar, this.toolStripMenuItemShowHideFavoriteToolbar, !this.favoriteToolBar.Visible);
+            this.toolStripMenuItemShowHideFavoriteToolbar.Checked = !this.toolStripMenuItemShowHideFavoriteToolbar.Checked;
+            this.toolStripContainer.UpdateFavoriteToolbarVisibility();
+            this.toolStripContainer.SaveLayout();
         }
 
         private void ShortcutsToolStripMenuItem_Click(object sender, EventArgs e)
@@ -1142,7 +1143,6 @@ namespace Terminals
         private void ToolsToolStripMenuItem_DropDownOpening(object sender, EventArgs e)
         {
             this.shortcutsToolStripMenuItem.Checked = this.SpecialCommandsToolStrip.Visible;
-            this.toolStripMenuItemShowHideFavoriteToolbar.Checked = this.favoriteToolBar.Visible;
             this.standardToolbarToolStripMenuItem.Checked = this.toolbarStd.Visible;
         }
 
