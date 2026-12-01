@@ -1,23 +1,21 @@
-TRY TO KEEP THIS FILE UP TO DATE!
+Test fixture inventory
+======================
+The historical file formats are intentional; do not normalise or regenerate
+their contents without reviewing the migration and import tests.
 
-Terminals.config - Default empty config file. Doesnt contain version number.
+EmptyTerminals.config, EmptyCredentials.xml: PasswordUpgradesTests, empty v2 upgrade.
+NoMasterTerminals.config, NoMasterCredentials.xml: PasswordUpgradesTests,
+historical DPAPI fixture and current-user migration. The original account-bound
+DPAPI test is skipped when its historical identity is unavailable.
+SecuredTerminals.config, SecuredCredentials.xml: PasswordUpgradesTests,
+historical master-password migration using synthetic credentials.
+Issue_21279_import_800_items.xml: ImportsTest, bulk import and duplicate handling;
+includes retired protocol identifiers intentionally.
+RdcManGroupsEmpty.rdg, RdcManGroupsAndFavorites.rdg, RdcManRootServers.rdg,
+RdcManInheritedProperties.rdg: RdcManImporterTests, hierarchy and inheritance.
+Terminals.config: linked test-project default configuration.
+EmptyTerminals.config is also used by the interactive UI smoke tests.
 
-Credentials.xml - Credentials version 2 example file. Each user has encrypted password using empty master password.
-The credential password is always identical to the user name.
-
-History.xml - example version 2 historical data.
-
-Issue_21279_import_800_items.xml - 887 terminals version 2 favorites. Contains duplicities, so the real unique favorites count is 507 only.
-
-SecuredTerminals.config - Version 2 config file, which contains two favorites "computer" with stored password "testPassword" and second "computer2" with reference to credentialSet defined in SecuredCredentials.xml.
-Master password is "testMaster".
-
-SecuredCredentials.xml - Credentials version 2 example file. One test Credential, password identical to the user name. Password is encrypted by SecuredTerminals.config.
-
-EmptyTerminals.config - V2.0 empty config file. Contains version number. Used to check upgrade of emtpy file.
-
-EmptyCredentials.xml - V2.0 emtpy credentials file.
-
-NoMasterTerminals.config - Identical to SecuredTerminals.config, but no master password is set
-
-NoMasterCredentials.xml - Identical to  SecuredCredentials.xml, but no master password is set
+Credentials.xml and History.xml: historical standalone v2 samples, not linked
+into the test project. Retained pending verification of migration coverage and
+all repository consumers; not release payloads.

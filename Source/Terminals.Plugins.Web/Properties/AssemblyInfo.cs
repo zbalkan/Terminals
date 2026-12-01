@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 [assembly: AssemblyTitle("Terminals.Plugins.Web")]
-[assembly: AssemblyDescription("HTTP and HTTPS")]
+[assembly: AssemblyDescription("HTTPS")]
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCulture("")]
 

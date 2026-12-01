@@ -34,6 +34,7 @@ foreach ($path in @($paths | Where-Object { $_ -match '\.csproj$' })) {
 # Reject residual references to removed image assets. Generic resource names
 # (e.g. amber) remain valid for the retained PNG representations.
 $removedResourceReferences = 'amazon\.jpg|amber\.jpg|green\.jpg|red\.jpg|computer_security\.ico|ico101\.ico|history_icon_(halfyear|month|overmonth|twoweeks|week|year|yesterday)|\b(HidePanel|ShowPanel)\b'
+$PSNativeCommandUseErrorActionPreference = $false
 $matches = @(git grep -n -i -E $removedResourceReferences -- Source ':!*.config')
 $grepExit = $LASTEXITCODE
 if ($grepExit -gt 1) { throw "Resource reference search failed: $grepExit" }
@@ -43,3 +44,5 @@ if ($grepExit -eq 0) {
 }
 
 Write-Host "BIN-01: checked $($paths.Count) tracked paths; no prohibited artifacts found."
+# git grep returns 1 for the expected absence of matches.
+$global:LASTEXITCODE = 0

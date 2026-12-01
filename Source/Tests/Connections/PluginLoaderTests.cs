@@ -19,7 +19,7 @@ namespace Tests.Connections
                 new Tuple<string, string>("VNC", "Terminals.Plugins.Vnc"),
                 new Tuple<string, string>("Citrix Workspace launcher and legacy ICA compatibility", "Terminals.Plugins.Ica"),
                 new Tuple<string, string>("Putty", "Terminals.Plugins.Putty"),
-                new Tuple<string, string>("HTTP and HTTPS", "Terminals.Plugins.Web"),
+                new Tuple<string, string>("HTTPS", "Terminals.Plugins.Web"),
                 new Tuple<string, string>("RDP", "Terminals.Plugins.Rdp")
             };
 
@@ -73,7 +73,10 @@ namespace Tests.Connections
         private void AssertAllPluginsAreLoaded(string[] disabledPlugins)
         {
             var loader = CreateLoader(disabledPlugins);
-            IEnumerable<PluginDefinition> loaded = loader.FindAvailablePlugins();
+            PluginDefinition[] loaded = loader.FindAvailablePlugins().ToArray();
+            CollectionAssert.AreEquivalent(expectedPlugins.Select(e => e.Item2 + ".dll").ToArray(),
+                loaded.Select(d => Path.GetFileName(d.FullPath)).ToArray(),
+                "The isolated test deployment must contain exactly the expected first-party plugins.");
             bool allValid = expectedPlugins.All(e => this.AssertLoadedPlugins(e, loaded));
             Assert.IsTrue(allValid, "All plugins have to be listed by plugin properties in options dialog.");
         }
