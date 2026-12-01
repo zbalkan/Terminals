@@ -63,9 +63,7 @@ namespace Terminals.CaptureManager
                         try
                         {
                             string name = ResolveFileName(favorite);
-                            string formattedDate = DateTime.Now.ToString("yyyy_MM_dd_hh_mm_ss");
-                            string filename = String.Format("{0}{1}.png", name, formattedDate);
-                            bitmap.Save(Path.Combine(CaptureRoot, filename), ImageFormat.Png);
+                            SaveCapture(bitmap, CaptureRoot, name);
                         }
                         catch (Exception exception)
                         {
@@ -81,6 +79,49 @@ namespace Terminals.CaptureManager
             {
                 ReportCaptureFailure(exception);
             }
+        }
+
+        internal static void SaveCapture(Bitmap bitmap, string root, string prefix)
+        {
+            foreach (char invalid in Path.GetInvalidFileNameChars())
+                prefix = prefix.Replace(invalid, '_');
+            string filename = prefix + DateTime.Now.ToString("yyyy_MM_dd_HH_mm_ss_fffffff") + "-" + Guid.NewGuid().ToString("N") + ".png";
+            string path = Path.Combine(root, filename);
+            using (var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            {
+                try { bitmap.Save(stream, ImageFormat.Png); }
+                catch
+                {
+                    stream.Dispose();
+                    File.Delete(path);
+                    throw;
+                }
+            }
+        }
+
+        internal static string RequireContainedPath(string root, string path)
+        {
+            string canonicalRoot = Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            string canonicalPath = Path.GetFullPath(path).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            if (!canonicalPath.StartsWith(canonicalRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+                throw new IOException("Path must be inside the capture root.");
+            string current = canonicalPath;
+            while (!string.Equals(current, canonicalRoot, StringComparison.OrdinalIgnoreCase))
+            {
+                if ((Directory.Exists(current) || File.Exists(current)) &&
+                    (File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0)
+                    throw new IOException("Capture paths must not traverse reparse points.");
+                current = Path.GetDirectoryName(current);
+            }
+            return canonicalPath;
+        }
+
+        internal static string ResolveNewFolder(string root, string parent, string name)
+        {
+            if (string.IsNullOrWhiteSpace(name) || name == "." || name == ".." ||
+                name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || name.EndsWith(".") || name.EndsWith(" "))
+                throw new ArgumentException("Enter a single valid folder name.");
+            return RequireContainedPath(root, Path.Combine(parent, name));
         }
 
         private static void ReportCaptureFailure(Exception exception)
@@ -103,7 +144,7 @@ namespace Terminals.CaptureManager
                 return new List<DirectoryInfo>();
 
             DirectoryInfo dir = new DirectoryInfo(path);
-            return new List<DirectoryInfo>(dir.GetDirectories());
+            return new List<DirectoryInfo>(Array.FindAll(dir.GetDirectories(), folder => (folder.Attributes & FileAttributes.ReparsePoint) == 0));
         }
 
         internal static void EnsureRoot()

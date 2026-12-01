@@ -147,6 +147,32 @@ namespace Tests.UserInterface
             }
         }
 
+        [TestMethod]
+        public void CaptureFolder_RejectsTraversalAndRootedNames()
+        {
+            string root = Path.Combine(Path.GetTempPath(), "CaptureRoot");
+            Assert.ThrowsExactly<System.ArgumentException>(() => CaptureManager.ResolveNewFolder(root, root, ".."));
+            Assert.ThrowsExactly<System.ArgumentException>(() => CaptureManager.ResolveNewFolder(root, root, Path.GetTempPath()));
+            Assert.AreEqual(Path.Combine(root, "child"), CaptureManager.ResolveNewFolder(root, root, "child"));
+        }
+
+        [TestMethod]
+        public void CaptureSave_RepeatedCapturesPreserveBothFiles()
+        {
+            string root = Path.Combine(Path.GetTempPath(), System.Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(root);
+            try
+            {
+                using (var bitmap = new System.Drawing.Bitmap(2, 2))
+                {
+                    CaptureManager.SaveCapture(bitmap, root, "test:");
+                    CaptureManager.SaveCapture(bitmap, root, "test:");
+                }
+                Assert.AreEqual(2, Directory.GetFiles(root, "*.png").Length);
+            }
+            finally { Directory.Delete(root, true); }
+        }
+
         private void ConfigureSettings()
         {
             FilePersistedTestLab.SetDefaultFileLocations();

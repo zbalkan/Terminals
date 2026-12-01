@@ -15,20 +15,22 @@ namespace Terminals.CaptureManager
         {
         }
 
-        public void Delete()
+        public bool Delete()
         {
             try
             {
                 if (File.Exists(this.FilePath)) File.Delete(this.FilePath);
                 if (File.Exists(this.CommentsFilename)) File.Delete(this.CommentsFilename);
+                return true;
             }
             catch (Exception ec)
             {
                 Logging.Error("Error trying to Delete", ec);
+                return false;
             }
         }
 
-        public void Move(string destination)
+        public bool Move(string destination)
         {
             string source = this.FilePath;
             string sourceComments = this.CommentsFilename;
@@ -36,7 +38,7 @@ namespace Terminals.CaptureManager
             {
                 if (string.Equals(Path.GetFullPath(source), Path.GetFullPath(destination),
                     StringComparison.OrdinalIgnoreCase))
-                    return;
+                    return true;
 
                 string destinationComments = destination + ".comments";
                 if (File.Exists(destination) || File.Exists(destinationComments))
@@ -56,19 +58,37 @@ namespace Terminals.CaptureManager
                     throw;
                 }
                 this.FilePath = destination;
+                return true;
             }
             catch (Exception exception)
             {
                 Logging.Error("Unable to move capture", exception);
+                return false;
             }
         }
 
         public void Save()
         {
-            if (File.Exists(this.CommentsFilename)) File.Delete(this.CommentsFilename);
-            if (this.Comments != null && this.Comments.Trim() != string.Empty)
+            string destination = this.CommentsFilename;
+            if (string.IsNullOrWhiteSpace(this.comments))
             {
-                File.WriteAllText(this.CommentsFilename, this.comments);
+                File.Delete(destination);
+                return;
+            }
+            string temporary = destination + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            try
+            {
+                using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                using (var writer = new StreamWriter(stream))
+                    writer.Write(this.comments);
+                if (File.Exists(destination))
+                    File.Replace(temporary, destination, null);
+                else
+                    File.Move(temporary, destination);
+            }
+            finally
+            {
+                File.Delete(temporary);
             }
         }
 

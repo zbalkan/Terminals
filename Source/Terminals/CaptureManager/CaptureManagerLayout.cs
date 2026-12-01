@@ -123,10 +123,14 @@ namespace Terminals.CaptureManager
                 if (result.ReturnCode == DialogResult.OK)
                 {
                     string rootFolder = dir.FullName;
-                    string fullNewName = Path.Combine(rootFolder, result.Text);
+                    string fullNewName;
+                    try { fullNewName = CaptureManager.ResolveNewFolder(CaptureManager.CaptureRoot, rootFolder, result.Text); }
+                    catch (Exception exception) { ShowFileFailure(exception.Message); return; }
                     if (!Directory.Exists(fullNewName))
                     {
-                        DirectoryInfo info = Directory.CreateDirectory(fullNewName);
+                        DirectoryInfo info;
+                        try { info = Directory.CreateDirectory(fullNewName); }
+                        catch (Exception exception) { ShowFileFailure(exception.Message); return; }
                         TreeNode node = new TreeNode(result.Text);
                         node.Tag = info;
                         this.treeViewFolders.SelectedNode.Nodes.Add(node);
@@ -160,7 +164,8 @@ namespace Terminals.CaptureManager
                     if (result == DialogResult.OK)
                     {
                         string rootFolder = dir.FullName;
-                        Directory.Delete(rootFolder, true);
+                        try { Directory.Delete(CaptureManager.RequireContainedPath(CaptureManager.CaptureRoot, rootFolder), true); }
+                        catch (Exception exception) { ShowFileFailure(exception.Message); return; }
                         this.treeViewFolders.SelectedNode.Remove();
                     }
                 }
@@ -201,7 +206,13 @@ namespace Terminals.CaptureManager
                 {
                     DirectoryInfo destInfo = (DestinationNode.Tag as DirectoryInfo);
                     string dest = Path.Combine(destInfo.FullName, Path.GetFileName(c.FilePath));
-                    c.Move(dest);
+                    try
+                    {
+                        CaptureManager.RequireContainedPath(CaptureManager.CaptureRoot, c.FilePath);
+                        CaptureManager.RequireContainedPath(CaptureManager.CaptureRoot, dest);
+                        if (!c.Move(dest)) ShowFileFailure("Unable to move capture. See the application log.");
+                    }
+                    catch (Exception exception) { ShowFileFailure(exception.Message); }
 
                     this.treeView1_AfterSelect(null, new TreeViewEventArgs(this.treeViewFolders.SelectedNode));
                 }
@@ -309,7 +320,12 @@ namespace Terminals.CaptureManager
                     foreach (ListViewItem lvi in this.listViewFiles.SelectedItems)
                     {
                         Capture cap = (lvi.Tag as Capture);
-                        cap.Delete();
+                        try
+                        {
+                            CaptureManager.RequireContainedPath(CaptureManager.CaptureRoot, cap.FilePath);
+                            if (!cap.Delete()) ShowFileFailure("Unable to delete capture or comments. See the application log.");
+                        }
+                        catch (Exception exception) { ShowFileFailure(exception.Message); }
                     }
                     this.RefreshView();
                 }
@@ -345,8 +361,18 @@ namespace Terminals.CaptureManager
             {
                 Capture cap = (this.listViewFiles.SelectedItems[0].Tag as Capture);
                 cap.Comments = this.pictureCommentsTextBox.Text;
-                cap.Save();
+                try
+                {
+                    CaptureManager.RequireContainedPath(CaptureManager.CaptureRoot, cap.FilePath);
+                    cap.Save();
+                }
+                catch (Exception exception) { ShowFileFailure(exception.Message); }
             }
+        }
+
+        private static void ShowFileFailure(string message)
+        {
+            MessageBox.Show(message, "Capture operation failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
 
         private void View_SelectedIndexChanged(object sender, EventArgs e)
