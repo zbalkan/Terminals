@@ -19,9 +19,9 @@ foreach ($entry in $manifest) {
     }
 }
 
-# These are explicit build artifacts, CLR-independent DLL config, or a seed template
+# These are an explicit build-only seed template
 # that is already embedded in the application. Do not silently exclude arbitrary files.
-$buildOnly = @('Data/Terminals.config','Plugins/Vnc/zlib.net.dll.config')
+$buildOnly = @('Data/Terminals.config')
 $prefix = $root.TrimEnd('\','/').Length + 1
 $unlisted = @(Get-ChildItem -LiteralPath $root -Recurse -File | ForEach-Object {
     $file = $_
