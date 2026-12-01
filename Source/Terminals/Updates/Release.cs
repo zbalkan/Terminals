@@ -17,7 +17,7 @@ namespace Terminals.Updates
                 if (tag.StartsWith("v", StringComparison.OrdinalIgnoreCase))
                     tag = tag.Substring(1);
                 Version version;
-                return Version.TryParse(tag, out version) ? version : null;
+                return System.Version.TryParse(tag, out version) ? version : null;
             }
             set { TagName = value == null ? null : value.ToString(); }
         }

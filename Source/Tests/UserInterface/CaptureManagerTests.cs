@@ -95,8 +95,8 @@ namespace Tests.UserInterface
                 }
                 File.WriteAllText(one + ".comments", "first");
                 File.WriteAllText(two + ".comments", "second");
-                using (var left = new Capture(one))
-                using (var right = new Capture(two))
+                using (var left = new Terminals.CaptureManager.Capture(one))
+                using (var right = new Terminals.CaptureManager.Capture(two))
                 {
                     Assert.AreEqual(System.Drawing.Color.Red.ToArgb(), ((System.Drawing.Bitmap)left.Image).GetPixel(0, 0).ToArgb());
                     Assert.AreEqual(System.Drawing.Color.Blue.ToArgb(), ((System.Drawing.Bitmap)right.Image).GetPixel(0, 0).ToArgb());

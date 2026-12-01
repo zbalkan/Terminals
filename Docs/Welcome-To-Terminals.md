@@ -1,5 +1,8 @@
+# Original Terminals release history
+
+> Historical record from the upstream project. These announcements describe earlier releases, not the current maintained fork. Obsolete download and donation links are not current instructions. See the [current README](../README.md).
+
 #### Whats new with Terminals?      
-[Keep this project alive, Donate!](https://www.paypal.com/row/cgi-bin/webscr?cmd=_xclick&business=rob@mscorlib.com&item_name=Terminals+Donations&currency_code=CAD&amount=25.00)
 
 **September 21,2016** - New release coming soon
 
@@ -63,53 +66,53 @@ I ran through the Issue Tracker and pushed out all issues to either a 2.0 or 2.1
 I also tried to close any long standing, inactive issues which seem dormant and I couldn't easily reproduce.  If something was closed in error, just re-open it and we can deal with it accordingly.
 
 **Feb 15, 2011** - (Happy Valentines Day!) Terminals 2.0 Beta 1 released
-[Download Now](http://terminals.codeplex.com/releases/view/61030)
+Download Now (historical link retired)
 This release has been updated for RDP Client 6 support. Please ensure your RDP6 client files are registered correctly when running it.  Read the release notes on the download page for a complete list of changes.  This DOES include the NLA/RDP6 additions!
 
 **May 11, 2010** - Terminals 1.9a released
-[Download Now](http://terminals.codeplex.com/releases/view/45145)
+Download Now (historical link retired)
 This release has been updated for RDP Client 6 support. Please ensure your RDP6 client files are registered correctly when running it.
 
 **February 17, 2010** - Terminals 1.9 Beta released
-[Download Now](http://terminals.codeplex.com/releases/view/40592)
+Download Now (historical link retired)
 This beta release has been updated for RDP Client 6 and adds some great new functionality so test it out and let us know how it goes.
 
 **January 27, 2010** - Terminals 1.8c
-[Download Now](http://terminals.codeplex.com/Release/ProjectReleases.aspx?ReleaseId=39513)
+Download Now (historical link retired)
 A new release that fixes some old bugs and adds ability to save defaults.
 
 **November 4, 2009** - Terminals 1.8b - Problematic Interface fixes
-[Download Now](http://terminals.codeplex.com/Release/ProjectReleases.aspx?ReleaseId=35391)
+Download Now (historical link retired)
 Just a small release that fixes some of the annoying bugs introduced in 1.8a
 
 **October 14, 2009** - Terminals 1.8a - Stable Version Released
-[Download Now](http://terminals.codeplex.com/Release/ProjectReleases.aspx?ReleaseId=34452)
+Download Now (historical link retired)
 This version has a lot of the bugs that were in 1.7e fixed up now.   Enjoy!!
 
 **October 5, 2009** - Terminals 1.8 Beta - Credential Management Released
-[Download Now](http://terminals.codeplex.com/Release/ProjectReleases.aspx?ReleaseId=33989)
+Download Now (historical link retired)
 
 **January 15, 2009** - Terminals 1.7e - History
-[Download](http://www.codeplex.com/Terminals/Release/ProjectReleases.aspx?ReleaseId=21809)
+Download (historical link retired)
 We now have History in the Favorites Panel!
 
 **January 07, 2009** - Terminals 1.7d - Bugs and upgrades to VNC, SSH
-[Download](http://www.codeplex.com/Terminals/Release/ProjectReleases.aspx?ReleaseId=21480)
+Download (historical link retired)
 This release includes a bunch of defects which have been streaming in via the Issue Tracker and Discussions (keep it up folks!).
 
 **November 07, 2008** - 1.7c House Cleaning
-[Download](http://www.codeplex.com/Terminals/Release/ProjectReleases.aspx?ReleaseId=19156)
+Download (historical link retired)
 This is primarily another bug fix release.
 
 **November 07, 2008** - VOTE: Terminals
 [LifeHacker has a Hive Five Call For Contenders  - Best Remote Desktop Tools nomination in progress.  Be sure to add your vote for Terminals!](http://lifehacker.com/5078885/best-remote-desktop-tools)
 
 **September 09, 2008** - 1.7b Various Bugs
-[Download](http://www.codeplex.com/Terminals/Release/ProjectReleases.aspx?ReleaseId=17171)
+Download (historical link retired)
 This is a bug fix release only. Based on feedback from the community I have decided to cut back the number of new features and focus on performance, and stability.
 
 
-**September 03, 2008** - 1.7a Amazon S3 Backup+Restore  [Download](http://www.codeplex.com/Terminals/Release/ProjectReleases.aspx?ReleaseId=16985)
+**September 03, 2008** - 1.7a Amazon S3 Backup+Restore  Download (historical link retired)
 This is the first release of a simplistic mechanism to backup/restore your configuration files using the [Amazon S3 Web Services](https://aws-portal.amazon.com/gp/aws/developer/registration/index.html/103-7399647-0537426?).
 
 
@@ -124,12 +127,11 @@ Ping, Trace Route, WMI Explorer, TCP Connections, Network Interfaces, Whois, DNS
 **May 11, 2008** - Version 1.6l - Bugs, Multi-Monitor support
 This release brings the bug down to under 30 outstanding issues in total.  I also added the ability to detach a terminal window on its own.  Very useful when you need more than one window active at any give time, multi-monitor support.
 
-**May 10, 2008** - [Keep this project alive, Donate!](https://www.paypal.com/row/cgi-bin/webscr?cmd=_xclick&business=rob@mscorlib.com&item_name=Terminals+Donations&currency_code=CAD&amount=25.00)
 
 **May 5, 2008** - Version 1.6k - More AD, Packet Capture
-This release brings a UI dialog and Favorites Import tool for Active Directory Scanning.  The second major feature is the integration with WinPcap.  This feature allows you to capture network packets on any given Network device.  This includes filtering based on the standard tcpdump rules and capturing directly to a file (c:\Terminals.dump).  [Read More Here](https://www.codeplex.com/Release/ProjectReleases.aspx?ProjectName=Terminals&ReleaseId=13154)
+This release brings a UI dialog and Favorites Import tool for Active Directory Scanning.  The second major feature is the integration with WinPcap.  This feature allows you to capture network packets on any given Network device.  This includes filtering based on the standard tcpdump rules and capturing directly to a file (c:\Terminals.dump).  Read More Here (historical link retired)
 
-**April 30, 2008** - Version 1.6j has been release which includes a number of bug fix's and Active Directory support.  [Download now](http://www.codeplex.com/Terminals/Release/ProjectReleases.aspx)
+**April 30, 2008** - Version 1.6j has been release which includes a number of bug fix's and Active Directory support.  Download now (historical link retired)
 
 **April 30, 2008** - VOTE:  Connect to Console Bug : Microsoft decided to not carry forward support connecting to console sessions in the newer versions of the RDP protocol.  This effects Windows Server 2008, Vista SP1 and XP SP3 users. [Go Rate/Validate now!](https://connect.microsoft.com/WindowsServerFeedback/feedback/ViewFeedback.aspx?FeedbackID=341289)
 

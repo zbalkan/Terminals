@@ -14,4 +14,4 @@ Here are some tips, how to use Terminals which cant be directly clean to users.
 ```
 
 Where: "RoleName" and "RoleInstanceName" (without brackets) should be replaced by your values.
-More Info: [http://msdn.microsoft.com/en-us/library/windowsazure/gg433063.aspx](http___msdn.microsoft.com_en-us_library_windowsazure_gg433063.aspx)
+This is a historical Azure Cloud Services example; verify the routing information required by the current target deployment.

@@ -55,7 +55,7 @@ namespace Tests
             {
                 string config = Path.Combine(directory, "Terminals.config");
                 var isolated = new Settings(new Mock<IDataFileWatcher>().Object);
-                isolated.FileLocations.AssignCustomFileLocations(config, string.Empty, string.Empty);
+                isolated.FileLocations.AssignCustomFileLocations(config, Path.Combine(directory, "Favorites.xml"), Path.Combine(directory, "Credentials.xml"));
                 Assert.IsFalse(File.Exists(config));
                 var ignored = isolated.ConfigVersion;
                 Assert.IsTrue(File.Exists(config));

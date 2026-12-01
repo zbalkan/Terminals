@@ -1,4 +1,6 @@
-# Resharper Settings
+# Historical ReSharper settings
+
+This is the original team's historical configuration guidance. The current repository uses .editorconfig; ReSharper is optional. Machine-specific CodePlex layers have been removed from the shared solution settings.
 Terminals uses [Resharper](http://www.jetbrains.com/resharper/) as a productivity tool for code style assistance and automatic refactoring. These option settings have been changed from the default Resharper settings for Terminals.
 
 * **Code Inspection**

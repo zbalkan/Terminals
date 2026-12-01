@@ -8,11 +8,11 @@ This document records the source-level dependency contracts of `Terminals.Extern
 
 | Component | Source-level consumer or contract | Conclusion |
 |---|---|---|
-| Command-line parser (`CommandLineArguments.cs`) | `Source/Terminals/Program.cs` uses `Parser.ParseArguments` for startup options; `CommandLineArgs` is forwarded through the named-pipe command service | Retain parser and its argument attributes; a parser replacement would need CLI compatibility tests |
-| `IconHandler.cs` | `Forms/OrganizeShortcuts.cs:127`, `Wizard/MMC/MMCFile.cs:71` and `Wizard/SpecialCommandsWizard.cs:86,111,154` extract icons from executable files | Retain icon extraction; it supports shortcut and wizard UI |
+| Command-line parser (`CommandLineArguments.cs`) | `Source/Terminals/Program.cs` uses `Parser.ParseArguments` for startup options; `CommandLineArgs` is forwarded through the named-pipe command service | Historical baseline; the parser was subsequently replaced with a native implementation |
+| `IconHandler.cs` | `Forms/OrganizeShortcuts.cs:127`, `Wizard/MMC/MMCFile.cs:71` and `Wizard/SpecialCommandsWizard.cs:86,111,154` extract icons from executable files | Shortcut/wizard icon extraction is retained through the replacement implementation |
 | `MagicPaket.cs` / `MagicPacket` | `Network/Tools/WakeOnLan.cs:18` | Retain magic-packet format; offloading the UDP send is a separate responsiveness task |
-| `Unified.Network.SNTP.NTPClient` | `Network/Tools/NTP/NetworkTime.cs:17–45` | Retain until the separate asynchronous NTP migration |
-| `WhoisResolver` | `Network/Tools/WhoIs/WhoIs.cs:21,30` | Retain until the separate bounded asynchronous WHOIS migration |
+| `Unified.Network.SNTP.NTPClient` | `Network/Tools/NTP/NetworkTime.cs:17–45` | Historical consumer; subsequently replaced |
+| `WhoisResolver` | `Network/Tools/WhoIs/WhoIs.cs:21,30` | Historical consumer; subsequently replaced |
 | `Unified.Serialize` — XML methods | `Data/Credentials/StoredCredentials.cs:99,195`, `Data/DB/FavoriteDetails.cs:121,173`, `Data/History/ConnectionHistory.cs:144,165` and `Settings/ToolStripSettings.cs:34` | Retain current XML method behavior and persisted data formats |
 | `Unified.Serialize` — binary methods | Legacy `Network/Services/Server.cs:90` and `Client.cs:92` | Retired in 5.0.0 alongside the network scanner's Direct Connection tab |
 | `Unified.StreamHelper` | The XML serializer passed only `MemoryStream` | Retired after replacing its conversion calls with `MemoryStream.ToArray()` and `Encoding.UTF8.GetString()` |
@@ -22,6 +22,8 @@ This document records the source-level dependency contracts of `Terminals.Extern
 References above refer to files at the stated baseline. A source reference establishes a compile-time or code-level consumer, not full runtime acceptance.
 
 ## Legacy TCP favorites sharing and BinaryFormatter
+
+The following describes the historical audit baseline, not the maintained runtime; these implementations and their entry points were removed. The named-pipe command service is distinct.
 
 `Network/Services/Server.cs` and `Client.cs` are compiled by the Terminals application, and they retain a `BinaryFormatter` wire format through `Unified.Serialize`. `Server.Start` would bind a TCP listener to `IPAddress.Any` on port **1216**. The server receives a username buffer and then sends serialized favorites without a visible authentication or authorization check. The client deserializes a TCP response using `BinaryFormatter.Deserialize`.
 
@@ -37,4 +39,4 @@ The client currently reads a single buffer of at most 4096 bytes before attempti
 
 `Terminals.External` is a separately compiled assembly exposing some public utility classes. Absence of an in-repository method call is not sufficient evidence that external plugins or older integrations never reference it. The legacy favorites sharing files and the now-unneeded `StreamHelper.cs` were removed in narrow changes. This remains a historical source audit; removal of other public API requires a separate compatibility assessment.
 
-The immediate runtime work remains in the permanent roadmap: WMI/Services responsiveness, NTP and WHOIS asynchronous operations, and release compatibility checks. This document does not change their status. The single roadmap and status tracker remains PR #6. The two code changes were merged separately to `master`.
+The source-level audit records a historical baseline. The single roadmap and status tracker remains [PR #6](https://github.com/zbalkan/Terminals/pull/6); consult it for current status. The two code changes were merged separately to `master`.
