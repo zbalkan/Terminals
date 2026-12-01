@@ -63,17 +63,31 @@ namespace Terminals.CaptureManager
             this.imageList1.Images.Clear();
             this.DisposeCaptures();
             Parent.Nodes.Clear();
-            List<DirectoryInfo> directories = CaptureManager.LoadCaptureFolder(Path);
+            List<DirectoryInfo> directories;
+            Captures c;
+            try
+            {
+                if (Parent != this.root)
+                    CaptureManager.RequireContainedPath(CaptureManager.CaptureRoot, Path);
+                directories = CaptureManager.LoadCaptureFolder(Path);
+                c = CaptureManager.LoadCaptures(Path);
+            }
+            catch (Exception exception)
+            {
+                Logging.Error("Unable to enumerate capture folder", exception);
+                ShowFileFailure(exception.Message);
+                return;
+            }
             foreach (DirectoryInfo folder in directories)
             {
                 AddNewDirectoryTreeNode(Parent, folder);
             }
 
-            Captures c = CaptureManager.LoadCaptures(Path);
             foreach (Capture cap in c)
             {
                 try
                 {
+                    CaptureManager.RequireContainedCapture(CaptureManager.CaptureRoot, cap.FilePath);
                     AddNewCaptureListViewItem(cap);
                 }
                 catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException ||
@@ -161,8 +175,15 @@ namespace Terminals.CaptureManager
                 DirectoryInfo dir = (this.treeViewFolders.SelectedNode.Tag as DirectoryInfo);
                 if (Directory.Exists(dir.FullName))
                 {
-                    FileInfo[] files = dir.GetFiles();
-                    DirectoryInfo[] dirs = dir.GetDirectories();
+                    FileInfo[] files;
+                    DirectoryInfo[] dirs;
+                    try
+                    {
+                        CaptureManager.RequireContainedPath(CaptureManager.CaptureRoot, dir.FullName);
+                        files = dir.GetFiles();
+                        dirs = dir.GetDirectories();
+                    }
+                    catch (Exception exception) { ShowFileFailure(exception.Message); return; }
                     string msg = string.Format("{0}\r\n\r\n", Program.Resources.GetString("ConfirmDeleteSingleFolder"));
                     if (files.Length > 0)
                     {
@@ -222,8 +243,8 @@ namespace Terminals.CaptureManager
                     string dest = Path.Combine(destInfo.FullName, Path.GetFileName(c.FilePath));
                     try
                     {
-                        CaptureManager.RequireContainedPath(CaptureManager.CaptureRoot, c.FilePath);
-                        CaptureManager.RequireContainedPath(CaptureManager.CaptureRoot, dest);
+                        CaptureManager.RequireContainedCapture(CaptureManager.CaptureRoot, c.FilePath);
+                        CaptureManager.RequireContainedCapture(CaptureManager.CaptureRoot, dest);
                         if (!c.Move(dest)) ShowFileFailure("Unable to move capture. See the application log.");
                     }
                     catch (Exception exception) { ShowFileFailure(exception.Message); }
@@ -240,7 +261,12 @@ namespace Terminals.CaptureManager
                 foreach (ListViewItem lvi in this.listViewFiles.SelectedItems)
                 {
                     Capture cap = (lvi.Tag as Capture);
-                    cap.Show();
+                    try
+                    {
+                        CaptureManager.RequireContainedCapture(CaptureManager.CaptureRoot, cap.FilePath);
+                        cap.Show();
+                    }
+                    catch (Exception exception) { ShowFileFailure(exception.Message); }
                 }
             }
         }
@@ -258,6 +284,7 @@ namespace Terminals.CaptureManager
                 Capture cap = (this.listViewFiles.SelectedItems[0].Tag as Capture);
                 try
                 {
+                    CaptureManager.RequireContainedCapture(CaptureManager.CaptureRoot, cap.FilePath);
                     this.pictureBox1.Image = cap.Image;
                     this.pictureCommentsTextBox.Text = cap.Comments;
                     this.saveButton.Enabled = true;
@@ -348,7 +375,7 @@ namespace Terminals.CaptureManager
                         Capture cap = (lvi.Tag as Capture);
                         try
                         {
-                            CaptureManager.RequireContainedPath(CaptureManager.CaptureRoot, cap.FilePath);
+                            CaptureManager.RequireContainedCapture(CaptureManager.CaptureRoot, cap.FilePath);
                             if (!cap.Delete()) ShowFileFailure("Unable to delete capture or comments. See the application log.");
                         }
                         catch (Exception exception) { ShowFileFailure(exception.Message); }
@@ -363,7 +390,12 @@ namespace Terminals.CaptureManager
             if (this.listViewFiles.SelectedItems != null && this.listViewFiles.SelectedItems.Count > 0)
             {
                 Capture cap = (this.listViewFiles.SelectedItems[0].Tag as Capture);
-                Clipboard.SetImage(cap.Image);
+                try
+                {
+                    CaptureManager.RequireContainedCapture(CaptureManager.CaptureRoot, cap.FilePath);
+                    Clipboard.SetImage(cap.Image);
+                }
+                catch (Exception exception) { ShowFileFailure(exception.Message); }
             }
         }
 
@@ -372,7 +404,8 @@ namespace Terminals.CaptureManager
             if (this.listViewFiles.SelectedItems != null && this.listViewFiles.SelectedItems.Count > 0)
             {
                 Capture cap = (this.listViewFiles.SelectedItems[0].Tag as Capture);
-                Clipboard.SetText(cap.FilePath);
+                try { Clipboard.SetText(cap.FilePath); }
+                catch (Exception exception) { ShowFileFailure(exception.Message); }
             }
         }
 
@@ -389,7 +422,7 @@ namespace Terminals.CaptureManager
                 cap.Comments = this.pictureCommentsTextBox.Text;
                 try
                 {
-                    CaptureManager.RequireContainedPath(CaptureManager.CaptureRoot, cap.FilePath);
+                    CaptureManager.RequireContainedCapture(CaptureManager.CaptureRoot, cap.FilePath);
                     cap.Save();
                 }
                 catch (Exception exception) { ShowFileFailure(exception.Message); }

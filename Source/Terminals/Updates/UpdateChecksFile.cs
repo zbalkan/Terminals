@@ -37,7 +37,7 @@ namespace Terminals.Updates
 
         internal void WriteLastCheck()
         {
-            string contents = DateTime.UtcNow.ToString(CultureInfo.InvariantCulture);
+            string contents = DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture);
             File.WriteAllText(this.releaseFile, contents);
         }
     }

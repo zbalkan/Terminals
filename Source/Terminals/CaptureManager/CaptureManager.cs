@@ -37,14 +37,7 @@ namespace Terminals.CaptureManager
 
         private static FileInfo[] GetFiles(DirectoryInfo dir)
         {
-            try
-            {
-                return dir.GetFiles("*.png");
-            }
-            catch (Exception)
-            {
-                return new FileInfo[0];
-            }
+            return Array.FindAll(dir.GetFiles("*.png"), file => (file.Attributes & FileAttributes.ReparsePoint) == 0);
         }
 
         internal static void PerformScreenCapture(Control control, IFavorite favorite)
@@ -108,12 +101,22 @@ namespace Terminals.CaptureManager
             string current = canonicalPath;
             while (!string.Equals(current, canonicalRoot, StringComparison.OrdinalIgnoreCase))
             {
-                if ((Directory.Exists(current) || File.Exists(current)) &&
-                    (File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0)
-                    throw new IOException("Capture paths must not traverse reparse points.");
+                try
+                {
+                    if ((File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0)
+                        throw new IOException("Capture paths must not traverse reparse points.");
+                }
+                catch (FileNotFoundException) { }
+                catch (DirectoryNotFoundException) { }
                 current = Path.GetDirectoryName(current);
             }
             return canonicalPath;
+        }
+
+        internal static void RequireContainedCapture(string root, string path)
+        {
+            RequireContainedPath(root, path);
+            RequireContainedPath(root, path + ".comments");
         }
 
         internal static string ResolveNewFolder(string root, string parent, string name)
@@ -140,9 +143,6 @@ namespace Terminals.CaptureManager
 
         public static List<DirectoryInfo> LoadCaptureFolder(string path)
         {
-            if (!Directory.Exists(path))
-                return new List<DirectoryInfo>();
-
             DirectoryInfo dir = new DirectoryInfo(path);
             return new List<DirectoryInfo>(Array.FindAll(dir.GetDirectories(), folder => (folder.Attributes & FileAttributes.ReparsePoint) == 0));
         }

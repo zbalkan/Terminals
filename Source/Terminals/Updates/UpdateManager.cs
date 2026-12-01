@@ -91,11 +91,9 @@ namespace Terminals.Updates
 
             if (feed == null)
                 throw new JsonSerializationException("Expected a release array.");
-            {
-                Release newestRelease = SelectNewestRelease(feed, currentVersion);
-                if (newestRelease != null)
-                    return new ReleaseInfo(newestRelease.Published, newestRelease.Version.Revision == 0 ? newestRelease.Version.ToString(3) : newestRelease.Version.ToString());
-            }
+            Release newestRelease = SelectNewestRelease(feed, currentVersion);
+            if (newestRelease != null)
+                return new ReleaseInfo(newestRelease.Published, newestRelease.Version.Revision == 0 ? newestRelease.Version.ToString(3) : newestRelease.Version.ToString());
 
             return ReleaseInfo.NotAvailable;
         }

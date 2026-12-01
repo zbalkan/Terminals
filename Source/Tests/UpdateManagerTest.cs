@@ -115,6 +115,23 @@ namespace Tests
             Assert.IsFalse(File.Exists(FileLocations.LastUpdateCheck));
         }
 
+        [TestMethod]
+        public void EmptyFeed_RecordsSuccessfulCheck()
+        {
+            var manager = new UpdateManager(() => "[]");
+            Assert.AreEqual(ReleaseInfo.NotAvailable, manager.CheckForPublishedRelease(this.currentVersion));
+            this.AssertLastUpdateCheck();
+            Assert.AreEqual(DateTimeKind.Utc, this.ParseLastUpdateDate().Kind);
+        }
+
+        [TestMethod]
+        public void InvalidFeed_DoesNotRecordSuccessfulCheck()
+        {
+            var manager = new UpdateManager(() => "{}");
+            Assert.AreEqual(ReleaseInfo.NotAvailable, manager.CheckForPublishedRelease(this.currentVersion));
+            Assert.IsFalse(File.Exists(FileLocations.LastUpdateCheck));
+        }
+
         private ReleaseInfo RunUpdateCheck()
         {
             const string ReleaseJson = @"

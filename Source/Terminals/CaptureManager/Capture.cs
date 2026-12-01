@@ -9,6 +9,7 @@ namespace Terminals.CaptureManager
     {
         private System.Drawing.Image image;
         private string comments;
+        private bool commentsAssigned;
         private string filepath;
 
         public Capture()
@@ -69,6 +70,8 @@ namespace Terminals.CaptureManager
 
         public void Save()
         {
+            if (!this.commentsAssigned)
+                return;
             string destination = this.CommentsFilename;
             if (string.IsNullOrWhiteSpace(this.comments))
             {
@@ -76,11 +79,15 @@ namespace Terminals.CaptureManager
                 return;
             }
             string temporary = destination + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            bool ownsTemporary = false;
             try
             {
                 using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
-                using (var writer = new StreamWriter(stream))
-                    writer.Write(this.comments);
+                {
+                    ownsTemporary = true;
+                    using (var writer = new StreamWriter(stream))
+                        writer.Write(this.comments);
+                }
                 if (File.Exists(destination))
                     File.Replace(temporary, destination, null);
                 else
@@ -88,7 +95,11 @@ namespace Terminals.CaptureManager
             }
             finally
             {
-                File.Delete(temporary);
+                if (ownsTemporary)
+                {
+                    try { File.Delete(temporary); }
+                    catch (Exception exception) { Logging.Error("Unable to remove temporary comments", exception); }
+                }
             }
         }
 
@@ -150,7 +161,7 @@ namespace Terminals.CaptureManager
         {
             get 
             {
-                if (this.comments == null)
+                if (!this.commentsAssigned && this.comments == null)
                 {
                     if (File.Exists(this.CommentsFilename))
                     {
@@ -164,6 +175,7 @@ namespace Terminals.CaptureManager
             set 
             {
                 this.comments = value;
+                this.commentsAssigned = true;
             }
         }
 

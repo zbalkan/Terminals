@@ -195,6 +195,140 @@ namespace Tests.UserInterface
             }
         }
 
+        [TestMethod]
+        public void CaptureComments_UnassignedPreservedAndExplicitClearRemoves()
+        {
+            string path = Path.Combine(Path.GetTempPath(), System.Guid.NewGuid().ToString("N") + ".png");
+            string sidecar = path + ".comments";
+            try
+            {
+                File.WriteAllText(sidecar, "original");
+                using (var capture = new Terminals.CaptureManager.Capture(path))
+                {
+                    capture.Save();
+                    Assert.AreEqual("original", File.ReadAllText(sidecar));
+                    capture.Comments = "replacement";
+                    capture.Save();
+                    Assert.AreEqual("replacement", File.ReadAllText(sidecar));
+                    capture.Comments = null;
+                    capture.Save();
+                    Assert.IsFalse(File.Exists(sidecar));
+                }
+            }
+            finally { File.Delete(sidecar); }
+        }
+
+        [TestMethod]
+        public void CaptureComments_LockedReplacementPreservesOriginal()
+        {
+            string root = Path.Combine(Path.GetTempPath(), System.Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(root);
+            string path = Path.Combine(root, "capture.png");
+            string sidecar = path + ".comments";
+            try
+            {
+                File.WriteAllText(sidecar, "original");
+                using (var capture = new Terminals.CaptureManager.Capture(path))
+                using (var locked = new FileStream(sidecar, FileMode.Open, FileAccess.Read, FileShare.Read))
+                {
+                    capture.Comments = "replacement";
+                    Assert.ThrowsExactly<IOException>(() => capture.Save());
+                    Assert.AreEqual("original", File.ReadAllText(sidecar));
+                    Assert.AreEqual(0, Directory.GetFiles(root, "*.tmp").Length);
+                }
+            }
+            finally { Directory.Delete(root, true); }
+        }
+
+        [TestMethod]
+        public void CaptureContainment_RejectsRootAndSibling()
+        {
+            string root = Path.Combine(Path.GetTempPath(), "CaptureRoot");
+            Assert.ThrowsExactly<IOException>(() => CaptureManager.RequireContainedPath(root, root));
+            Assert.ThrowsExactly<IOException>(() => CaptureManager.RequireContainedPath(root, root + "-sibling"));
+            Assert.ThrowsExactly<IOException>(() => CaptureManager.RequireContainedPath(root, Path.Combine(root, "..", "outside")));
+        }
+
+        [TestMethod]
+        public void CaptureContainment_RejectsJunctionAndSidecar()
+        {
+            string lab = Path.Combine(Path.GetTempPath(), System.Guid.NewGuid().ToString("N"));
+            string root = Path.Combine(lab, "root");
+            string outside = Path.Combine(lab, "outside");
+            string junction = Path.Combine(root, "linked");
+            string capture = Path.Combine(root, "capture.png");
+            string sidecar = capture + ".comments";
+            Directory.CreateDirectory(root);
+            Directory.CreateDirectory(outside);
+            try
+            {
+                File.WriteAllText(Path.Combine(outside, "sentinel.txt"), "preserve");
+                CreateJunction(junction, outside);
+                CreateJunction(sidecar, outside);
+                Assert.ThrowsExactly<IOException>(() => CaptureManager.RequireContainedPath(root, Path.Combine(junction, "sentinel.txt")));
+                Assert.ThrowsExactly<IOException>(() => CaptureManager.RequireContainedCapture(root, capture));
+                Assert.AreEqual(0, CaptureManager.LoadCaptureFolder(root).Count);
+                Assert.AreEqual("preserve", File.ReadAllText(Path.Combine(outside, "sentinel.txt")));
+            }
+            finally
+            {
+                if (Directory.Exists(junction)) Directory.Delete(junction, false);
+                if (Directory.Exists(sidecar)) Directory.Delete(sidecar, false);
+                Directory.Delete(lab, true);
+            }
+        }
+
+        private static void CreateJunction(string link, string target)
+        {
+            var info = new System.Diagnostics.ProcessStartInfo("cmd.exe",
+                "/d /c mklink /J \"" + link + "\" \"" + target + "\"")
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true
+            };
+            using (var process = System.Diagnostics.Process.Start(info))
+            {
+                Assert.IsTrue(process.WaitForExit(10000), "Junction creation timed out.");
+                Assert.AreEqual(0, process.ExitCode, "Junction creation failed.");
+            }
+            Assert.IsTrue((File.GetAttributes(link) & FileAttributes.ReparsePoint) != 0);
+        }
+
+        [STATestMethod]
+        public void CaptureGallery_CorruptImageDoesNotHideValidCapture()
+        {
+            FilePersistedTestLab.SetDefaultFileLocations();
+            var settings = Settings.Instance;
+            string previousRoot = settings.CaptureRoot;
+            string root = Path.Combine(Path.GetTempPath(), System.Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(root);
+            try
+            {
+                settings.CaptureRoot = root;
+                File.WriteAllText(Path.Combine(root, "a-corrupt.png"), "not an image");
+                string valid = Path.Combine(root, "b-valid.png");
+                using (var bitmap = new System.Drawing.Bitmap(16, 16))
+                    bitmap.Save(valid, System.Drawing.Imaging.ImageFormat.Png);
+                using (var gallery = new CaptureManagerLayout())
+                {
+                    var load = typeof(CaptureManagerLayout).GetMethod("LoadRoot",
+                        System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                    Assert.IsNotNull(load);
+                    load.Invoke(gallery, null);
+                    var list = (System.Windows.Forms.ListView)gallery.Controls.Find("listViewFiles", true)[0];
+                    Assert.AreEqual(1, list.Items.Count);
+                    Assert.AreEqual("b-valid.png", list.Items[0].Text);
+                    File.Delete(valid);
+                    Assert.IsFalse(File.Exists(valid));
+                }
+            }
+            finally
+            {
+                settings.CaptureRoot = previousRoot;
+                Directory.Delete(root, true);
+            }
+        }
+
         private void ConfigureSettings()
         {
             FilePersistedTestLab.SetDefaultFileLocations();
