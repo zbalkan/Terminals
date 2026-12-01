@@ -104,9 +104,12 @@ namespace Terminals.CaptureManager
             {
                 if (this.image == null)
                 {
-                    using (System.Drawing.Image i = System.Drawing.Image.FromFile(this.filepath))
+                    using (var stream = File.OpenRead(this.filepath))
+                    using (var decoded = System.Drawing.Image.FromStream(stream))
                     {
-                        this.image = (System.Drawing.Image)i.Clone();
+                        // Materialise independent pixels; Image.Clone can retain
+                        // GDI+ ownership of the original file-backed image.
+                        this.image = new System.Drawing.Bitmap(decoded);
                     }
                 }
 
