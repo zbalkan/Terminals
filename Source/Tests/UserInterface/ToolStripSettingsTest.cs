@@ -134,6 +134,44 @@ namespace Tests.UserInterface
             }
         }
 
+        [STATestMethod]
+        public void MenuBar_VisibilityAndLegacyLayout_KeepFixedDocking()
+        {
+            using (var form = new System.Windows.Forms.Form())
+            using (var container = CreateToolbarContainer())
+            {
+                var menu = container.MenuStrip;
+                menu.Dock = System.Windows.Forms.DockStyle.Top;
+                container.Dock = System.Windows.Forms.DockStyle.Fill;
+                form.Controls.Add(container);
+                form.Controls.Add(menu);
+                form.Show();
+                container.TopToolStripPanel.Join(container.ToolbarStd, 0);
+                for (int i = 0; i < 3; i++)
+                {
+                    container.SetMenuVisibility(false);
+                    Assert.IsFalse(menu.Visible);
+                    var layout = container.CaptureLayout();
+                    container.SetMenuVisibility(true);
+                    container.RestoreLayout(layout);
+                    Assert.IsFalse(menu.Visible);
+                    container.SetMenuVisibility(true);
+                    Assert.IsTrue(menu.Visible);
+                    Assert.AreSame(form, menu.Parent);
+                    Assert.IsTrue(menu.Bottom <= container.Top);
+                }
+                container.SetMenuVisibility(false);
+                container.SetMenuSuppressed(true);
+                container.SetMenuSuppressed(false);
+                Assert.IsFalse(menu.Visible);
+                container.SetMenuVisibility(true);
+                container.SetMenuSuppressed(true);
+                Assert.IsFalse(menu.Visible);
+                container.SetMenuSuppressed(false);
+                Assert.IsTrue(menu.Visible);
+            }
+        }
+
         private static Terminals.Forms.Controls.ToolStripContainer CreateToolbarContainer()
         {
             var container = new Terminals.Forms.Controls.ToolStripContainer();
@@ -141,6 +179,7 @@ namespace Tests.UserInterface
             container.FavoriteToolBar = new System.Windows.Forms.ToolStrip { Name = "Favorites" };
             container.SpecialCommandsToolStrip = new System.Windows.Forms.ToolStrip { Name = "Shortcuts" };
             container.MenuStrip = new System.Windows.Forms.MenuStrip { Name = "Menu" };
+            container.MenubarMenuItem = new System.Windows.Forms.ToolStripMenuItem { Checked = true };
             container.TsRemoteToolbar = new System.Windows.Forms.ToolStrip { Name = "Remote" };
             container.StandardToolbarToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             container.ToolStripMenuItemShowHideFavoriteToolbar = new System.Windows.Forms.ToolStripMenuItem { Checked = true };

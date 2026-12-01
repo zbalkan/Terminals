@@ -24,6 +24,21 @@ namespace Terminals.Forms.Controls
         internal ToolStrip SpecialCommandsToolStrip { get; set; }
         internal ToolStripMenuItem ShortcutsToolStripMenuItem { get; set; }
         internal MenuStrip MenuStrip { get; set; }
+        internal ToolStripMenuItem MenubarMenuItem { get; set; }
+
+        private bool menuSuppressed;
+
+        internal void SetMenuVisibility(bool visible)
+        {
+            this.MenubarMenuItem.Checked = visible;
+            this.MenuStrip.Visible = visible && !this.menuSuppressed;
+        }
+
+        internal void SetMenuSuppressed(bool suppressed)
+        {
+            this.menuSuppressed = suppressed;
+            SetMenuVisibility(this.MenubarMenuItem.Checked);
+        }
         internal ToolStrip TsRemoteToolbar { get; set; }
 
         #endregion
@@ -46,7 +61,6 @@ namespace Terminals.Forms.Controls
         {
             this.ToolbarStd.EndDrag += new EventHandler(this.OnToolStripLocationChanged);
             this.FavoriteToolBar.EndDrag += new EventHandler(this.OnToolStripLocationChanged);
-            this.MenuStrip.EndDrag += new EventHandler(this.OnToolStripLocationChanged);
             this.TsRemoteToolbar.EndDrag += new EventHandler(this.OnToolStripLocationChanged);
         }
 
@@ -84,6 +98,12 @@ namespace Terminals.Forms.Controls
             // Hidden strips may be absent from the panel's rows. Keep the
             // requested visibility separate from effective visibility.
             EnsureFavoriteToolbarSetting(newSettings);
+            newSettings.Add(newSettings.Count, new ToolStripSetting
+            {
+                Name = this.MenuStrip.Name,
+                Dock = "Top",
+                Visible = this.MenubarMenuItem.Checked
+            });
             return newSettings;
         }
 
@@ -179,6 +199,8 @@ namespace Terminals.Forms.Controls
             foreach (ToolStripSetting setting in newSettings.Values)
             {
                 ToolStrip strip = this.FindToolStripForSetting(setting);
+                if (strip == null || strip == this.MenuStrip)
+                    continue;
                 strip.GripStyle = ToolStripGripStyle.Visible;
                 //ChangeToolStripLock(strip);
                 ApplyLastPosition(setting, strip);
@@ -190,6 +212,11 @@ namespace Terminals.Forms.Controls
             foreach (ToolStripSetting setting in newSettings.Values)
             {
                 ToolStrip strip = this.FindToolStripForSetting(setting);
+                if (strip == this.MenuStrip)
+                {
+                    SetMenuVisibility(setting.Visible);
+                    continue;
+                }
                 ToolStripMenuItem menuItem = this.FindMenuForSetting(setting);
 
                 if (menuItem != null)
