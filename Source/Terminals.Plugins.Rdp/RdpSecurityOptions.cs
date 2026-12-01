@@ -9,7 +9,7 @@ namespace Terminals.Data
         public Boolean EnableEncryption { get; set; }
         
         public Boolean EnableTLSAuthentication { get; set; }
-        public Boolean EnableNLAAuthentication { get; set; }
+        public Boolean EnableNLAAuthentication { get; set; } = true;
 
         private string workingFolder;
         public String WorkingFolder

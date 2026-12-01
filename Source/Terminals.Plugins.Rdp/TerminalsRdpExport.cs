@@ -92,8 +92,7 @@ namespace Terminals.Integration.Export
                 w.WriteElementString("enableCompression", favorite.EnableCompression.ToString());
             if (favorite.EnableTLSAuthentication)
                 w.WriteElementString("enableTLSAuthentication", favorite.EnableTLSAuthentication.ToString());
-            if (favorite.EnableNLAAuthentication)
-                w.WriteElementString("enableNLAAuthentication", favorite.EnableNLAAuthentication.ToString());
+            w.WriteElementString("enableNLAAuthentication", favorite.EnableNLAAuthentication.ToString());
         }
 
         private static void ExportRdpTimeoutOptions(XmlTextWriter w, FavoriteConfigurationElement favorite)

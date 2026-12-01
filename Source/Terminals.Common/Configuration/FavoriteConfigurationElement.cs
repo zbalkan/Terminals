@@ -531,7 +531,7 @@ namespace Terminals
             }
         }
 
-        [ConfigurationProperty("enableNLAAuthentication", IsRequired = false, DefaultValue = false)]
+        [ConfigurationProperty("enableNLAAuthentication", IsRequired = false, DefaultValue = true)]
         public Boolean EnableNLAAuthentication
         {
             get

@@ -151,32 +151,23 @@ namespace Terminals.Connections
                 this.ConfigureCientUserControl();
                 this.ChangeDesktopSize(this.Favorite.Display.DesktopSize);
 
-                try
-                {
-                    this.client.ConnectingText = "Connecting. Please wait...";
-                    this.client.DisconnectedText = "Disconnecting...";
+                this.client.ConnectingText = "Connecting. Please wait...";
+                this.client.DisconnectedText = "Disconnecting...";
 
-                    var rdpOptions = this.Favorite.ProtocolProperties as RdpOptions;
-                    this.ConfigureColorsDepth();
-                    this.ConfigureRedirectedDrives(rdpOptions);
-                    this.ConfigureInterface(rdpOptions);
-                    this.ConfigureStartBehaviour(rdpOptions);
-                    this.ConfigureTimeouts(rdpOptions);
-                    this.ConfigureRedirectOptions(rdpOptions);
-                    this.ConfigureConnectionBar(rdpOptions);
-                    this.ConfigureTsGateway(rdpOptions);
-                    this.ConfigureSecurity(rdpOptions);
-                    this.ConfigureConnection(rdpOptions);
-                    this.AssignEventHandlers();
+                var rdpOptions = this.Favorite.ProtocolProperties as RdpOptions;
+                this.ConfigureColorsDepth();
+                this.ConfigureRedirectedDrives(rdpOptions);
+                this.ConfigureInterface(rdpOptions);
+                this.ConfigureStartBehaviour(rdpOptions);
+                this.ConfigureTimeouts(rdpOptions);
+                this.ConfigureRedirectOptions(rdpOptions);
+                this.ConfigureConnectionBar(rdpOptions);
+                this.ConfigureTsGateway(rdpOptions);
+                this.ConfigureSecurity(rdpOptions);
+                this.ConfigureConnection(rdpOptions);
+                this.AssignEventHandlers();
 
-                    this.Text = "Connecting to RDP Server...";
-                }
-                catch (Exception exc)
-                {
-                    Logging.Info("There was an exception setting an RDP Value.", exc);
-                }
-                // if next line fails on Protected memory access exception,
-                // some string property is set to null, which leads to this exception
+                this.Text = "Connecting to RDP Server...";
                 this.client.Connect();
 
                 this.service.CheckForTerminalServer(this.Favorite);
@@ -520,6 +511,9 @@ namespace Terminals.Connections
             if (rdpOptions.Security.EnableTLSAuthentication)
                 this.client.AdvancedSettings5.AuthenticationLevel = 2;
 
+            if (this.nonScriptable == null)
+                throw new InvalidOperationException("The RDP control does not expose the required security interface.");
+
             this.nonScriptable.EnableCredSspSupport = rdpOptions.Security.EnableNLAAuthentication;
 
             var audioMode = (int)rdpOptions.Redirect.Sounds;
@@ -669,6 +663,7 @@ namespace Terminals.Connections
         private void ShowDisconnetMessageBox(IMsTscAxEvents_OnDisconnectedEvent e)
         {
             int reason = e.discReason;
+            Logging.Info(String.Format("RDP disconnected: reason={0}, extendedReason={1}", reason, this.client.ExtendedDisconnectReason));
             string error = RdpClientErrorMessages.ToDisconnectMessage(this.client, reason);
 
             if (!String.IsNullOrEmpty(error))

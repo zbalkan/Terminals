@@ -53,6 +53,18 @@ namespace Tests.Integrations
             Assert.IsTrue(allValid, "all protocols have to export only their options");
         }
 
+        [TestMethod]
+        public void RdpFavorite_Export_PreservesExplicitlyDisabledNla()
+        {
+            ExportFavorite(new FavoriteConfigurationElement
+            {
+                Protocol = KnownConnectionConstants.RDP,
+                EnableNLAAuthentication = false
+            });
+            var document = System.Xml.Linq.XDocument.Load(TEST_FILE);
+            Assert.AreEqual("False", document.Descendants("enableNLAAuthentication").Single().Value);
+        }
+
         private bool AssertExportedFavoriteContent(Tuple<string, string> testCase)
         {
             var favoriteElement = new FavoriteConfigurationElement()

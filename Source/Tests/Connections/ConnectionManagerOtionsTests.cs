@@ -22,6 +22,29 @@ namespace Tests.Connections
         }
         
         [TestMethod]
+        public void RdpSecurity_NewOptions_EnableNlaByDefault()
+        {
+            var options = (RdpOptions)TestConnectionManager.Instance.UpdateProtocolPropertiesByProtocol(KnownConnectionConstants.RDP, null);
+            Assert.IsTrue(options.Security.EnableNLAAuthentication);
+            Assert.IsTrue(new Terminals.FavoriteConfigurationElement().EnableNLAAuthentication);
+        }
+
+        [TestMethod]
+        public void RdpSecurity_ExplicitlyDisabledNla_IsPreservedByCopyAndXmlSerialization()
+        {
+            var options = new RdpOptions();
+            options.Security.EnableNLAAuthentication = false;
+            Assert.IsFalse(((RdpOptions)options.Copy()).Security.EnableNLAAuthentication);
+            var serializer = new System.Xml.Serialization.XmlSerializer(typeof(RdpOptions));
+            using (var stream = new System.IO.MemoryStream())
+            {
+                serializer.Serialize(stream, options);
+                stream.Position = 0;
+                Assert.IsFalse(((RdpOptions)serializer.Deserialize(stream)).Security.EnableNLAAuthentication);
+            }
+        }
+
+        [TestMethod]
         public void UnknownProtocol_UpdateProtocolPropertiesByProtocol_ReturnsEmptyOptions()
         {
             var returned = TestConnectionManager.Instance.UpdateProtocolPropertiesByProtocol("UnknonwProtocol", new TelnetOptions());
