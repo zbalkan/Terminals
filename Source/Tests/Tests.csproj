@@ -182,6 +182,7 @@
     <Compile Include="UserInterface\DesignerInitializationTests.cs" />
     <Compile Include="UserInterface\ShutdownLifecycleTests.cs" />
     <Compile Include="UserInterface\TerminalTabsHostTests.cs" />
+    <Compile Include="UserInterface\Office2007RendererTests.cs" />
     <Compile Include="UserInterface\WmiExplorerTreeTests.cs" />
     <Compile Include="UserInterface\CaptureManagerTests.cs" />
     <Compile Include="UserInterface\RdpMenuVisitorTests.cs" />

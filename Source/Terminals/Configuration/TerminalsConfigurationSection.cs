@@ -538,6 +538,13 @@ namespace Terminals
             }
         }
 
+        [ConfigurationProperty("office2007SilverFeel", DefaultValue = false)]
+        public bool Office2007SilverFeel
+        {
+            get { return (bool)this["office2007SilverFeel"]; }
+            set { this["office2007SilverFeel"] = value; }
+        }
+
         [ConfigurationProperty("office2007BlackFeel", DefaultValue = false)]
         public bool Office2007BlackFeel
         {

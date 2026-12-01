@@ -573,6 +573,12 @@ namespace Terminals.Configuration
             }
         }
 
+        public bool Office2007SilverFeel
+        {
+            get { return GetSection().Office2007SilverFeel; }
+            set { GetSection().Office2007SilverFeel = value; SaveImmediatelyIfRequested(); }
+        }
+
         public bool Office2007BlackFeel
         {
             get

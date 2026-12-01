@@ -273,13 +273,16 @@ namespace Terminals
             this.pbHideTagsFavorites.BackColor = System.Drawing.SystemColors.Control;
             this.pbHideTagsFavorites.Cursor = System.Windows.Forms.Cursors.Hand;
             this.pbHideTagsFavorites.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pbHideTagsFavorites.Image = global::Terminals.Properties.Resources.HidePanel;
             this.pbHideTagsFavorites.Location = new System.Drawing.Point(0, 0);
             this.pbHideTagsFavorites.Name = "pbHideTagsFavorites";
             this.pbHideTagsFavorites.Size = new System.Drawing.Size(6, 499);
             this.pbHideTagsFavorites.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
             this.pbHideTagsFavorites.TabIndex = 2;
             this.pbHideTagsFavorites.TabStop = false;
+            this.pbHideTagsFavorites.AccessibleName = "Collapse favorites pane";
+            this.pbHideTagsFavorites.Paint += new System.Windows.Forms.PaintEventHandler(this.PaintFavoritesToggle);
+            this.pbHideTagsFavorites.MouseEnter += new System.EventHandler(this.FavoritesToggleHoverChanged);
+            this.pbHideTagsFavorites.MouseLeave += new System.EventHandler(this.FavoritesToggleHoverChanged);
             this.pbHideTagsFavorites.Click += new System.EventHandler(this.PbHideTags_Click);
             // 
             // pnlShowTagsFavorites
@@ -297,13 +300,16 @@ namespace Terminals
             this.pbShowTagsFavorites.BackColor = System.Drawing.SystemColors.Control;
             this.pbShowTagsFavorites.Cursor = System.Windows.Forms.Cursors.Hand;
             this.pbShowTagsFavorites.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pbShowTagsFavorites.Image = global::Terminals.Properties.Resources.ShowPanel;
             this.pbShowTagsFavorites.Location = new System.Drawing.Point(0, 0);
             this.pbShowTagsFavorites.Name = "pbShowTagsFavorites";
             this.pbShowTagsFavorites.Size = new System.Drawing.Size(6, 499);
             this.pbShowTagsFavorites.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
             this.pbShowTagsFavorites.TabIndex = 0;
             this.pbShowTagsFavorites.TabStop = false;
+            this.pbShowTagsFavorites.AccessibleName = "Expand favorites pane";
+            this.pbShowTagsFavorites.Paint += new System.Windows.Forms.PaintEventHandler(this.PaintFavoritesToggle);
+            this.pbShowTagsFavorites.MouseEnter += new System.EventHandler(this.FavoritesToggleHoverChanged);
+            this.pbShowTagsFavorites.MouseLeave += new System.EventHandler(this.FavoritesToggleHoverChanged);
             this.pbShowTagsFavorites.Click += new System.EventHandler(this.PbShowTags_Click);
             this.pbShowTagsFavorites.MouseMove += new System.Windows.Forms.MouseEventHandler(this.PbShowTagsFavorites_MouseMove);
             // 

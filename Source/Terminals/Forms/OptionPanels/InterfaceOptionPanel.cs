@@ -26,7 +26,7 @@ namespace Terminals.Forms
             else if (settings.Office2007BlackFeel)
                 this.RenderBlackRadio.Checked = true;
             else
-                this.RenderNormalRadio.Checked = true;
+                this.RenderSilverRadio.Checked = true;
         }
 
         public void SaveSettings()
@@ -39,11 +39,14 @@ namespace Terminals.Forms
 
             settings.Office2007BlackFeel = false;
             settings.Office2007BlueFeel = false;
+            settings.Office2007SilverFeel = false;
 
             if (this.RenderBlueRadio.Checked)
                 settings.Office2007BlueFeel = true;
             else if (this.RenderBlackRadio.Checked)
                 settings.Office2007BlackFeel = true;
+            else
+                settings.Office2007SilverFeel = true;
         }
 
         private void chkShowInformationToolTips_CheckedChanged(object sender, EventArgs e)

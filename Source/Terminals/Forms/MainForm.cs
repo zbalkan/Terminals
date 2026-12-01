@@ -198,12 +198,12 @@ namespace Terminals
 
         private void ApplyTheme()
         {
-            if (settings.Office2007BlueFeel)
-                ToolStripManager.Renderer = Office2007Renderer.GetRenderer(RenderColors.Blue);
-            else if (settings.Office2007BlackFeel)
-                ToolStripManager.Renderer = Office2007Renderer.GetRenderer(RenderColors.Black);
-            else
-                ToolStripManager.Renderer = new ToolStripProfessionalRenderer();
+            Office2007Renderer renderer = settings.Office2007BlueFeel ? Office2007Renderer.GetRenderer(RenderColors.Blue)
+                : settings.Office2007BlackFeel ? Office2007Renderer.GetRenderer(RenderColors.Black)
+                : Office2007Renderer.GetRenderer(RenderColors.Silver);
+            ToolStripManager.Renderer = renderer;
+            this.tscConnectTo.FlatStyle = FlatStyle.Standard;
+            this.ApplyWorkspaceTheme(renderer.Palette);
 
             // Update the old treeview theme to the new theme from Win Vista and up
             Methods.SetWindowTheme(this.menuStrip.Handle, "Explorer", null);
@@ -988,6 +988,67 @@ namespace Terminals
         private void TsbTags_Click(object sender, EventArgs e)
         {
             this.HideShowFavoritesPanel(this.tsbTags.Checked);
+        }
+
+        private void ApplyWorkspaceTheme(Office2007Palette palette)
+        {
+            Color background = palette?.PanelBackground ?? SystemColors.Control;
+            Color foreground = palette?.Foreground ?? SystemColors.ControlText;
+            Color workspace = palette?.Workspace ?? SystemColors.Control;
+            Color separator = palette?.Border ?? SystemColors.Control;
+            this.favsList1.ApplyTabTheme(palette);
+            this.tcTerminals.BackColor = workspace;
+            this.splitContainer1.Panel2.BackColor = workspace;
+            this.splitContainer1.Panel1.BackColor = background;
+            this.splitContainer1.BackColor = separator;
+            this.pnlTagsFavorites.BackColor = background;
+            this.toolStripContainer.ContentPanel.BackColor = workspace;
+            foreach (Control toggle in new Control[] { pbHideTagsFavorites, pbShowTagsFavorites })
+            {
+                toggle.BackColor = background;
+                toggle.ForeColor = foreground;
+                toggle.Parent.BackColor = background;
+                toggle.Tag = palette?.TabNormal ?? SystemColors.Control;
+                toggle.Invalidate();
+            }
+        }
+
+        private void PaintFavoritesToggle(object sender, PaintEventArgs e)
+        {
+            var toggle = (Control)sender;
+            Rectangle bounds = toggle.ClientRectangle;
+            if (bounds.Width < 3 || bounds.Height < 3)
+                return;
+
+            bool expand = toggle == pbShowTagsFavorites;
+            bool hovered = toggle.ClientRectangle.Contains(toggle.PointToClient(Cursor.Position));
+            int y = bounds.Height / 2;
+            int halfHeight = Math.Min(y, Math.Max(2, (int)Math.Round(4 * e.Graphics.DpiY / 96f)));
+            int left = 1;
+            int right = bounds.Width - 2;
+            int handleHalfHeight = Math.Min(y, Math.Max(halfHeight + 2, (int)Math.Round(16 * e.Graphics.DpiY / 96f)));
+            var handle = Rectangle.Intersect(bounds, new Rectangle(0, y - handleHalfHeight, bounds.Width, 2 * handleHalfHeight + 1));
+            using (var brush = new SolidBrush(toggle.Tag is Color color ? color : SystemColors.Control))
+                e.Graphics.FillRectangle(brush, handle);
+            if (hovered)
+            {
+                using (var brush = new SolidBrush(Color.FromArgb(48, toggle.ForeColor)))
+                    e.Graphics.FillRectangle(brush, handle);
+            }
+
+            using (var pen = new Pen(toggle.ForeColor))
+            {
+                int tip = expand ? right : left;
+                int tail = expand ? left : right;
+                e.Graphics.DrawLines(pen, new[] {
+                    new Point(tail, y - halfHeight), new Point(tip, y),
+                    new Point(tail, Math.Min(bounds.Height - 1, y + halfHeight)) });
+            }
+        }
+
+        private void FavoritesToggleHoverChanged(object sender, EventArgs e)
+        {
+            ((Control)sender).Invalidate();
         }
 
         private void PbShowTags_Click(object sender, EventArgs e)

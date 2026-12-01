@@ -35,9 +35,9 @@ namespace Terminals.Forms
             this.groupBox10 = new System.Windows.Forms.GroupBox();
             this.chkEnableGroupsMenu = new System.Windows.Forms.CheckBox();
             this.groupBox1 = new System.Windows.Forms.GroupBox();
+            this.RenderSilverRadio = new System.Windows.Forms.RadioButton();
             this.RenderBlackRadio = new System.Windows.Forms.RadioButton();
             this.RenderBlueRadio = new System.Windows.Forms.RadioButton();
-            this.RenderNormalRadio = new System.Windows.Forms.RadioButton();
             this.groupBox7 = new System.Windows.Forms.GroupBox();
             this.chkMinimizeToTrayCheckbox = new System.Windows.Forms.CheckBox();
             this.groupBoxInformation = new System.Windows.Forms.GroupBox();
@@ -87,9 +87,9 @@ namespace Terminals.Forms
             // 
             // groupBox1
             // 
+            this.groupBox1.Controls.Add(this.RenderSilverRadio);
             this.groupBox1.Controls.Add(this.RenderBlackRadio);
             this.groupBox1.Controls.Add(this.RenderBlueRadio);
-            this.groupBox1.Controls.Add(this.RenderNormalRadio);
             this.groupBox1.Location = new System.Drawing.Point(6, 196);
             this.groupBox1.Name = "groupBox1";
             this.groupBox1.Size = new System.Drawing.Size(500, 90);
@@ -99,13 +99,19 @@ namespace Terminals.Forms
             // 
             // RenderBlackRadio
             // 
+            this.RenderSilverRadio.AutoSize = true;
+            this.RenderSilverRadio.Location = new System.Drawing.Point(6, 20);
+            this.RenderSilverRadio.Name = "RenderSilverRadio";
+            this.RenderSilverRadio.Text = "Silver";
+            this.RenderSilverRadio.TabIndex = 0;
+            this.RenderSilverRadio.UseVisualStyleBackColor = true;
             this.RenderBlackRadio.AutoSize = true;
             this.RenderBlackRadio.Location = new System.Drawing.Point(6, 66);
             this.RenderBlackRadio.Name = "RenderBlackRadio";
             this.RenderBlackRadio.Size = new System.Drawing.Size(83, 17);
             this.RenderBlackRadio.TabIndex = 2;
             this.RenderBlackRadio.TabStop = true;
-            this.RenderBlackRadio.Text = "Office Black";
+            this.RenderBlackRadio.Text = "Black";
             this.RenderBlackRadio.UseVisualStyleBackColor = true;
             // 
             // RenderBlueRadio
@@ -116,19 +122,10 @@ namespace Terminals.Forms
             this.RenderBlueRadio.Size = new System.Drawing.Size(77, 17);
             this.RenderBlueRadio.TabIndex = 1;
             this.RenderBlueRadio.TabStop = true;
-            this.RenderBlueRadio.Text = "Office Blue";
+            this.RenderBlueRadio.Text = "Blue";
             this.RenderBlueRadio.UseVisualStyleBackColor = true;
             // 
-            // RenderNormalRadio
             // 
-            this.RenderNormalRadio.AutoSize = true;
-            this.RenderNormalRadio.Location = new System.Drawing.Point(6, 20);
-            this.RenderNormalRadio.Name = "RenderNormalRadio";
-            this.RenderNormalRadio.Size = new System.Drawing.Size(58, 17);
-            this.RenderNormalRadio.TabIndex = 0;
-            this.RenderNormalRadio.TabStop = true;
-            this.RenderNormalRadio.Text = "Normal";
-            this.RenderNormalRadio.UseVisualStyleBackColor = true;
             // 
             // groupBox7
             // 
@@ -222,9 +219,9 @@ namespace Terminals.Forms
         private GroupBox groupBox10;
         private CheckBox chkEnableGroupsMenu;
         private GroupBox groupBox1;
+        private RadioButton RenderSilverRadio;
         private RadioButton RenderBlackRadio;
         private RadioButton RenderBlueRadio;
-        private RadioButton RenderNormalRadio;
         private GroupBox groupBox7;
         private CheckBox chkMinimizeToTrayCheckbox;
         private GroupBox groupBoxInformation;

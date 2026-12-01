@@ -11,6 +11,7 @@ using Terminals.Data;
 using Terminals.Data.Validation;
 using Terminals.Forms;
 using Terminals.Forms.Controls;
+using Terminals.Forms.Rendering;
 using Terminals.Network;
 using Terminals.Services;
 using TreeView = Terminals.Forms.Controls.TreeView;
@@ -19,6 +20,39 @@ namespace Terminals
 {
     internal partial class FavsList : UserControl
     {
+        private Office2007Palette sidebarPalette;
+
+        internal void ApplyTabTheme(Office2007Palette palette)
+        {
+            this.sidebarPalette = palette;
+            this.tabControl1.DrawItem -= this.DrawSidebarTab;
+            this.tabControl1.DrawMode = palette != null ? TabDrawMode.OwnerDrawFixed : TabDrawMode.Normal;
+            this.BackColor = palette?.PanelBackground ?? SystemColors.Control;
+            this.tabControl1.BackColor = this.BackColor;
+            foreach (TabPage page in this.tabControl1.TabPages)
+            {
+                page.UseVisualStyleBackColor = palette == null;
+                page.BackColor = this.BackColor;
+            }
+            if (palette != null) this.tabControl1.DrawItem += this.DrawSidebarTab;
+            this.tabControl1.Invalidate(true);
+        }
+
+        private void DrawSidebarTab(object sender, DrawItemEventArgs e)
+        {
+            if (this.sidebarPalette == null || e.Index < 0 || e.Index >= this.tabControl1.TabCount) return;
+            bool selected = e.Index == this.tabControl1.SelectedIndex;
+            Color background = selected ? this.sidebarPalette.TabSelected : this.sidebarPalette.TabNormal;
+            Color foreground = this.sidebarPalette.Foreground;
+            using (var brush = new SolidBrush(background))
+                e.Graphics.FillRectangle(brush, e.Bounds);
+            TextRenderer.DrawText(e.Graphics, this.tabControl1.TabPages[e.Index].Text,
+                this.tabControl1.Font, e.Bounds, foreground,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+            if (selected && this.tabControl1.Focused)
+                ControlPaint.DrawFocusRectangle(e.Graphics, Rectangle.Inflate(e.Bounds, -2, -2), foreground, background);
+        }
+
         private readonly Settings settings = Settings.Instance;
         private FavoriteTreeListLoader treeLoader;
         private bool loadOccurred;
