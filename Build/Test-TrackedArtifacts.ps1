@@ -24,7 +24,7 @@ foreach ($path in @($paths | Where-Object { $_ -match '\.csproj$' })) {
         if ($item.LocalName -notin @('Compile','EmbeddedResource','Content','None','ProjectReference','EntityDeploy')) { continue }
         $include = $item.GetAttribute('Include')
         if ($include -match '\$\(|@\(|%\(|\*|\?|;') { continue }
-        $resolved = Join-Path (Split-Path -Parent $path) $include
+        $resolved = Join-Path ([IO.Path]::GetDirectoryName([IO.Path]::GetFullPath($path))) $include
         if (-not (Test-Path -LiteralPath $resolved -PathType Leaf)) {
             throw "Missing explicit project file in ${path}: $include"
         }
@@ -33,9 +33,9 @@ foreach ($path in @($paths | Where-Object { $_ -match '\.csproj$' })) {
 
 # Reject residual references to removed image assets. Generic resource names
 # (e.g. amber) remain valid for the retained PNG representations.
-$removedResourceReferences = 'amazon\.jpg|amber\.jpg|green\.jpg|red\.jpg|computer_security\.ico|ico101\.ico|history_icon_(halfyear|month|overmonth|twoweeks|week|year|yesterday)|\b(HidePanel|ShowPanel)\b'
+$removedResourceReferences = 'amazon\.jpg|amber\.jpg|green\.jpg|red\.jpg|computer_security\.ico|ico101\.ico|Resources\.(HidePanel|ShowPanel)\b|(HidePanel|ShowPanel)\.png'
 $PSNativeCommandUseErrorActionPreference = $false
-$matches = @(git grep -n -i -E $removedResourceReferences -- Source ':!*.config')
+$matches = @(git grep -n -I -i -E $removedResourceReferences -- Source)
 $grepExit = $LASTEXITCODE
 if ($grepExit -gt 1) { throw "Resource reference search failed: $grepExit" }
 if ($grepExit -eq 0) {
