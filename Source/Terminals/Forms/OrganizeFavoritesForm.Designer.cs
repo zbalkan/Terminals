@@ -60,8 +60,6 @@ namespace Terminals
             this.iCAApplicationNameDataGridViewTextBoxColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.iCAApplicationWorkingFolderDataGridViewTextBoxColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.iCAApplicationPathDataGridViewTextBoxColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.vMRCReducedColorsModeDataGridViewCheckBoxColumn = new System.Windows.Forms.DataGridViewCheckBoxColumn();
-            this.vMRCAdministratorModeDataGridViewCheckBoxColumn = new System.Windows.Forms.DataGridViewCheckBoxColumn();
             this.sSH1DataGridViewCheckBoxColumn = new System.Windows.Forms.DataGridViewCheckBoxColumn();
             this.consoleRowsDataGridViewTextBoxColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.consoleColsDataGridViewTextBoxColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -366,17 +364,7 @@ namespace Terminals
             this.iCAApplicationPathDataGridViewTextBoxColumn.HeaderText = "ICAApplicationPath";
             this.iCAApplicationPathDataGridViewTextBoxColumn.Name = "iCAApplicationPathDataGridViewTextBoxColumn";
             // 
-            // vMRCReducedColorsModeDataGridViewCheckBoxColumn
             // 
-            this.vMRCReducedColorsModeDataGridViewCheckBoxColumn.DataPropertyName = "VMRCReducedColorsMode";
-            this.vMRCReducedColorsModeDataGridViewCheckBoxColumn.HeaderText = "VMRCReducedColorsMode";
-            this.vMRCReducedColorsModeDataGridViewCheckBoxColumn.Name = "vMRCReducedColorsModeDataGridViewCheckBoxColumn";
-            // 
-            // vMRCAdministratorModeDataGridViewCheckBoxColumn
-            // 
-            this.vMRCAdministratorModeDataGridViewCheckBoxColumn.DataPropertyName = "VMRCAdministratorMode";
-            this.vMRCAdministratorModeDataGridViewCheckBoxColumn.HeaderText = "VMRCAdministratorMode";
-            this.vMRCAdministratorModeDataGridViewCheckBoxColumn.Name = "vMRCAdministratorModeDataGridViewCheckBoxColumn";
             // 
             // sSH1DataGridViewCheckBoxColumn
             // 
@@ -1263,8 +1251,6 @@ namespace Terminals
         private System.Windows.Forms.DataGridViewTextBoxColumn iCAApplicationNameDataGridViewTextBoxColumn;
         private System.Windows.Forms.DataGridViewTextBoxColumn iCAApplicationWorkingFolderDataGridViewTextBoxColumn;
         private System.Windows.Forms.DataGridViewTextBoxColumn iCAApplicationPathDataGridViewTextBoxColumn;
-        private System.Windows.Forms.DataGridViewCheckBoxColumn vMRCReducedColorsModeDataGridViewCheckBoxColumn;
-        private System.Windows.Forms.DataGridViewCheckBoxColumn vMRCAdministratorModeDataGridViewCheckBoxColumn;
         private System.Windows.Forms.DataGridViewCheckBoxColumn sSH1DataGridViewCheckBoxColumn;
         private System.Windows.Forms.DataGridViewTextBoxColumn consoleRowsDataGridViewTextBoxColumn;
         private System.Windows.Forms.DataGridViewTextBoxColumn consoleColsDataGridViewTextBoxColumn;

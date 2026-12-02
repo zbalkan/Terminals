@@ -880,12 +880,6 @@
     <Compile Include="Network\Tools\WMI\NetworkShares.Designer.cs">
       <DependentUpon>NetworkShares.cs</DependentUpon>
     </Compile>
-    <Compile Include="Network\ShareConnectionsForm.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Network\ShareConnectionsForm.Designer.cs">
-      <DependentUpon>ShareConnectionsForm.cs</DependentUpon>
-    </Compile>
     <Compile Include="Network\Tools\WhoIs\WhoIs.cs">
       <SubType>UserControl</SubType>
     </Compile>
@@ -1043,10 +1037,6 @@
     <EmbeddedResource Include="Network\PortScanner\NetworkScanner.resx">
       <SubType>Designer</SubType>
       <DependentUpon>NetworkScanner.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Network\ShareConnectionsForm.resx">
-      <SubType>Designer</SubType>
-      <DependentUpon>ShareConnectionsForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Network\Tools\WMI\LoginForm.resx">
       <DependentUpon>LoginForm.cs</DependentUpon>

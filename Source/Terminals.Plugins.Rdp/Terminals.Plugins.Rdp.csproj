@@ -51,9 +51,6 @@
     <Compile Include="DiskDrivesForm.Designer.cs">
       <DependentUpon>DiskDrivesForm.cs</DependentUpon>
     </Compile>
-    <Compile Include="FakeRdpConnection.cs">
-      <SubType>Component</SubType>
-    </Compile>
     <Compile Include="IRdpLocalResourcesControl.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Properties\Resources.Designer.cs">

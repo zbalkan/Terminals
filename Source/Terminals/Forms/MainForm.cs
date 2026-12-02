@@ -333,7 +333,6 @@ namespace Terminals
         {
             terminalTabPage.DragOver += this.TerminalTabPage_DragOver;
             terminalTabPage.DragEnter += new DragEventHandler(this.terminalTabPage_DragEnter);
-            terminalTabPage.Resize += new EventHandler(terminalTabPage_Resize);
         }
 
         internal void AssingDoubleClickEventHandler(TerminalTabControlItem terminalTabPage)
@@ -733,25 +732,6 @@ namespace Terminals
             string connectionName = ((ToolStripItem)sender).Text;
             IFavorite favorite = PersistedFavorites[connectionName];
             this.connectionsUiFactory.Connect(favorite);
-        }
-
-        private void terminalTabPage_Resize(object sender, EventArgs e)
-        {
-            var terminalTabControlItem = sender as TerminalTabControlItem;
-            if (terminalTabControlItem != null)
-            {
-                // TODO Fix the smart sizing issue added on 7/27/2011
-                //var rdpConnection = terminalTabControlItem.Connection as RDPConnection;
-                //if (rdpConnection != null &&
-                //    !rdpConnection.AxMsRdpClient.AdvancedSettings3.SmartSizing)
-                //{
-                //    //rdpConnection.AxMsRdpClient.DesktopWidth = terminalTabControlItem.Width;
-                //    //rdpConnection.AxMsRdpClient.DesktopHeight = terminalTabControlItem.Height;
-                //    //Debug.WriteLine("Tab size:" + terminalTabControlItem.Size.ToString() + ";" +
-                //    //  rdpConnection.AxMsRdpClient.DesktopHeight.ToString() + "," +
-                //    //  rdpConnection.AxMsRdpClient.DesktopWidth.ToString());
-                //}
-            }
         }
 
         private void terminalTabPage_DragEnter(object sender, DragEventArgs e)

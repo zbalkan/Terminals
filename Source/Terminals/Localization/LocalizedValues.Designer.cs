@@ -835,22 +835,6 @@ namespace Terminals.Localization {
             }
         }
         
-        /// <summary>
-        ///   Looks up a localized string similar to VMRC: Switch to Administrator View.
-        /// </summary>
-        internal static string VMRCSwitchtoAdministratorView {
-            get {
-                return ResourceManager.GetString("VMRCSwitchtoAdministratorView", resourceCulture);
-            }
-        }
         
-        /// <summary>
-        ///   Looks up a localized string similar to VMRC: View Only Mode.
-        /// </summary>
-        internal static string VMRCViewOnlyMode {
-            get {
-                return ResourceManager.GetString("VMRCViewOnlyMode", resourceCulture);
-            }
-        }
     }
 }

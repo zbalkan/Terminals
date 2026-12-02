@@ -21,7 +21,6 @@ namespace Terminals.Connections.Rdp
 
         public Connection CreateConnection()
         {
-            // return new FakeRdpConnection();
             return new RDPConnection();
         }
 
