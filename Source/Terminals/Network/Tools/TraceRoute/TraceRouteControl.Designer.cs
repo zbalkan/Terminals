@@ -32,7 +32,7 @@ namespace Terminals.Network
             this.tabPage1 = new System.Windows.Forms.TabPage();
             this.dataGridView1 = new System.Windows.Forms.DataGridView();
             this.tabPage2 = new System.Windows.Forms.TabPage();
-            this.ZGraph = new ZedGraph.ZedGraphControl();
+            this.ResultsChart = new System.Windows.Forms.DataVisualization.Charting.Chart();
             this.ButtonStop = new System.Windows.Forms.Button();
             this.ButtonStart = new System.Windows.Forms.Button();
             this.label1 = new System.Windows.Forms.Label();
@@ -42,6 +42,7 @@ namespace Terminals.Network
             this.tabPage1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).BeginInit();
             this.tabPage2.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.ResultsChart)).BeginInit();
             this.SuspendLayout();
             // 
             // tabControl1
@@ -83,7 +84,7 @@ namespace Terminals.Network
             // 
             // tabPage2
             // 
-            this.tabPage2.Controls.Add(this.ZGraph);
+            this.tabPage2.Controls.Add(this.ResultsChart);
             this.tabPage2.Location = new System.Drawing.Point(4, 22);
             this.tabPage2.Name = "tabPage2";
             this.tabPage2.Padding = new System.Windows.Forms.Padding(3);
@@ -92,20 +93,13 @@ namespace Terminals.Network
             this.tabPage2.Text = "Graph";
             this.tabPage2.UseVisualStyleBackColor = true;
             // 
-            // ZGraph
+            // ResultsChart
             // 
-            this.ZGraph.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.ZGraph.Location = new System.Drawing.Point(3, 3);
-            this.ZGraph.Name = "ZGraph";
-            this.ZGraph.ScrollGrace = 0D;
-            this.ZGraph.ScrollMaxX = 0D;
-            this.ZGraph.ScrollMaxY = 0D;
-            this.ZGraph.ScrollMaxY2 = 0D;
-            this.ZGraph.ScrollMinX = 0D;
-            this.ZGraph.ScrollMinY = 0D;
-            this.ZGraph.ScrollMinY2 = 0D;
-            this.ZGraph.Size = new System.Drawing.Size(497, 223);
-            this.ZGraph.TabIndex = 0;
+            this.ResultsChart.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.ResultsChart.Location = new System.Drawing.Point(3, 3);
+            this.ResultsChart.Name = "ResultsChart";
+            this.ResultsChart.Size = new System.Drawing.Size(497, 223);
+            this.ResultsChart.TabIndex = 0;
             // 
             // ButtonStop
             // 
@@ -169,11 +163,11 @@ namespace Terminals.Network
             this.Name = "TraceRouteControl";
             this.Size = new System.Drawing.Size(517, 285);
             this.Load += new System.EventHandler(this.TraceRoute_Load);
-            this.Resize += new System.EventHandler(this.TraceRoute_Resize);
             this.tabControl1.ResumeLayout(false);
             this.tabPage1.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).EndInit();
             this.tabPage2.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.ResultsChart)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -185,7 +179,7 @@ namespace Terminals.Network
         private System.Windows.Forms.TabPage tabPage1;
         private System.Windows.Forms.DataGridView dataGridView1;
         private System.Windows.Forms.TabPage tabPage2;
-        private ZedGraph.ZedGraphControl ZGraph;
+        private System.Windows.Forms.DataVisualization.Charting.Chart ResultsChart;
         private System.Windows.Forms.Button ButtonStop;
         private System.Windows.Forms.Button ButtonStart;
         private System.Windows.Forms.Label label1;

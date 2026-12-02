@@ -9,10 +9,8 @@ function Read-NormalizedText([string]$path) {
 $notice = Read-NormalizedText (Join-Path $root 'Release/THIRD-PARTY-NOTICES.txt')
 $report = Get-Content -LiteralPath (Join-Path $evidence 'distribution-evidence.json') -Raw | ConvertFrom-Json
 # Check the known binary product versions before archiving source in publication.
-# ZedGraph's release tag follows the commit embedded in the shipped binaries.
 $sourceVersions = @{
     'PacketDotNet/1.4.8' = '1.4.8+690707ce56d6e9c266daf6236c4f76ac5035334c'
-    'ZedGraph/5.2.1' = '5.2.1+034c6a6212ad04e3beeadf4388cdd9f69cc82a81'
 }
 $checkedFiles = 0
 $checkedSourceAssemblies = 0

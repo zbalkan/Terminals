@@ -3,7 +3,7 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Threading;
 using System.Windows.Forms;
-using ZedGraph;
+using System.Windows.Forms.DataVisualization.Charting;
 
 namespace Terminals.Network
 {
@@ -13,7 +13,10 @@ namespace Terminals.Network
         private CancellationTokenSource traceCancellation;
         private bool traceRunning;
         private int sessionVersion;
-        private GraphPane myPane;
+        private ChartArea chartArea;
+        private Series latencySeries;
+        private Series averageSeries;
+        private Point? panOrigin;
 
         public TraceRouteControl()
         {
@@ -24,7 +27,6 @@ namespace Terminals.Network
         }
 
         private void TraceRoute_Load(object sender, EventArgs e) { TextHost.Focus(); }
-        private void TraceRoute_Resize(object sender, EventArgs e) { SetSize(); }
 
         protected override void OnHandleDestroyed(EventArgs e)
         {
@@ -47,6 +49,7 @@ namespace Terminals.Network
             var cancellation = new CancellationTokenSource();
             traceCancellation = cancellation;
             hopList.Clear();
+            ResetChartZoom();
             UpdateGraph();
 
             using (var trace = new TraceRoute { Destination = host, ResolveNames = ResolveCheckBox.Checked })
@@ -125,120 +128,96 @@ namespace Terminals.Network
 
         private void InitializeGraph()
         {
-            myPane = this.ZGraph.GraphPane;
-            // Set the titles and axis labels
-            myPane.Title.Text = "Trace Route results";
-            myPane.XAxis.Title.Text = "Counter";
-            myPane.YAxis.Title.Text = "Time, Milliseconds";
-
-            // Show the x axis grid
-            myPane.XAxis.MajorGrid.IsVisible = true;
-
-            // Make the Y axis scale red
-            myPane.YAxis.Scale.FontSpec.FontColor = Color.Blue;
-            myPane.YAxis.Title.FontSpec.FontColor = Color.Blue;
-            // turn off the opposite tics so the Y tics don't show up on the Y2 axis
-            myPane.YAxis.MajorTic.IsOpposite = false;
-            myPane.YAxis.MinorTic.IsOpposite = false;
-            // Don't display the Y zero line
-            myPane.YAxis.MajorGrid.IsZeroLine = false;
-            // Align the Y axis labels so they are flush to the axis
-            myPane.YAxis.Scale.Align = AlignP.Inside;
-
-            // Fill the axis background with a gradient
-            myPane.Chart.Fill = new Fill(Color.White, Color.LightGray, 45.0f);
-
-            // Add a text box with instructions
-            TextObj text = new TextObj(
-                "Zoom: left mouse & drag\nPan: middle mouse & drag\nContext Menu: right mouse",
-                0.02f, 0.15f, CoordType.ChartFraction, AlignH.Left, AlignV.Bottom);
-            text.FontSpec.Size = 8;
-            text.FontSpec.StringAlignment = StringAlignment.Near;
-            myPane.GraphObjList.Add(text);
-
-            // Enable scrollbars if needed
-            this.ZGraph.IsShowHScrollBar = true;
-            this.ZGraph.IsShowVScrollBar = true;
-
-            // OPTIONAL: Show tooltips when the mouse hovers over a point
-            this.ZGraph.IsShowPointValues = true;
-            this.ZGraph.PointValueEvent += new ZedGraphControl.PointValueHandler(MyPointValueHandler);
-
-            // OPTIONAL: Add a custom context menu item
-            this.ZGraph.ContextMenuBuilder += new ZedGraphControl.ContextMenuBuilderEventHandler(MyContextMenuBuilder);
-
-            // OPTIONAL: Handle the Zoom Event
-
-            // Size the control to fit the window
-            this.SetSize();
+            chartArea = new ChartArea("Latency");
+            DiagnosticChartAppearance.Configure(chartArea);
+            ResultsChart.ChartAreas.Add(chartArea);
+            ResultsChart.Titles.Add("Trace Route results");
+            ResultsChart.Legends.Add(new Legend());
+            latencySeries = new Series("Latency") { ChartArea = chartArea.Name,
+                ChartType = SeriesChartType.Line, Color = Color.Blue,
+                MarkerStyle = MarkerStyle.Diamond, MarkerColor = Color.White, MarkerBorderColor = Color.Blue };
+            averageSeries = new Series("Average") { ChartArea = chartArea.Name,
+                ChartType = SeriesChartType.Line, Color = Color.Red, MarkerStyle = MarkerStyle.Diamond };
+            ResultsChart.Series.Add(latencySeries);
+            ResultsChart.Series.Add(averageSeries);
+            ResultsChart.Titles.Add(new Title("Zoom: left mouse & drag | Pan: middle mouse & drag | Right click: reset")
+                { Docking = Docking.Bottom });
+            if (components == null) components = new Container();
+            var menu = new ContextMenuStrip(components);
+            menu.Items.Add("Reset zoom", null, (sender, args) => ResetChartZoom());
+            menu.Items.Add("Copy image", null, (sender, args) =>
+            {
+                try
+                {
+                    using (var image = new Bitmap(ResultsChart.Width, ResultsChart.Height))
+                    {
+                        ResultsChart.DrawToBitmap(image, ResultsChart.ClientRectangle);
+                        Clipboard.SetImage(image);
+                    }
+                }
+                catch (Exception ex) { Logging.Info("Unable to copy traceroute chart.", ex); }
+            });
+            ResultsChart.ContextMenuStrip = menu;
+            ResultsChart.MouseDown += (sender, args) =>
+            {
+                if (args.Button != MouseButtons.Middle) return;
+                panOrigin = args.Location;
+                ResultsChart.Capture = true;
+            };
+            ResultsChart.MouseMove += PanChart;
+            ResultsChart.MouseUp += (sender, args) =>
+            {
+                if (args.Button != MouseButtons.Middle) return;
+                panOrigin = null;
+                ResultsChart.Capture = false;
+            };
+            ResultsChart.MouseCaptureChanged += (sender, args) => { if (!ResultsChart.Capture) panOrigin = null; };
         }
+
+        private void ResetChartZoom()
+        {
+            DiagnosticChartAppearance.ResetZoom(chartArea);
+        }
+
+        private void PanChart(object sender, MouseEventArgs args)
+        {
+            if (!panOrigin.HasValue || args.Button != MouseButtons.Middle) return;
+            Point previous = panOrigin.Value;
+            panOrigin = args.Location;
+            DiagnosticChartAppearance.PanAxis(chartArea.AxisX, previous.X, args.X);
+            DiagnosticChartAppearance.PanAxis(chartArea.AxisY, previous.Y, args.Y);
+        }
+
 
         private void UpdateGraph()
         {
-            var points = new PointPairList();
-            var averages = new PointPairList();
             long sum = 0;
             long max = 8;
+            latencySeries.Points.Clear();
+            averageSeries.Points.Clear();
+            latencySeries.LegendText = TextHost.Text;
             for (int i = 0; i < hopList.Count; i++)
             {
                 TraceRouteHopData hop = hopList[i];
                 max = Math.Max(max, hop.RoundTripTime + 8);
-                points.Add(hop.Count, hop.RoundTripTime,
-                    hop.Address == null ? "*" : hop.Address.ToString());
+                string address = hop.Address == null ? "*" : hop.Address.ToString();
+                int index = latencySeries.Points.AddXY(hop.Count, hop.RoundTripTime);
+                latencySeries.Points[index].Tag = address;
+                latencySeries.Points[index].ToolTip = string.Format("{0} is {1:f2} milliseconds at {2:f1}", address, hop.RoundTripTime, hop.Count);
                 sum += hop.RoundTripTime;
-                averages.Add(hop.Count, (double)sum / (i + 1));
+                double average = (double)sum / (i + 1);
+                index = averageSeries.Points.AddXY(hop.Count, average);
+                averageSeries.Points[index].ToolTip = string.Format("Average is {0:f2} milliseconds at {1:f1}", average, hop.Count);
             }
-            myPane.Title.Text = "Trace Route results for " + TextHost.Text;
-            myPane.YAxis.Scale.Min = 0;
-            myPane.YAxis.Scale.Max = max;
-            myPane.XAxis.Scale.Min = 0;
-            myPane.XAxis.Scale.Max = Math.Max(1, hopList.Count + 1);
-            myPane.CurveList.Clear();
-            LineItem curve = myPane.AddCurve(TextHost.Text, points, Color.Blue, SymbolType.Diamond);
-            myPane.AddCurve("Average", averages, Color.Red, SymbolType.Diamond);
-            curve.Symbol.Fill = new Fill(Color.White);
-            ZGraph.AxisChange();
-            ZGraph.Invalidate();
-        }
-
-        /// <summary>
-        /// Display customized tooltips when the mouse hovers over a point
-        /// </summary>
-        private string MyPointValueHandler(ZedGraphControl control, GraphPane pane, CurveItem curve, int iPt)
-        {
-            try
-            {
-                // Get the PointPair that is under the mouse
-                PointPair pt = curve[iPt];
-                return String.Format("{0} is {1:f2} milliseconds at {2:f1}", pt.Tag, pt.Y, pt.X);
-            }
-            catch (Exception ex)
-            {
-                Logging.Error("Unable to display customized tool tips in Trace route", ex);
-            }
-
-            return String.Empty;
-        }
-
-        private void SetSize()
-        {
-            ZGraph.Location = new Point(10, 10);
-            // Leave a small margin around the outside of the control
-            ZGraph.Size = new Size(Math.Max(0, ClientRectangle.Width - 20), Math.Max(0, ClientRectangle.Height - 20));
-        }
-
-        /// <summary>
-        /// Customize the context menu by adding a new item to the end of the menu
-        /// </summary>
-        private void MyContextMenuBuilder(ZedGraphControl control, ContextMenuStrip menuStrip, Point mousePt, ZedGraphControl.ContextMenuObjectState objState)
-        {
-            //ToolStripMenuItem item = new ToolStripMenuItem();
-            //item.Name = "add-beta";
-            //item.Tag = "add-beta";
-            //item.Text = "Add a new Beta Point";
-            //item.Click += new System.EventHandler(AddBetaPoint);
-
-            //menuStrip.Items.Add(item);
+            ResultsChart.Titles[0].Text = "Trace Route results for " + TextHost.Text;
+            double maximumX = Math.Max(1, hopList.Count + 1);
+            if (chartArea.AxisX.ScaleView.IsZoomed && chartArea.AxisX.ScaleView.ViewMaximum > maximumX)
+                chartArea.AxisX.ScaleView.ZoomReset(0);
+            if (chartArea.AxisY.ScaleView.IsZoomed && chartArea.AxisY.ScaleView.ViewMaximum > max)
+                chartArea.AxisY.ScaleView.ZoomReset(0);
+            chartArea.AxisX.Maximum = maximumX;
+            chartArea.AxisY.Maximum = max;
+            ResultsChart.Invalidate();
         }
     }
 }
