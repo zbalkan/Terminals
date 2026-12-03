@@ -110,7 +110,7 @@ namespace Tests.SqlPersisted
         {
             DbFavorite favorite = this.RecordYesterday();
             Assert.IsTrue(this.PrimaryHistory.GetDateItems(HistoryIntervals.YESTERDAY)
-                .Any(item => item.Id == favorite.Id), "Historical group was not populated");
+                .Any(item => item.Id == ((IFavorite)favorite).Id), "Historical group was not populated");
 
             this.PrimaryHistory.HistoryClear += () =>
                 Assert.AreEqual(0, this.PrimaryHistory.GetDateItems(HistoryIntervals.YESTERDAY).Count,
@@ -126,7 +126,7 @@ namespace Tests.SqlPersisted
         {
             DbFavorite favorite = this.RecordYesterday();
             Assert.IsTrue(this.PrimaryHistory.GetDateItems(HistoryIntervals.YESTERDAY)
-                .Any(item => item.Id == favorite.Id), "Historical group was not populated");
+                .Any(item => item.Id == ((IFavorite)favorite).Id), "Historical group was not populated");
 
             this.SecondaryPersistence.ConnectionHistory.Clear();
             Assert.AreEqual(0, this.GetExpectedHistoryCount(), "Database history was not cleared");
@@ -139,12 +139,12 @@ namespace Tests.SqlPersisted
         {
             DbFavorite favorite = this.RecordYesterday();
             Assert.IsTrue(this.PrimaryHistory.GetDateItems(HistoryIntervals.YESTERDAY)
-                .Any(item => item.Id == favorite.Id), "Historical group was not populated");
+                .Any(item => item.Id == ((IFavorite)favorite).Id), "Historical group was not populated");
 
             this.PrimaryFavorites.Delete(favorite);
             Assert.AreEqual(0, this.GetExpectedHistoryCount(), "Favorite history was not deleted");
             Assert.IsFalse(this.PrimaryHistory.GetDateItems(HistoryIntervals.YESTERDAY)
-                .Any(item => item.Id == favorite.Id), "Historical group retained a deleted favorite");
+                .Any(item => item.Id == ((IFavorite)favorite).Id), "Historical group retained a deleted favorite");
         }
 
         private DbFavorite RecordYesterday()
