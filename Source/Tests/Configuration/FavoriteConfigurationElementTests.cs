@@ -20,6 +20,25 @@ namespace Tests.Configuration
         private const string LOWER_CASE_TAGS = "TagA,TagB";
 
         [TestMethod]
+        public void Clone_PreservesEncryptionIndependentlyOfCompression()
+        {
+            var original = new FavoriteConfigurationElement
+            {
+                EnableCompression = true,
+                EnableEncryption = false
+            };
+            var cloned = (FavoriteConfigurationElement)original.Clone();
+            Assert.IsTrue(cloned.EnableCompression);
+            Assert.IsFalse(cloned.EnableEncryption);
+
+            original.EnableCompression = false;
+            original.EnableEncryption = true;
+            cloned = (FavoriteConfigurationElement)original.Clone();
+            Assert.IsFalse(cloned.EnableCompression);
+            Assert.IsTrue(cloned.EnableEncryption);
+        }
+
+        [TestMethod]
         public void UpperCaseTagsWithoutAutoCase_SetTags_ReadsLowerCase()
         {
             Settings.Instance.AutoCaseTags = false;

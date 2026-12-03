@@ -93,7 +93,7 @@ namespace Terminals
                                                        DoubleClickDetect = this.DoubleClickDetect,
                                                        EnableCompression = this.EnableCompression,
                                                        EnableDesktopComposition = this.EnableDesktopComposition,
-                                                       EnableEncryption = this.EnableCompression,
+                                                       EnableEncryption = this.EnableEncryption,
                                                        EnableFontSmoothing = this.EnableFontSmoothing,
                                                        EnableSecuritySettings = this.EnableSecuritySettings,
                                                        EnableTLSAuthentication = this.EnableTLSAuthentication,
