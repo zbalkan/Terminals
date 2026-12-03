@@ -6,6 +6,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 using Terminals;
 using Terminals.Configuration;
+using Terminals.Common.Connections;
 using Terminals.Connections;
 using Terminals.Data;
 using Tests.FilePersisted;
@@ -96,6 +97,60 @@ namespace Tests
             var loaded = settings.GetDefaultFavorite();
             const string MESSAGE = "Newly saved default favorite has return last saved value.";
             Assert.AreEqual(SshConnectionPlugin.SSH, loaded.Protocol, MESSAGE);
+        }
+
+        [TestMethod]
+        public void Rdp_SaveDefaultFavorite_ReloadPreservesExplicitSecurityAndTimeouts()
+        {
+            var favorite = new FavoriteConfigurationElement
+            {
+                Protocol = KnownConnectionConstants.RDP,
+                EnableNLAAuthentication = false,
+                EnableTLSAuthentication = true,
+                RedirectClipboard = false,
+                ConnectionTimeout = 30,
+                OverallTimeout = 60,
+                IdleTimeout = 45
+            };
+            settings.SaveDefaultFavorite(favorite);
+            settings.ForceReload();
+
+            var loaded = settings.GetDefaultFavorite();
+            Assert.IsNotNull(loaded);
+            Assert.AreEqual(KnownConnectionConstants.RDP, loaded.Protocol);
+            Assert.IsFalse(loaded.EnableNLAAuthentication);
+            Assert.IsTrue(loaded.EnableTLSAuthentication);
+            Assert.IsFalse(loaded.RedirectClipboard);
+            Assert.AreEqual(30, loaded.ConnectionTimeout);
+            Assert.AreEqual(60, loaded.OverallTimeout);
+            Assert.AreEqual(45, loaded.IdleTimeout);
+        }
+
+        [TestMethod]
+        public void Ssh_SaveDefaultFavorite_ReloadPreservesExplicitOptions()
+        {
+            var favorite = new FavoriteConfigurationElement
+            {
+                Protocol = SshConnectionPlugin.SSH,
+                SshSessionName = "custom-session",
+                SshEnablePagentAuthentication = true,
+                SshEnablePagentForwarding = false,
+                SshX11Forwarding = true,
+                SshEnableCompression = true,
+                SshVersion = (byte)SshVersion.SshVersion2
+            };
+            settings.SaveDefaultFavorite(favorite);
+            settings.ForceReload();
+
+            var loaded = settings.GetDefaultFavorite();
+            Assert.IsNotNull(loaded);
+            Assert.AreEqual(SshConnectionPlugin.SSH, loaded.Protocol);
+            Assert.AreEqual("custom-session", loaded.SshSessionName);
+            Assert.IsTrue(loaded.SshEnablePagentAuthentication);
+            Assert.IsFalse(loaded.SshEnablePagentForwarding);
+            Assert.IsTrue(loaded.SshX11Forwarding);
+            Assert.IsTrue(loaded.SshEnableCompression);
+            Assert.AreEqual((byte)SshVersion.SshVersion2, loaded.SshVersion);
         }
 
         [TestMethod]

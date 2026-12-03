@@ -45,6 +45,133 @@ namespace Tests.Connections
         }
 
         [TestMethod]
+        public void RdpOptions_NewOptions_RetainEstablishedDefaults()
+        {
+            var options = (RdpOptions)TestConnectionManager.Instance.UpdateProtocolPropertiesByProtocol(KnownConnectionConstants.RDP, null);
+            Assert.IsTrue(options.Security.EnableNLAAuthentication);
+            Assert.IsFalse(options.Security.EnableTLSAuthentication);
+            Assert.IsTrue(options.Redirect.Clipboard);
+            Assert.AreEqual(0, options.Redirect.Drives.Count);
+            Assert.IsFalse(options.Redirect.Devices);
+            Assert.IsFalse(options.Redirect.Ports);
+            Assert.IsFalse(options.Redirect.Printers);
+            Assert.IsFalse(options.Redirect.SmartCards);
+            Assert.AreEqual(Terminals.RemoteSounds.DontPlay, options.Redirect.Sounds);
+            Assert.AreEqual(600, options.TimeOuts.ConnectionTimeout);
+            Assert.AreEqual(600, options.TimeOuts.OverallTimeout);
+            Assert.AreEqual(10, options.TimeOuts.ShutdownTimeout);
+            Assert.AreEqual(240, options.TimeOuts.IdleTimeout);
+            Assert.IsFalse(options.UserInterface.EnableCompression);
+            Assert.IsFalse(options.UserInterface.EnableFontSmoothing);
+        }
+
+        [TestMethod]
+        public void SshOptions_NewOptions_RetainEstablishedDefaults()
+        {
+            var options = (SshOptions)TestConnectionManager.Instance.UpdateProtocolPropertiesByProtocol(SshConnectionPlugin.SSH, null);
+            Assert.AreEqual(SshVersion.SshNegotiate, options.SshVersion);
+            Assert.IsFalse(options.EnablePagentAuthentication);
+            Assert.IsFalse(options.EnablePagentForwarding);
+            Assert.IsFalse(options.X11Forwarding);
+            Assert.IsFalse(options.EnableCompression);
+            Assert.IsFalse(options.Verbose);
+        }
+
+        [TestMethod]
+        public void ExistingProtocolOptions_AreNotReplacedByDefaults()
+        {
+            var rdp = new RdpOptions();
+            rdp.Security.EnableNLAAuthentication = false;
+            rdp.TimeOuts.ConnectionTimeout = 30;
+            Assert.AreSame(rdp, TestConnectionManager.Instance.UpdateProtocolPropertiesByProtocol(KnownConnectionConstants.RDP, rdp));
+            Assert.IsFalse(rdp.Security.EnableNLAAuthentication);
+            Assert.AreEqual(30, rdp.TimeOuts.ConnectionTimeout);
+
+            var ssh = new SshOptions { EnablePagentAuthentication = true, SshVersion = SshVersion.SshVersion2 };
+            Assert.AreSame(ssh, TestConnectionManager.Instance.UpdateProtocolPropertiesByProtocol(SshConnectionPlugin.SSH, ssh));
+            Assert.IsTrue(ssh.EnablePagentAuthentication);
+            Assert.AreEqual(SshVersion.SshVersion2, ssh.SshVersion);
+        }
+
+        [TestMethod]
+        public void RdpOptions_LegacyConfigurationRoundTrip_PreservesExplicitDefaults()
+        {
+            var original = new RdpOptions();
+            original.Security.EnableNLAAuthentication = false;
+            original.Security.EnableTLSAuthentication = true;
+            original.Redirect.Clipboard = false;
+            original.Redirect.Printers = true;
+            original.UserInterface.EnableCompression = true;
+            original.UserInterface.EnableFontSmoothing = true;
+            original.TimeOuts.ConnectionTimeout = 30;
+            original.TimeOuts.OverallTimeout = 60;
+            original.TimeOuts.IdleTimeout = 45;
+
+            var gatewayCredential = new Moq.Mock<IGuardedCredential>();
+            gatewayCredential.SetupGet(p => p.Domain).Returns(string.Empty);
+            gatewayCredential.SetupGet(p => p.UserName).Returns(string.Empty);
+            var gatewaySecurity = new Moq.Mock<IGuardedSecurity>();
+            var credentialsFactory = new Moq.Mock<IGuardedCredentialFactory>();
+            credentialsFactory.Setup(p => p.CreateCredential(Moq.It.IsAny<ICredentialBase>()))
+                .Returns(gatewayCredential.Object);
+            credentialsFactory.Setup(p => p.CreateSecurityOptoins(Moq.It.IsAny<ISecurityOptions>()))
+                .Returns(gatewaySecurity.Object);
+
+            var legacy = new Terminals.FavoriteConfigurationElement();
+            var favorite = new Moq.Mock<IFavorite>();
+            favorite.SetupGet(p => p.ProtocolProperties).Returns(original);
+            IOptionsConverter converter = TestConnectionManager.Instance.GetOptionsConverterFactory(KnownConnectionConstants.RDP).CreatOptionsConverter();
+            converter.ToConfigFavorite(new OptionsConversionContext(credentialsFactory.Object, favorite.Object, legacy));
+
+            var restored = new RdpOptions();
+            favorite.SetupGet(p => p.ProtocolProperties).Returns(restored);
+            converter.FromConfigFavorite(new OptionsConversionContext(credentialsFactory.Object, favorite.Object, legacy));
+
+            Assert.IsFalse(restored.Security.EnableNLAAuthentication);
+            Assert.IsTrue(restored.Security.EnableTLSAuthentication);
+            Assert.IsFalse(restored.Redirect.Clipboard);
+            Assert.IsTrue(restored.Redirect.Printers);
+            Assert.IsTrue(restored.UserInterface.EnableCompression);
+            Assert.IsTrue(restored.UserInterface.EnableFontSmoothing);
+            Assert.AreEqual(30, restored.TimeOuts.ConnectionTimeout);
+            Assert.AreEqual(60, restored.TimeOuts.OverallTimeout);
+            Assert.AreEqual(45, restored.TimeOuts.IdleTimeout);
+        }
+
+        [TestMethod]
+        public void SshOptions_LegacyConfigurationRoundTrip_PreservesExplicitDefaults()
+        {
+            var original = new SshOptions
+            {
+                SessionName = "custom-session",
+                Verbose = true,
+                EnablePagentAuthentication = true,
+                EnablePagentForwarding = false,
+                X11Forwarding = true,
+                EnableCompression = true,
+                SshVersion = SshVersion.SshVersion2
+            };
+
+            var legacy = new Terminals.FavoriteConfigurationElement();
+            var favorite = new Moq.Mock<IFavorite>();
+            favorite.SetupGet(p => p.ProtocolProperties).Returns(original);
+            IOptionsConverter converter = TestConnectionManager.Instance.GetOptionsConverterFactory(SshConnectionPlugin.SSH).CreatOptionsConverter();
+            converter.ToConfigFavorite(new OptionsConversionContext(null, favorite.Object, legacy));
+
+            var restored = new SshOptions();
+            favorite.SetupGet(p => p.ProtocolProperties).Returns(restored);
+            converter.FromConfigFavorite(new OptionsConversionContext(null, favorite.Object, legacy));
+
+            Assert.AreEqual(original.SessionName, restored.SessionName);
+            Assert.AreEqual(original.Verbose, restored.Verbose);
+            Assert.AreEqual(original.EnablePagentAuthentication, restored.EnablePagentAuthentication);
+            Assert.AreEqual(original.EnablePagentForwarding, restored.EnablePagentForwarding);
+            Assert.AreEqual(original.X11Forwarding, restored.X11Forwarding);
+            Assert.AreEqual(original.EnableCompression, restored.EnableCompression);
+            Assert.AreEqual(original.SshVersion, restored.SshVersion);
+        }
+
+        [TestMethod]
         public void UnknownProtocol_UpdateProtocolPropertiesByProtocol_ReturnsEmptyOptions()
         {
             var returned = TestConnectionManager.Instance.UpdateProtocolPropertiesByProtocol("UnknonwProtocol", new TelnetOptions());
