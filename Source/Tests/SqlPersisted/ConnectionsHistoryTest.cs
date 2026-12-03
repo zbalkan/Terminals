@@ -105,6 +105,60 @@ namespace Tests.SqlPersisted
             }
         }
         
+        [TestMethod]
+        public void ClearHistoryInvalidatesLoadedHistoricalGroup()
+        {
+            DbFavorite favorite = this.RecordYesterday();
+            Assert.IsTrue(this.PrimaryHistory.GetDateItems(HistoryIntervals.YESTERDAY)
+                .Any(item => item.Id == favorite.Id), "Historical group was not populated");
+
+            this.PrimaryHistory.HistoryClear += () =>
+                Assert.AreEqual(0, this.PrimaryHistory.GetDateItems(HistoryIntervals.YESTERDAY).Count,
+                    "Clear notification exposed stale historical records");
+
+            this.PrimaryHistory.Clear();
+            Assert.AreEqual(0, this.GetExpectedHistoryCount(), "Database history was not cleared");
+            Assert.AreEqual(0, this.PrimaryHistory.GetDateItems(HistoryIntervals.YESTERDAY).Count);
+        }
+
+        [TestMethod]
+        public void HistoricalGroupReflectsClearFromAnotherPersistence()
+        {
+            DbFavorite favorite = this.RecordYesterday();
+            Assert.IsTrue(this.PrimaryHistory.GetDateItems(HistoryIntervals.YESTERDAY)
+                .Any(item => item.Id == favorite.Id), "Historical group was not populated");
+
+            this.SecondaryPersistence.ConnectionHistory.Clear();
+            Assert.AreEqual(0, this.GetExpectedHistoryCount(), "Database history was not cleared");
+            Assert.AreEqual(0, this.PrimaryHistory.GetDateItems(HistoryIntervals.YESTERDAY).Count,
+                "Historical group retained records cleared by another persistence instance");
+        }
+
+        [TestMethod]
+        public void HistoricalGroupExcludesDeletedFavorite()
+        {
+            DbFavorite favorite = this.RecordYesterday();
+            Assert.IsTrue(this.PrimaryHistory.GetDateItems(HistoryIntervals.YESTERDAY)
+                .Any(item => item.Id == favorite.Id), "Historical group was not populated");
+
+            this.PrimaryFavorites.Delete(favorite);
+            Assert.AreEqual(0, this.GetExpectedHistoryCount(), "Favorite history was not deleted");
+            Assert.IsFalse(this.PrimaryHistory.GetDateItems(HistoryIntervals.YESTERDAY)
+                .Any(item => item.Id == favorite.Id), "Historical group retained a deleted favorite");
+        }
+
+        private DbFavorite RecordYesterday()
+        {
+            DbFavorite favorite = this.AddFavoriteToPrimaryPersistence();
+            HistoryInterval interval = HistoryIntervals.GetIntervalByName(HistoryIntervals.YESTERDAY);
+            DateTime from = interval.From;
+            DateTime to = interval.To;
+            DateTime recorded = from.AddTicks((to - from).Ticks / 2);
+            using (InjectionDateTime.SetTestDateTime(recorded))
+                this.PrimaryHistory.RecordHistoryItem(favorite);
+            return favorite;
+        }
+
         private void RecordHistory()
         {
             DbFavorite favorite = this.AddFavoriteToPrimaryPersistence();
