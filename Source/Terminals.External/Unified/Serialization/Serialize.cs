@@ -40,11 +40,9 @@ namespace Unified
 
         public static void SerializeXMLToDisk(object request, string Filename, XmlSerializer xmlSerializer)
         {
-            // Keep the existing file-write contract; changing persistence policy
-            // is outside this consolidation.
-            if (File.Exists(Filename))
-                File.Delete(Filename);
-            File.WriteAllText(Filename, SerializeXMLAsString(request, xmlSerializer), Encoding.UTF8);
+            // Complete serialisation before touching the existing file.
+            using (MemoryStream stream = SerializeCore(request, () => xmlSerializer, true))
+                File.WriteAllText(Filename, Encoding.UTF8.GetString(stream.ToArray()), Encoding.UTF8);
         }
 
         public static string SerializeXMLAsString(object request)
