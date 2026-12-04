@@ -230,14 +230,14 @@ FROM numbers n JOIN ranked_favorites f ON f.idx = n.n % @favoriteCount WHERE n.n
                         var ids = this.CheckDatabase.GetFavoritesHistoryByDate(interval.From, interval.To).ToList();
                         var candidates = fresh.Favorites.Cast<DbFavorite>().ToArray();
                         var expectedIds = candidates.Where(f => ids.Contains(f.Id)).Select(f => f.Id).ToArray();
-                        var validationSet = new System.Collections.Generic.HashSet<int>(ids);
+                        var validationSet = new System.Collections.Generic.HashSet<int?>(ids);
                         CollectionAssert.AreEqual(expectedIds, candidates.Where(f =>
                             validationSet.Contains(f.Id)).Select(f => f.Id).ToArray());
                         ReportHistoryTiming(rows, favoriteCount, key, "list-membership", () =>
                             candidates.Where(f => ids.Contains(f.Id)).ToArray());
                         ReportHistoryTiming(rows, favoriteCount, key, "set-membership", () =>
                         {
-                            var set = new System.Collections.Generic.HashSet<int>(ids);
+                            var set = new System.Collections.Generic.HashSet<int?>(ids);
                             candidates.Where(f => set.Contains(f.Id)).ToArray();
                         });
                     }
