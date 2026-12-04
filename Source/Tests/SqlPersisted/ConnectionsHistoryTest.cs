@@ -176,8 +176,8 @@ namespace Tests.SqlPersisted
                 var load = history.GetType().GetMethod("LoadFromDatabaseByDate",
                     System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
                 Assert.IsNotNull(load);
-                var uncached = (Func<string, SortableList<IFavorite>>)Delegate.CreateDelegate(
-                    typeof(Func<string, SortableList<IFavorite>>), history, load);
+                var uncached = (Func<string, Terminals.SortableList<IFavorite>>)Delegate.CreateDelegate(
+                    typeof(Func<string, Terminals.SortableList<IFavorite>>), history, load);
                 foreach (int rows in new[] { 1000, 10000, 100000, 1000000 })
                 {
                     this.CheckDatabase.Database.ExecuteSqlCommand("DELETE FROM History");
@@ -205,8 +205,8 @@ FROM numbers n JOIN favorites f ON f.idx = n.n % @favoriteCount WHERE n.n < @cou
                     // Each volume gets a fresh history cache, using the same favorite population.
                     var fresh = TestsLab.CreateSqlPersistence(Tests.Connections.TestConnectionManager.Instance);
                     history = fresh.ConnectionHistory;
-                    uncached = (Func<string, SortableList<IFavorite>>)Delegate.CreateDelegate(
-                        typeof(Func<string, SortableList<IFavorite>>), history, load);
+                    uncached = (Func<string, Terminals.SortableList<IFavorite>>)Delegate.CreateDelegate(
+                        typeof(Func<string, Terminals.SortableList<IFavorite>>), history, load);
                     for (int group = 0; group < keys.Length; group++)
                     {
                         CollectionAssert.AreEquivalent(expected[group], uncached(keys[group]).Select(f => f.Id).ToArray());
