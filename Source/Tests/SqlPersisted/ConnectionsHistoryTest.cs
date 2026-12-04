@@ -223,7 +223,87 @@ FROM numbers n JOIN ranked_favorites f ON f.idx = n.n % @favoriteCount WHERE n.n
                         () => { foreach (string key in allKeys) uncached(key); });
                     ReportHistoryTiming(rows, favoriteCount, "all-eight", "existing",
                         () => { foreach (string key in allKeys) history.GetDateItems(key); });
+                    // Isolate application membership cost using the same database IDs and favorite order.
+                    foreach (string key in allKeys)
+                    {
+                        var interval = HistoryIntervals.GetIntervalByName(key);
+                        var ids = this.CheckDatabase.GetFavoritesHistoryByDate(interval.From, interval.To).ToList();
+                        var candidates = fresh.Favorites.Cast<DbFavorite>().ToArray();
+                        var expectedIds = candidates.Where(f => ids.Contains(f.Id)).Select(f => f.Id).ToArray();
+                        var validationSet = new System.Collections.Generic.HashSet<int>(ids);
+                        CollectionAssert.AreEqual(expectedIds, candidates.Where(f =>
+                            validationSet.Contains(f.Id)).Select(f => f.Id).ToArray());
+                        ReportHistoryTiming(rows, favoriteCount, key, "list-membership", () =>
+                            candidates.Where(f => ids.Contains(f.Id)).ToArray());
+                        ReportHistoryTiming(rows, favoriteCount, key, "set-membership", () =>
+                        {
+                            var set = new System.Collections.Generic.HashSet<int>(ids);
+                            candidates.Where(f => set.Contains(f.Id)).ToArray();
+                        });
+                    }
+                    ReportSqlHistoryPlan(rows, favoriteCount, "baseline", HistoryIntervals.TODAY);
+                    ReportSqlHistoryPlan(rows, favoriteCount, "baseline", HistoryIntervals.YESTERDAY);
+                    this.CheckDatabase.Database.ExecuteSqlCommand(
+                        "CREATE NONCLUSTERED INDEX IX_History_Benchmark_Date ON dbo.History ([Date], FavoriteId)");
+                    try
+                    {
+                        ReportSqlHistoryPlan(rows, favoriteCount, "indexed", HistoryIntervals.TODAY);
+                        ReportSqlHistoryPlan(rows, favoriteCount, "indexed", HistoryIntervals.YESTERDAY);
+                        foreach (string key in allKeys)
+                        {
+                            var expectedResult = history.GetDateItems(key).Select(f => f.Id).ToArray();
+                            CollectionAssert.AreEqual(expectedResult, uncached(key).Select(f => f.Id).ToArray());
+                            ReportHistoryTiming(rows, favoriteCount, key, "indexed-direct", () => uncached(key));
+                        }
+                        ReportHistoryTiming(rows, favoriteCount, "all-eight", "indexed-direct",
+                            () => { foreach (string key in allKeys) uncached(key); });
+                    }
+                    finally
+                    {
+                        this.CheckDatabase.Database.ExecuteSqlCommand("DROP INDEX IX_History_Benchmark_Date ON dbo.History");
+                    }
                     Assert.AreEqual(day, DateTime.Today, "Calendar day changed during experiment");
+                }
+            }
+        }
+
+        private void ReportSqlHistoryPlan(int rows, int favorites, string mode, string key)
+        {
+            var interval = HistoryIntervals.GetIntervalByName(key);
+            using (var connection = new System.Data.SqlClient.SqlConnection(
+                Environment.GetEnvironmentVariable("TERMINALS_TEST_SQL_CONNECTION_STRING")))
+            {
+                connection.Open();
+                connection.InfoMessage += (sender, args) => this.TestContext.WriteLine(
+                    $"HISTORY_IO rows={rows} favorites={favorites} mode={mode} group={key} {args.Message}");
+                using (var command = connection.CreateCommand())
+                {
+                    command.CommandText = "SET STATISTICS IO ON; SET STATISTICS XML ON;";
+                    command.ExecuteNonQuery();
+                    command.CommandText = "EXEC dbo.GetFavoritesHistoryByDate @From, @To";
+                    command.Parameters.Add("@From", System.Data.SqlDbType.DateTime).Value = interval.From;
+                    command.Parameters.Add("@To", System.Data.SqlDbType.DateTime).Value = interval.To;
+                    bool planFound = false;
+                    using (var reader = command.ExecuteReader())
+                    {
+                        do
+                        {
+                            while (reader.Read())
+                            {
+                                if (reader.FieldCount != 1 || reader.GetFieldType(0) == typeof(int))
+                                    continue;
+                                string xml = reader.GetValue(0).ToString();
+                                if (!xml.Contains("ShowPlanXML"))
+                                    continue;
+                                var document = new System.Xml.XmlDocument();
+                                document.LoadXml(xml);
+                                foreach (System.Xml.XmlNode node in document.SelectNodes("//*[local-name()='RelOp']"))
+                                    this.TestContext.WriteLine($"HISTORY_PLAN rows={rows} favorites={favorites} mode={mode} group={key} physical={node.Attributes["PhysicalOp"].Value}");
+                                planFound = true;
+                            }
+                        } while (reader.NextResult());
+                    }
+                    Assert.IsTrue(planFound, "Actual SQL execution plan missing");
                 }
             }
         }
