@@ -112,12 +112,18 @@ namespace Tests.SqlPersisted
             Assert.IsTrue(this.PrimaryHistory.GetDateItems(HistoryIntervals.YESTERDAY)
                 .Any(item => item.Id == ((IFavorite)favorite).Id), "Historical group was not populated");
 
+            int notifications = 0;
+            int countAtNotification = -1;
             this.PrimaryHistory.HistoryClear += () =>
-                Assert.AreEqual(0, this.PrimaryHistory.GetDateItems(HistoryIntervals.YESTERDAY).Count,
-                    "Clear notification exposed stale historical records");
+            {
+                notifications++;
+                countAtNotification = this.PrimaryHistory.GetDateItems(HistoryIntervals.YESTERDAY).Count;
+            };
 
             this.PrimaryHistory.Clear();
             Assert.AreEqual(0, this.GetExpectedHistoryCount(), "Database history was not cleared");
+            Assert.AreEqual(1, notifications, "Clear notification was not raised exactly once");
+            Assert.AreEqual(0, countAtNotification, "Clear notification exposed stale historical records");
             Assert.AreEqual(0, this.PrimaryHistory.GetDateItems(HistoryIntervals.YESTERDAY).Count);
         }
 
@@ -145,6 +151,23 @@ namespace Tests.SqlPersisted
             Assert.AreEqual(0, this.GetExpectedHistoryCount(), "Favorite history was not deleted");
             Assert.IsFalse(this.PrimaryHistory.GetDateItems(HistoryIntervals.YESTERDAY)
                 .Any(item => item.Id == ((IFavorite)favorite).Id), "Historical group retained a deleted favorite");
+        }
+
+        [TestMethod]
+        public void HistoricalGroupReflectsNewRecordsAfterEmptyRead()
+        {
+            DbFavorite favorite = this.AddFavoriteToPrimaryPersistence();
+            Assert.AreEqual(0, this.PrimaryHistory.GetDateItems(HistoryIntervals.YESTERDAY).Count);
+
+            HistoryInterval interval = HistoryIntervals.GetIntervalByName(HistoryIntervals.YESTERDAY);
+            DateTime from = interval.From;
+            DateTime recorded = from.AddTicks((interval.To - from).Ticks / 2);
+            using (InjectionDateTime.SetTestDateTime(recorded))
+                this.SecondaryPersistence.ConnectionHistory.RecordHistoryItem(favorite);
+
+            Assert.AreEqual(1, this.GetExpectedHistoryCount(), "History record was not saved");
+            CollectionAssert.AreEqual(new[] { ((IFavorite)favorite).Id },
+                this.PrimaryHistory.GetDateItems(HistoryIntervals.YESTERDAY).Select(item => item.Id).ToArray());
         }
 
         private DbFavorite RecordYesterday()

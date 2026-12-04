@@ -9,8 +9,7 @@ using Terminals.Network;
 namespace Terminals.Data.DB
 {
     /// <summary>
-    /// SQl implementation of connections history.
-    /// This doesn't cache the history table in entity framework, because of performance.
+    /// SQL implementation of connection history.
     /// </summary>
     internal class ConnectionHistory : IConnectionHistory
     {
@@ -20,13 +19,6 @@ namespace Terminals.Data.DB
         private readonly Favorites favorites;
 
         private DataDispatcher dispatcher;
-
-        /// <summary>
-        /// Cache older items than today only, because the history cant change.
-        /// The reason is to don't reload these items from database.
-        /// </summary>
-        private readonly Dictionary<string, SortableList<IFavorite>> cache =
-            new Dictionary<string, SortableList<IFavorite>>();
 
         public event HistoryRecorded HistoryRecorded;
 
@@ -40,33 +32,13 @@ namespace Terminals.Data.DB
 
         public SortableList<IFavorite> GetDateItems(string historyDateKey)
         {
-            // cache older groups only
-            if (historyDateKey == HistoryIntervals.TODAY)
-                return this.LoadFromDatabaseByDate(historyDateKey);
-
-            return this.LoadFromCache(historyDateKey);
-        }
-
-        private SortableList<IFavorite> LoadFromCache(string historyDateKey)
-        {
-            if (!this.cache.ContainsKey(historyDateKey))
-            {
-                SortableList<IFavorite> loaded = this.LoadFromDatabaseByDate(historyDateKey);
-                this.cache.Add(historyDateKey, loaded);
-            }
-
-            return this.cache[historyDateKey];
-        }
-
-        private SortableList<IFavorite> LoadFromDatabaseByDate(string historyDateKey)
-        {
             try
             {
                 return this.TryLodFromDatabase(historyDateKey);
             }
             catch (EntityException exception)
             {
-                return this.dispatcher.ReportFunctionError(this.LoadFromDatabaseByDate, historyDateKey, this,
+                return this.dispatcher.ReportFunctionError(this.GetDateItems, historyDateKey, this,
                      exception, "Unable to load history part form database.\r\nDatabase connection lost.");
             }
         }
@@ -90,7 +62,6 @@ namespace Terminals.Data.DB
             if (historyTarget == null)
                 return;
 
-            // here we don't cache today's items, we always load the current state from database
             AddToDatabase(historyTarget);
         }
 
@@ -149,11 +120,6 @@ namespace Terminals.Data.DB
             {
                 database.ClearHistory();
             }
-        }
-
-        public override string ToString()
-        {
-            return string.Format("ConnectionHistory:Cached={0}", this.cache.Count());
         }
     }
 }
