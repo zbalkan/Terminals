@@ -1,4 +1,5 @@
 ﻿using System;
+using Terminals.Data.History;
 
 namespace Terminals.Data
 {
@@ -51,48 +52,48 @@ namespace Terminals.Data
 
         internal static DateTime GetNow()
         {
-            return DateTime.UtcNow;
+            return Moment.Now;
         }
 
         internal static DateTime GetToday()
         {
-            return DateTime.Today
+            return Moment.Now.ToLocalTime().Date
                 .ToUniversalTime();
         }
 
         internal static DateTime GetYesterday()
         {
-            return DateTime.Today.AddDays(-1)
+            return Moment.Now.ToLocalTime().Date.AddDays(-1)
                 .ToUniversalTime();
         }
 
         internal static DateTime GetWeek()
         {
-            return DateTime.Today.AddDays(-7)
+            return Moment.Now.ToLocalTime().Date.AddDays(-7)
                 .ToUniversalTime();
         }
 
         internal static DateTime GetTwoWeeks()
         {
-            return DateTime.Today.AddDays(-14)
+            return Moment.Now.ToLocalTime().Date.AddDays(-14)
                 .ToUniversalTime();
         }
 
         internal static DateTime GetMonth()
         {
-            return DateTime.Today.AddMonths(-1)
+            return Moment.Now.ToLocalTime().Date.AddMonths(-1)
                 .ToUniversalTime();
         }
 
         internal static DateTime GetOneHalfYear()
         {
-            return DateTime.Today.AddMonths(-6)
+            return Moment.Now.ToLocalTime().Date.AddMonths(-6)
                 .ToUniversalTime();
         }
 
         internal static DateTime GetYear()
         {
-            return DateTime.Today.AddYears(-1)
+            return Moment.Now.ToLocalTime().Date.AddYears(-1)
                 .ToUniversalTime();
         }
 

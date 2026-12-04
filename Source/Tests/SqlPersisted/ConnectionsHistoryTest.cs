@@ -76,9 +76,12 @@ namespace Tests.SqlPersisted
         [TestMethod]
         public void HistoryEqualsOnDifferentTimeZones()
         {
-            using (InjectionDateTime.SetTestDateTime())
-            {
+            DateTime recorded = new DateTime(2026, 1, 15, 12, 0, 0, DateTimeKind.Local).ToUniversalTime();
+            using (InjectionDateTime.SetTestDateTime(recorded))
                 this.RecordHistory();
+
+            using (InjectionDateTime.SetTestDateTime(recorded.AddSeconds(1)))
+            {
                 IFavorite resultFavorite = this.SecondaryPersistence.ConnectionHistory
                     .GetDateItems(HistoryIntervals.TODAY)
                     .First();
@@ -86,7 +89,7 @@ namespace Tests.SqlPersisted
                 Assert.IsNotNull(resultFavorite, "History favorite wasn't resolved");
                 var recordedHistory = this.CheckDatabase.Database.SqlQuery<DateTime>("select Date from History")
                     .First();
-                Assert.AreEqual(recordedHistory, Moment.Now, "Correct date wasn't delivered to the store");
+                Assert.AreEqual(recorded, recordedHistory, "Correct date wasn't delivered to the store");
             }
         }
 
@@ -168,6 +171,34 @@ namespace Tests.SqlPersisted
             Assert.AreEqual(1, this.GetExpectedHistoryCount(), "History record was not saved");
             CollectionAssert.AreEqual(new[] { ((IFavorite)favorite).Id },
                 this.PrimaryHistory.GetDateItems(HistoryIntervals.YESTERDAY).Select(item => item.Id).ToArray());
+        }
+
+        [TestMethod]
+        public void HistoricalGroupsFollowCalendarDayRollover()
+        {
+            DbFavorite favorite = this.AddFavoriteToPrimaryPersistence();
+            DateTime recorded = new DateTime(2026, 1, 15, 12, 0, 0, DateTimeKind.Local).ToUniversalTime();
+            DateTime nextDay = new DateTime(2026, 1, 16, 12, 0, 0, DateTimeKind.Local).ToUniversalTime();
+            Guid[] expected = { ((IFavorite)favorite).Id };
+
+            using (InjectionDateTime.SetTestDateTime(recorded))
+                this.PrimaryHistory.RecordHistoryItem(favorite);
+
+            using (InjectionDateTime.SetTestDateTime(recorded.AddSeconds(1)))
+            {
+                CollectionAssert.AreEqual(expected,
+                    this.PrimaryHistory.GetDateItems(HistoryIntervals.TODAY).Select(item => item.Id).ToArray());
+                Assert.AreEqual(0, this.PrimaryHistory.GetDateItems(HistoryIntervals.YESTERDAY).Count);
+            }
+
+            using (InjectionDateTime.SetTestDateTime(nextDay))
+            {
+                Assert.AreEqual(0, this.PrimaryHistory.GetDateItems(HistoryIntervals.TODAY).Count);
+                CollectionAssert.AreEqual(expected,
+                    this.PrimaryHistory.GetDateItems(HistoryIntervals.YESTERDAY).Select(item => item.Id).ToArray());
+            }
+
+            Assert.AreEqual(1, this.GetExpectedHistoryCount(), "Rollover must not change stored history");
         }
 
         private DbFavorite RecordYesterday()
