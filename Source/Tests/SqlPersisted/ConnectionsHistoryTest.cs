@@ -147,6 +147,102 @@ namespace Tests.SqlPersisted
                 .Any(item => item.Id == ((IFavorite)favorite).Id), "Historical group retained a deleted favorite");
         }
 
+        [TestMethod]
+        public void MeasureHistoricalQueryCost()
+        {
+            // Temporary CI experiment. Never seed a developer or production database.
+            Assert.AreEqual("true", Environment.GetEnvironmentVariable("GITHUB_ACTIONS"));
+            Assert.AreEqual(@"Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=TERMINALS;Integrated Security=True;",
+                Environment.GetEnvironmentVariable("TERMINALS_TEST_SQL_CONNECTION_STRING"));
+            var keys = new[] { HistoryIntervals.YESTERDAY, HistoryIntervals.WEEK,
+                HistoryIntervals.TWOWEEKS, HistoryIntervals.MONTH, HistoryIntervals.OVERONEMONTH,
+                HistoryIntervals.HALFYEAR, HistoryIntervals.YEAR };
+            var day = DateTime.Today;
+            foreach (int favoriteCount in new[] { 100, 1000 })
+            {
+                this.ClearTestLab();
+                // Use a new persistence instance after direct database cleanup.
+                var persistence = TestsLab.CreateSqlPersistence(Tests.Connections.TestConnectionManager.Instance);
+                var favorites = Enumerable.Range(0, favoriteCount).Select(i =>
+                {
+                    var favorite = (DbFavorite)persistence.Factory.CreateFavorite();
+                    favorite.Name = "History benchmark " + i.ToString("D4");
+                    favorite.ServerName = "benchmark.invalid";
+                    return (IFavorite)favorite;
+                }).ToList();
+                persistence.Favorites.Add(favorites);
+                var ordered = favorites.Cast<DbFavorite>().OrderBy(f => f.Id).Cast<IFavorite>().ToArray();
+                var history = persistence.ConnectionHistory;
+                var load = history.GetType().GetMethod("LoadFromDatabaseByDate",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                Assert.IsNotNull(load);
+                var uncached = (Func<string, SortableList<IFavorite>>)Delegate.CreateDelegate(
+                    typeof(Func<string, SortableList<IFavorite>>), history, load);
+                foreach (int rows in new[] { 1000, 10000, 100000, 1000000 })
+                {
+                    this.CheckDatabase.Database.ExecuteSqlCommand("DELETE FROM History");
+                    var expected = new Guid[keys.Length][];
+                    for (int group = 0; group < keys.Length; group++)
+                    {
+                        int count = rows / keys.Length + (group < rows % keys.Length ? 1 : 0);
+                        var interval = HistoryIntervals.GetIntervalByName(keys[group]);
+                        DateTime from = interval.From;
+                        DateTime midpoint = from.AddTicks((interval.To - from).Ticks / 2);
+                        this.CheckDatabase.Database.ExecuteSqlCommand(@"
+WITH digits(n) AS (SELECT n FROM (VALUES (0),(1),(2),(3),(4),(5),(6),(7),(8),(9)) d(n)),
+numbers(n) AS (SELECT a.n+10*b.n+100*c.n+1000*d.n+10000*e.n+100000*f.n
+ FROM digits a CROSS JOIN digits b CROSS JOIN digits c CROSS JOIN digits d CROSS JOIN digits e CROSS JOIN digits f),
+favorites AS (SELECT Id, ROW_NUMBER() OVER (ORDER BY Id)-1 AS idx FROM Favorites)
+INSERT INTO History(FavoriteId, Date, UserSid)
+SELECT f.Id, DATEADD(second, n.n / @favoriteCount, @midpoint), N'benchmark'
+FROM numbers n JOIN favorites f ON f.idx = n.n % @favoriteCount WHERE n.n < @count",
+                            new System.Data.SqlClient.SqlParameter("@favoriteCount", favoriteCount),
+                            new System.Data.SqlClient.SqlParameter("@midpoint", midpoint),
+                            new System.Data.SqlClient.SqlParameter("@count", count));
+                        expected[group] = ordered.Take(Math.Min(count, favoriteCount)).Select(f => f.Id).ToArray();
+                    }
+                    Assert.AreEqual(rows, this.GetExpectedHistoryCount());
+                    // Each volume gets a fresh history cache, using the same favorite population.
+                    var fresh = TestsLab.CreateSqlPersistence(Tests.Connections.TestConnectionManager.Instance);
+                    history = fresh.ConnectionHistory;
+                    uncached = (Func<string, SortableList<IFavorite>>)Delegate.CreateDelegate(
+                        typeof(Func<string, SortableList<IFavorite>>), history, load);
+                    for (int group = 0; group < keys.Length; group++)
+                    {
+                        CollectionAssert.AreEquivalent(expected[group], uncached(keys[group]).Select(f => f.Id).ToArray());
+                        CollectionAssert.AreEqual(uncached(keys[group]).Select(f => f.Id).ToArray(),
+                            history.GetDateItems(keys[group]).Select(f => f.Id).ToArray());
+                    }
+                    var allKeys = new[] { HistoryIntervals.TODAY }.Concat(keys).ToArray();
+                    foreach (string key in allKeys)
+                    {
+                        ReportHistoryTiming(rows, favoriteCount, key, "direct", () => uncached(key));
+                        ReportHistoryTiming(rows, favoriteCount, key, "existing", () => history.GetDateItems(key));
+                    }
+                    ReportHistoryTiming(rows, favoriteCount, "all-eight", "direct",
+                        () => { foreach (string key in allKeys) uncached(key); });
+                    ReportHistoryTiming(rows, favoriteCount, "all-eight", "existing",
+                        () => { foreach (string key in allKeys) history.GetDateItems(key); });
+                    Assert.AreEqual(day, DateTime.Today, "Calendar day changed during experiment");
+                }
+            }
+        }
+
+        private void ReportHistoryTiming(int rows, int favorites, string group, string mode, Action action)
+        {
+            action();
+            var samples = new double[21];
+            for (int i = 0; i < samples.Length; i++)
+            {
+                var timer = System.Diagnostics.Stopwatch.StartNew();
+                action();
+                samples[i] = timer.Elapsed.TotalMilliseconds;
+            }
+            Array.Sort(samples);
+            this.TestContext.WriteLine(FormattableString.Invariant(
+                $"HISTORY_PERF rows={rows} favorites={favorites} group={group} mode={mode} median_ms={samples[10]:F3} p95_ms={samples[19]:F3}"));
+        }
+
         private DbFavorite RecordYesterday()
         {
             DbFavorite favorite = this.AddFavoriteToPrimaryPersistence();
