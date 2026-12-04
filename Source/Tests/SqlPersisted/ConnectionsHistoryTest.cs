@@ -192,10 +192,10 @@ namespace Tests.SqlPersisted
 WITH digits(n) AS (SELECT n FROM (VALUES (0),(1),(2),(3),(4),(5),(6),(7),(8),(9)) d(n)),
 numbers(n) AS (SELECT a.n+10*b.n+100*c.n+1000*d.n+10000*e.n+100000*f.n
  FROM digits a CROSS JOIN digits b CROSS JOIN digits c CROSS JOIN digits d CROSS JOIN digits e CROSS JOIN digits f),
-favorites AS (SELECT Id, ROW_NUMBER() OVER (ORDER BY Id)-1 AS idx FROM Favorites)
+ranked_favorites AS (SELECT Id, ROW_NUMBER() OVER (ORDER BY Id)-1 AS idx FROM dbo.Favorites)
 INSERT INTO History(FavoriteId, Date, UserSid)
 SELECT f.Id, DATEADD(second, n.n / @favoriteCount, @midpoint), N'benchmark'
-FROM numbers n JOIN favorites f ON f.idx = n.n % @favoriteCount WHERE n.n < @count",
+FROM numbers n JOIN ranked_favorites f ON f.idx = n.n % @favoriteCount WHERE n.n < @count",
                             new System.Data.SqlClient.SqlParameter("@favoriteCount", favoriteCount),
                             new System.Data.SqlClient.SqlParameter("@midpoint", midpoint),
                             new System.Data.SqlClient.SqlParameter("@count", count));
