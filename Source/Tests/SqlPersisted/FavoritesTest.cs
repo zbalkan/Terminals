@@ -68,7 +68,7 @@ namespace Tests.SqlPersisted
         }
 
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow(0)]
         [DataRow(1)]
         [DataRow(2)]
@@ -86,7 +86,7 @@ namespace Tests.SqlPersisted
             Assert.AreEqual(level, restored.Security.EffectiveAuthenticationLevel);
         }
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow(false, -1)]
         [DataRow(true, 2)]
         public void HistoricalRdpAuthentication_SqlReload_PreservesLegacyPolicy(bool tls, int expected)
@@ -97,7 +97,7 @@ namespace Tests.SqlPersisted
             this.CheckDatabase.UpdateFavoriteProtocolProperties(favorite.Id, legacy);
 
             var reloaded = CreateSqlPersistence(TestConnectionManager.Instance);
-            var restored = (RdpOptions)reloaded.Favorites.Single(f => f.Id == favorite.Id).ProtocolProperties;
+            var restored = (RdpOptions)reloaded.Favorites.Single(f => f.Id == ((IFavorite)favorite).Id).ProtocolProperties;
             Assert.AreEqual(-1, restored.Security.ServerAuthenticationLevel);
             Assert.AreEqual(expected, restored.Security.EffectiveAuthenticationLevel);
             Assert.AreEqual(600, restored.TimeOuts.ConnectionTimeout);

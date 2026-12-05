@@ -78,7 +78,7 @@ namespace Tests.Connections
             Assert.IsFalse(options.Verbose);
         }
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow(-1, false, -1)]
         [DataRow(-1, true, 2)]
         [DataRow(0, false, 0)]
@@ -99,7 +99,7 @@ namespace Tests.Connections
             }
         }
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow("", -1)]
         [DataRow("<EnableTLSAuthentication>false</EnableTLSAuthentication>", -1)]
         [DataRow("<EnableTLSAuthentication>true</EnableTLSAuthentication>", 2)]
@@ -145,7 +145,7 @@ namespace Tests.Connections
             Assert.AreEqual(SshVersion.SshVersion2, ssh.SshVersion);
         }
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow(-1)]
         [DataRow(0)]
         [DataRow(1)]
