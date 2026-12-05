@@ -68,6 +68,42 @@ namespace Tests.SqlPersisted
         }
 
 
+        [DataTestMethod]
+        [DataRow(0)]
+        [DataRow(1)]
+        [DataRow(2)]
+        public void RdpAuthentication_SqlRoundTrip_PreservesExplicitPolicy(int level)
+        {
+            IFavorite favorite = this.CreateTestFavorite();
+            var options = (RdpOptions)favorite.ProtocolProperties;
+            options.Security.ServerAuthenticationLevel = level;
+            options.Security.EnableTLSAuthentication = level == 2;
+            this.PrimaryFavorites.Add(favorite);
+
+            var reloaded = CreateSqlPersistence(TestConnectionManager.Instance);
+            var restored = (RdpOptions)reloaded.Favorites.Single(f => f.Id == favorite.Id).ProtocolProperties;
+            Assert.AreEqual(level, restored.Security.ServerAuthenticationLevel);
+            Assert.AreEqual(level, restored.Security.EffectiveAuthenticationLevel);
+        }
+
+        [DataTestMethod]
+        [DataRow(false, -1)]
+        [DataRow(true, 2)]
+        public void HistoricalRdpAuthentication_SqlReload_PreservesLegacyPolicy(bool tls, int expected)
+        {
+            var favorite = this.AddFavoriteToPrimaryPersistence();
+            string legacy = "<RdpOptions><Security><EnableTLSAuthentication>" +
+                (tls ? "true" : "false") + "</EnableTLSAuthentication></Security></RdpOptions>";
+            this.CheckDatabase.UpdateFavoriteProtocolProperties(favorite.Id, legacy);
+
+            var reloaded = CreateSqlPersistence(TestConnectionManager.Instance);
+            var restored = (RdpOptions)reloaded.Favorites.Single(f => f.Id == favorite.Id).ProtocolProperties;
+            Assert.AreEqual(-1, restored.Security.ServerAuthenticationLevel);
+            Assert.AreEqual(expected, restored.Security.EffectiveAuthenticationLevel);
+            Assert.AreEqual(600, restored.TimeOuts.ConnectionTimeout);
+            Assert.IsFalse(restored.UserInterface.EnableCompression);
+        }
+
         [TestMethod]
         public void RetiredVmrc_NewFavorite_IsRejectedBeforeDatabaseInsert()
         {

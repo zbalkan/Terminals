@@ -99,6 +99,36 @@ namespace Tests.Connections
             }
         }
 
+        [DataTestMethod]
+        [DataRow("", -1)]
+        [DataRow("<EnableTLSAuthentication>false</EnableTLSAuthentication>", -1)]
+        [DataRow("<EnableTLSAuthentication>true</EnableTLSAuthentication>", 2)]
+        public void HistoricalRdpXml_OmittedNewDefaults_PreservesPreviousBehaviour(string tls, int expected)
+        {
+            var serializer = new System.Xml.Serialization.XmlSerializer(typeof(RdpOptions));
+            using (var reader = new System.IO.StringReader("<RdpOptions><Security>" + tls + "</Security></RdpOptions>"))
+            {
+                var options = (RdpOptions)serializer.Deserialize(reader);
+                Assert.AreEqual(-1, options.Security.ServerAuthenticationLevel);
+                Assert.AreEqual(expected, options.Security.EffectiveAuthenticationLevel);
+                Assert.IsTrue(options.Security.EnableNLAAuthentication);
+                Assert.IsFalse(options.UserInterface.EnableCompression);
+                Assert.IsFalse(options.UserInterface.BitmapPeristence);
+                Assert.IsFalse(options.UserInterface.EnableFontSmoothing);
+                Assert.AreEqual(600, options.TimeOuts.ConnectionTimeout);
+                Assert.AreEqual(600, options.TimeOuts.OverallTimeout);
+            }
+            Assert.AreEqual(-1, new Terminals.FavoriteConfigurationElement().ServerAuthenticationLevel);
+        }
+
+        [TestMethod]
+        public void HistoricalSshXml_OmittedVersion_PreservesNegotiation()
+        {
+            var serializer = new System.Xml.Serialization.XmlSerializer(typeof(SshOptions));
+            using (var reader = new System.IO.StringReader("<SshOptions />"))
+                Assert.AreEqual(SshVersion.SshNegotiate, ((SshOptions)serializer.Deserialize(reader)).SshVersion);
+        }
+
         [TestMethod]
         public void ExistingProtocolOptions_AreNotReplacedByDefaults()
         {
