@@ -45,11 +45,11 @@ namespace Tests.Connections
         }
 
         [TestMethod]
-        public void RdpOptions_NewOptions_RetainEstablishedDefaults()
+        public void RdpOptions_NewOptions_UseApprovedDefaults()
         {
             var options = (RdpOptions)TestConnectionManager.Instance.UpdateProtocolPropertiesByProtocol(KnownConnectionConstants.RDP, null);
             Assert.IsTrue(options.Security.EnableNLAAuthentication);
-            Assert.IsFalse(options.Security.EnableTLSAuthentication);
+            Assert.AreEqual(2, options.Security.EffectiveAuthenticationLevel);
             Assert.IsTrue(options.Redirect.Clipboard);
             Assert.AreEqual(0, options.Redirect.Drives.Count);
             Assert.IsFalse(options.Redirect.Devices);
@@ -57,24 +57,46 @@ namespace Tests.Connections
             Assert.IsFalse(options.Redirect.Printers);
             Assert.IsFalse(options.Redirect.SmartCards);
             Assert.AreEqual(Terminals.RemoteSounds.DontPlay, options.Redirect.Sounds);
-            Assert.AreEqual(600, options.TimeOuts.ConnectionTimeout);
-            Assert.AreEqual(600, options.TimeOuts.OverallTimeout);
+            Assert.AreEqual(60, options.TimeOuts.ConnectionTimeout);
+            Assert.AreEqual(60, options.TimeOuts.OverallTimeout);
             Assert.AreEqual(10, options.TimeOuts.ShutdownTimeout);
             Assert.AreEqual(240, options.TimeOuts.IdleTimeout);
-            Assert.IsFalse(options.UserInterface.EnableCompression);
-            Assert.IsFalse(options.UserInterface.EnableFontSmoothing);
+            Assert.IsTrue(options.UserInterface.EnableCompression);
+            Assert.IsTrue(options.UserInterface.BitmapPeristence);
+            Assert.IsTrue(options.UserInterface.EnableFontSmoothing);
         }
 
         [TestMethod]
-        public void SshOptions_NewOptions_RetainEstablishedDefaults()
+        public void SshOptions_NewOptions_UseApprovedDefaults()
         {
             var options = (SshOptions)TestConnectionManager.Instance.UpdateProtocolPropertiesByProtocol(SshConnectionPlugin.SSH, null);
-            Assert.AreEqual(SshVersion.SshNegotiate, options.SshVersion);
+            Assert.AreEqual(SshVersion.SshVersion2, options.SshVersion);
             Assert.IsFalse(options.EnablePagentAuthentication);
             Assert.IsFalse(options.EnablePagentForwarding);
             Assert.IsFalse(options.X11Forwarding);
             Assert.IsFalse(options.EnableCompression);
             Assert.IsFalse(options.Verbose);
+        }
+
+        [DataTestMethod]
+        [DataRow(-1, false, -1)]
+        [DataRow(-1, true, 2)]
+        [DataRow(0, false, 0)]
+        [DataRow(1, false, 1)]
+        [DataRow(2, true, 2)]
+        public void RdpAuthentication_CopyAndXmlPreservePolicy(int level, bool legacy, int expected)
+        {
+            var options = new RdpOptions();
+            options.Security.ServerAuthenticationLevel = level;
+            options.Security.EnableTLSAuthentication = legacy;
+            Assert.AreEqual(expected, ((RdpOptions)options.Copy()).Security.EffectiveAuthenticationLevel);
+            var serializer = new System.Xml.Serialization.XmlSerializer(typeof(RdpOptions));
+            using (var stream = new System.IO.MemoryStream())
+            {
+                serializer.Serialize(stream, options);
+                stream.Position = 0;
+                Assert.AreEqual(expected, ((RdpOptions)serializer.Deserialize(stream)).Security.EffectiveAuthenticationLevel);
+            }
         }
 
         [TestMethod]
@@ -93,12 +115,17 @@ namespace Tests.Connections
             Assert.AreEqual(SshVersion.SshVersion2, ssh.SshVersion);
         }
 
-        [TestMethod]
-        public void RdpOptions_LegacyConfigurationRoundTrip_PreservesExplicitDefaults()
+        [DataTestMethod]
+        [DataRow(-1)]
+        [DataRow(0)]
+        [DataRow(1)]
+        [DataRow(2)]
+        public void RdpOptions_LegacyConfigurationRoundTrip_PreservesExplicitDefaults(int level)
         {
             var original = new RdpOptions();
             original.Security.EnableNLAAuthentication = false;
             original.Security.EnableTLSAuthentication = true;
+            original.Security.ServerAuthenticationLevel = level;
             original.Redirect.Clipboard = false;
             original.Redirect.Printers = true;
             original.UserInterface.EnableCompression = true;
@@ -129,6 +156,7 @@ namespace Tests.Connections
 
             Assert.IsFalse(restored.Security.EnableNLAAuthentication);
             Assert.IsTrue(restored.Security.EnableTLSAuthentication);
+            Assert.AreEqual(level, restored.Security.ServerAuthenticationLevel);
             Assert.IsFalse(restored.Redirect.Clipboard);
             Assert.IsTrue(restored.Redirect.Printers);
             Assert.IsTrue(restored.UserInterface.EnableCompression);

@@ -30,7 +30,7 @@ namespace Terminals.Plugins.Putty
 
         public ProtocolOptions CreateOptions()
         {
-            return new SshOptions();
+            return new SshOptions { SshVersion = SshVersion.SshVersion2 };
         }
 
         public Control[] CreateOptionsControls()
