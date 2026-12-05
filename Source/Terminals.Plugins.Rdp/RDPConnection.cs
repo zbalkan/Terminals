@@ -508,8 +508,9 @@ namespace Terminals.Connections
 
         private void ConfigureSecurity(RdpOptions rdpOptions)
         {
-            if (rdpOptions.Security.EnableTLSAuthentication)
-                this.client.AdvancedSettings5.AuthenticationLevel = 2;
+            int authenticationLevel = rdpOptions.Security.EffectiveAuthenticationLevel;
+            if (authenticationLevel != -1)
+                this.client.AdvancedSettings5.AuthenticationLevel = (uint)authenticationLevel;
 
             if (this.nonScriptable == null)
                 throw new InvalidOperationException("The RDP control does not expose the required security interface.");

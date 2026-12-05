@@ -97,6 +97,7 @@ namespace Terminals
                                                        EnableFontSmoothing = this.EnableFontSmoothing,
                                                        EnableSecuritySettings = this.EnableSecuritySettings,
                                                        EnableTLSAuthentication = this.EnableTLSAuthentication,
+                                                        ServerAuthenticationLevel = this.ServerAuthenticationLevel,
                                                        EnableNLAAuthentication = this.EnableNLAAuthentication,
                                                        EncryptedPassword = this.EncryptedPassword,
                                                        ExecuteBeforeConnect = this.ExecuteBeforeConnect,
@@ -529,6 +530,13 @@ namespace Terminals
             {
                 this["enableTLSAuthentication"] = value;
             }
+        }
+
+        [ConfigurationProperty("serverAuthenticationLevel", IsRequired = false, DefaultValue = -1)]
+        public int ServerAuthenticationLevel
+        {
+            get { return (int)this["serverAuthenticationLevel"]; }
+            set { this["serverAuthenticationLevel"] = value; }
         }
 
         [ConfigurationProperty("enableNLAAuthentication", IsRequired = false, DefaultValue = true)]

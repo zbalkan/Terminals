@@ -69,6 +69,7 @@ namespace Terminals.Plugins.Rdp
             security.EnableNLAAuthentication = favorite.EnableNLAAuthentication;
             security.Enabled = favorite.EnableSecuritySettings;
             security.EnableTLSAuthentication = favorite.EnableTLSAuthentication;
+            security.ServerAuthenticationLevel = favorite.ServerAuthenticationLevel;
             security.StartProgram = favorite.SecurityStartProgram;
             security.WorkingFolder = favorite.SecurityWorkingFolder;
         }
@@ -163,6 +164,7 @@ namespace Terminals.Plugins.Rdp
             favorite.EnableNLAAuthentication = security.EnableNLAAuthentication;
             favorite.EnableSecuritySettings = security.Enabled;
             favorite.EnableTLSAuthentication = security.EnableTLSAuthentication;
+            favorite.ServerAuthenticationLevel = security.ServerAuthenticationLevel;
             favorite.SecurityStartProgram = security.StartProgram;
             favorite.SecurityWorkingFolder = security.WorkingFolder;
         }

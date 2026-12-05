@@ -9,6 +9,13 @@ namespace Terminals.Data
         public Boolean EnableEncryption { get; set; }
         
         public Boolean EnableTLSAuthentication { get; set; }
+
+        // -1 preserves the historical TLS flag and native client default.
+        public int ServerAuthenticationLevel { get; set; } = -1;
+
+        [System.Xml.Serialization.XmlIgnore]
+        public int EffectiveAuthenticationLevel => ServerAuthenticationLevel == -1
+            ? (EnableTLSAuthentication ? 2 : -1) : ServerAuthenticationLevel;
         public Boolean EnableNLAAuthentication { get; set; } = true;
 
         private string workingFolder;
@@ -45,6 +52,7 @@ namespace Terminals.Data
                     EnableEncryption = this.EnableEncryption,
                     EnableNLAAuthentication = this.EnableNLAAuthentication,
                     EnableTLSAuthentication = this.EnableTLSAuthentication,
+                    ServerAuthenticationLevel = this.ServerAuthenticationLevel,
                     WorkingFolder = this.WorkingFolder,
                     StartProgram = this.StartProgram
                 };
