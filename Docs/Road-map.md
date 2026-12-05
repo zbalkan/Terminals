@@ -1,5 +1,5 @@
-# Historical roadmap
+# Roadmap
 
-The original roadmap discussed PuTTY integration, improved tab hosting, database optimisations and external credential providers. This page is preserved as a historical summary, not as an active development commitment.
+See the [Terminals 5.0.0 roadmap](Dependency-modernization-roadmap.md) for architectural decisions, current status, remaining work and release criteria. It is the sole active tracker.
 
-The current modernisation already integrates PuTTY-based external connections, a native tab host, and Citrix Workspace launch support. Historical source and decisions remain available in Git history. Release acceptance and the remaining maintenance work are tracked separately in the [documentation roadmap branch](https://github.com/zbalkan/Terminals/tree/docs/dependency-modernization-roadmap).
+[PR #6](https://github.com/zbalkan/Terminals/pull/6) is documentation-only and must remain open and unmerged.
