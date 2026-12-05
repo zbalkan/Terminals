@@ -98,7 +98,7 @@
             this.OverallTimeoutTextbox.Name = "OverallTimeoutTextbox";
             this.OverallTimeoutTextbox.Size = new System.Drawing.Size(36, 20);
             this.OverallTimeoutTextbox.TabIndex = 36;
-            this.OverallTimeoutTextbox.Text = "600";
+            this.OverallTimeoutTextbox.Text = "60";
             // 
             // label27
             // 
@@ -115,7 +115,7 @@
             this.SingleTimeOutTextbox.Name = "SingleTimeOutTextbox";
             this.SingleTimeOutTextbox.Size = new System.Drawing.Size(36, 20);
             this.SingleTimeOutTextbox.TabIndex = 38;
-            this.SingleTimeOutTextbox.Text = "600";
+            this.SingleTimeOutTextbox.Text = "60";
             // 
             // label26
             // 
@@ -197,6 +197,8 @@
             // EnableCompressionCheckbox
             // 
             this.EnableCompressionCheckbox.AutoSize = true;
+            this.EnableCompressionCheckbox.Checked = true;
+            this.EnableCompressionCheckbox.CheckState = System.Windows.Forms.CheckState.Checked;
             this.EnableCompressionCheckbox.Location = new System.Drawing.Point(242, 23);
             this.EnableCompressionCheckbox.Name = "EnableCompressionCheckbox";
             this.EnableCompressionCheckbox.Size = new System.Drawing.Size(122, 17);
@@ -207,6 +209,8 @@
             // EnableBitmapPersistenceCheckbox
             // 
             this.EnableBitmapPersistenceCheckbox.AutoSize = true;
+            this.EnableBitmapPersistenceCheckbox.Checked = true;
+            this.EnableBitmapPersistenceCheckbox.CheckState = System.Windows.Forms.CheckState.Checked;
             this.EnableBitmapPersistenceCheckbox.Location = new System.Drawing.Point(242, 43);
             this.EnableBitmapPersistenceCheckbox.Name = "EnableBitmapPersistenceCheckbox";
             this.EnableBitmapPersistenceCheckbox.Size = new System.Drawing.Size(152, 17);

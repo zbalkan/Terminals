@@ -63,6 +63,8 @@
             // AllowFontSmoothingCheckbox
             // 
             this.AllowFontSmoothingCheckbox.AutoSize = true;
+            this.AllowFontSmoothingCheckbox.Checked = true;
+            this.AllowFontSmoothingCheckbox.CheckState = System.Windows.Forms.CheckState.Checked;
             this.AllowFontSmoothingCheckbox.Location = new System.Drawing.Point(297, 162);
             this.AllowFontSmoothingCheckbox.Name = "AllowFontSmoothingCheckbox";
             this.AllowFontSmoothingCheckbox.Size = new System.Drawing.Size(128, 17);

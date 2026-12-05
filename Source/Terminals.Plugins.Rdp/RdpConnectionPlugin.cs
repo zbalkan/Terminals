@@ -43,7 +43,15 @@ namespace Terminals.Connections.Rdp
 
         public ProtocolOptions CreateOptions()
         {
-            return new RdpOptions();
+            var options = new RdpOptions();
+            options.Security.ServerAuthenticationLevel = 2;
+            options.Security.EnableTLSAuthentication = true;
+            options.UserInterface.EnableCompression = true;
+            options.UserInterface.BitmapPeristence = true;
+            options.UserInterface.EnableFontSmoothing = true;
+            options.TimeOuts.ConnectionTimeout = 60;
+            options.TimeOuts.OverallTimeout = 60;
+            return options;
         }
 
         public Image GetIcon()

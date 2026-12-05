@@ -37,7 +37,8 @@
             this.SecuritySettingsEnabledCheckbox = new System.Windows.Forms.CheckBox();
             this.chkConnectToConsole = new System.Windows.Forms.CheckBox();
             this.EnableNLAAuthenticationCheckbox = new System.Windows.Forms.CheckBox();
-            this.EnableTLSAuthenticationCheckbox = new System.Windows.Forms.CheckBox();
+            this.ServerAuthenticationComboBox = new System.Windows.Forms.ComboBox();
+            this.serverAuthenticationLabel = new System.Windows.Forms.Label();
             this.EnableEncryptionCheckbox = new System.Windows.Forms.CheckBox();
             this.panel2.SuspendLayout();
             this.SuspendLayout();
@@ -130,17 +131,16 @@
             this.EnableNLAAuthenticationCheckbox.Text = "Enable NLA Authentication";
             this.EnableNLAAuthenticationCheckbox.UseVisualStyleBackColor = true;
             // 
-            // EnableTLSAuthenticationCheckbox
+            // ServerAuthenticationComboBox
             // 
-            this.EnableTLSAuthenticationCheckbox.AutoSize = true;
-            this.EnableTLSAuthenticationCheckbox.Checked = true;
-            this.EnableTLSAuthenticationCheckbox.CheckState = System.Windows.Forms.CheckState.Checked;
-            this.EnableTLSAuthenticationCheckbox.Location = new System.Drawing.Point(9, 26);
-            this.EnableTLSAuthenticationCheckbox.Name = "EnableTLSAuthenticationCheckbox";
-            this.EnableTLSAuthenticationCheckbox.Size = new System.Drawing.Size(153, 17);
-            this.EnableTLSAuthenticationCheckbox.TabIndex = 33;
-            this.EnableTLSAuthenticationCheckbox.Text = "Enable TLS Authentication";
-            this.EnableTLSAuthenticationCheckbox.UseVisualStyleBackColor = true;
+            this.serverAuthenticationLabel.AutoSize = true;
+            this.serverAuthenticationLabel.Location = new System.Drawing.Point(9, 26);
+            this.serverAuthenticationLabel.Text = "Server authentication:";
+            this.ServerAuthenticationComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.ServerAuthenticationComboBox.Location = new System.Drawing.Point(135, 23);
+            this.ServerAuthenticationComboBox.Name = "ServerAuthenticationComboBox";
+            this.ServerAuthenticationComboBox.Size = new System.Drawing.Size(290, 21);
+            this.ServerAuthenticationComboBox.TabIndex = 33;
             // 
             // EnableEncryptionCheckbox
             // 
@@ -158,7 +158,8 @@
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.Controls.Add(this.EnableEncryptionCheckbox);
             this.Controls.Add(this.EnableNLAAuthenticationCheckbox);
-            this.Controls.Add(this.EnableTLSAuthenticationCheckbox);
+            this.Controls.Add(this.ServerAuthenticationComboBox);
+            this.Controls.Add(this.serverAuthenticationLabel);
             this.Controls.Add(this.chkConnectToConsole);
             this.Controls.Add(this.panel2);
             this.Controls.Add(this.SecuritySettingsEnabledCheckbox);
@@ -182,7 +183,8 @@
         private System.Windows.Forms.CheckBox SecuritySettingsEnabledCheckbox;
         private System.Windows.Forms.CheckBox chkConnectToConsole;
         private System.Windows.Forms.CheckBox EnableNLAAuthenticationCheckbox;
-        private System.Windows.Forms.CheckBox EnableTLSAuthenticationCheckbox;
+        private System.Windows.Forms.ComboBox ServerAuthenticationComboBox;
+        private System.Windows.Forms.Label serverAuthenticationLabel;
         private System.Windows.Forms.CheckBox EnableEncryptionCheckbox;
     }
 }

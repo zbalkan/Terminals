@@ -9,6 +9,13 @@ namespace Terminals.Forms.EditFavorite
         public RdpSecurityControl()
         {
             InitializeComponent();
+            this.ServerAuthenticationComboBox.Items.AddRange(new object[]
+            {
+                "Connect without requiring authentication",
+                "Require successful authentication",
+                "Warn and allow override"
+            });
+            this.ServerAuthenticationComboBox.SelectedIndex = 2;
         }
 
         private void SecuritySettingsEnabledCheckbox_CheckedChanged(object sender, EventArgs e)
@@ -24,7 +31,9 @@ namespace Terminals.Forms.EditFavorite
 
             rdpOptions.ConnectToConsole = this.chkConnectToConsole.Checked;
 
-            rdpOptions.Security.EnableTLSAuthentication = this.EnableTLSAuthenticationCheckbox.Checked;
+            int selected = this.ServerAuthenticationComboBox.SelectedIndex;
+            rdpOptions.Security.ServerAuthenticationLevel = selected == 3 ? -1 : selected;
+            rdpOptions.Security.EnableTLSAuthentication = selected == 2;
             rdpOptions.Security.EnableNLAAuthentication = this.EnableNLAAuthenticationCheckbox.Checked;
             rdpOptions.Security.EnableEncryption = this.EnableEncryptionCheckbox.Checked;
 
@@ -44,7 +53,10 @@ namespace Terminals.Forms.EditFavorite
                 return;
 
             this.chkConnectToConsole.Checked = rdpOptions.ConnectToConsole;
-            this.EnableTLSAuthenticationCheckbox.Checked = rdpOptions.Security.EnableTLSAuthentication;
+            int level = rdpOptions.Security.EffectiveAuthenticationLevel;
+            if (level == -1 && this.ServerAuthenticationComboBox.Items.Count == 3)
+                this.ServerAuthenticationComboBox.Items.Add("Use native client default (legacy)");
+            this.ServerAuthenticationComboBox.SelectedIndex = level == -1 ? 3 : level;
             this.EnableNLAAuthenticationCheckbox.Checked = rdpOptions.Security.EnableNLAAuthentication;
             this.EnableEncryptionCheckbox.Checked = rdpOptions.Security.EnableEncryption;
             this.SecuritySettingsEnabledCheckbox.Checked = rdpOptions.Security.Enabled;
