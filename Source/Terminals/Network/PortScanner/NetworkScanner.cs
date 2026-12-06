@@ -49,8 +49,8 @@ namespace Terminals
         private void InitScanManager()
         {
             this.manager = new NetworkScanManager(this.connectionManager);
-            this.manager.OnAddressScanHit += new NetworkScanHandler(this.manager_OnScanHit);
-            this.manager.OnAddressScanFinished += new NetworkScanHandler(this.manager_OnAddresScanFinished);
+            this.manager.OnAddressScanHit += this.manager_OnScanHit;
+            this.manager.OnAddressScanFinished += this.UpdateScanStatus;
         }
 
         private void ScanButton_Click(object sender, EventArgs e)
@@ -70,18 +70,38 @@ namespace Terminals
         private void StopScan()
         {
             this.manager.StopScan();
-            this.ScanStatusLabel.Text = "Scan Stopped.";
-            this.ScanButton.Text = "&Scan";
+            this.ScanStatusLabel.Text = "Stopping scan...";
+            this.ScanButton.Enabled = false;
         }
 
-        private void StartScan()
+        private async void StartScan()
         {
+            if (this.manager.ScanIsRunning)
+                return;
             this.bsScanResults.Clear();
             ScanStatusLabel.Text = "Initiating Scan...";
             ScanButton.Text = "Stop";
-            List<int> ports = GetSelectedPorts();
-            this.manager.StartScan(this.ATextbox.Text, this.BTextbox.Text, this.CTextbox.Text,
-                                   this.DTextbox.Text, this.ETextbox.Text, ports);
+            string status;
+            try
+            {
+                bool completed = await this.manager.StartScan(this.ATextbox.Text, this.BTextbox.Text,
+                    this.CTextbox.Text, this.DTextbox.Text, this.ETextbox.Text, this.GetSelectedPorts());
+                status = completed
+                    ? String.Format("Completed scan, found: {0} items.", this.bsScanResults.Count)
+                    : "Scan stopped.";
+            }
+            catch (Exception exception)
+            {
+                Logging.Error("Network scan failed.", exception);
+                status = "Scan failed: " + exception.Message;
+            }
+
+            if (this.IsDisposed || this.Disposing)
+                return;
+            this.ScanButton.Text = "&Scan";
+            this.ScanButton.Enabled = true;
+            this.ScanStatusLabel.Text = status;
+            this.scanProgressBar.Value = 0;
         }
 
         private List<int> GetSelectedPorts()
@@ -91,47 +111,18 @@ namespace Terminals
                 .ToList();
         }
 
-        private void manager_OnAddresScanFinished(ScanItemEventArgs args)
-        {
-            this.Invoke(new MethodInvoker(UpdateScanStatus));
-        }
-
-        /// <summary>
-        /// Updates the status bar, button state and progress bar.
-        /// The last who sends "is done" autoamticaly informs about the compleated state.
-        /// </summary>
         private void UpdateScanStatus()
         {
             this.scanProgressBar.Maximum = this.manager.AllAddressesToScan;
-            scanProgressBar.Value = this.manager.DoneAddressScans;
-            Int32 pendingAddresses = this.manager.AllAddressesToScan - scanProgressBar.Value;
-            Debug.WriteLine("updating status with pending ({0}): {1}", 
-                            this.manager.ScanIsRunning, pendingAddresses);
-
-
-            ScanStatusLabel.Text = String.Format("Pending items:{0}", pendingAddresses);
-            if (scanProgressBar.Value >= scanProgressBar.Maximum)
-                scanProgressBar.Value = 0;
-
-            if (pendingAddresses == 0)
-            {
-                this.ScanButton.Text = "&Scan";
-                ScanStatusLabel.Text = String.Format("Completed scan, found: {0} items.", this.bsScanResults.Count);
-                scanProgressBar.Value = 0;
-            }
+            this.scanProgressBar.Value = this.manager.DoneAddressScans;
+            this.ScanStatusLabel.Text = String.Format("Pending items:{0}",
+                this.manager.AllAddressesToScan - this.manager.DoneAddressScans);
         }
 
-        private void manager_OnScanHit(ScanItemEventArgs args)
+        private void manager_OnScanHit(NetworkScanResult result)
         {
-            if (this.InvokeRequired)
-            {
-                this.Invoke(new NetworkScanHandler(manager_OnScanHit), new object[] { args });
-            }
-            else
-            {
-                this.bsScanResults.Add(args.ScanResult);
-                this.gridScanResults.Refresh();
-            }
+            this.bsScanResults.Add(result);
+            this.gridScanResults.Refresh();
         }
 
         private void CheckListPorts_ItemCheck(object sender, ItemCheckEventArgs e)
