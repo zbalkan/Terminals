@@ -31,6 +31,50 @@ namespace Tests.FilePersisted
 
         public TestContext TestContext { get; set; }
 
+        [TestMethod]
+        public void MalformedFavoritesFile_Initialize_ReportsFailureWithoutReplacingFile()
+        {
+            string path = Terminals.Configuration.Settings.Instance.FileLocations.Favorites;
+            const string malformed = "<Favorites";
+            System.IO.File.WriteAllText(path, malformed);
+            var persistence = CreateNotInitializedFilePersistence(new TestFileWatch(), TestConnectionManager.Instance);
+
+            Assert.IsFalse(persistence.Initialize());
+            Assert.AreEqual(malformed, System.IO.File.ReadAllText(path));
+        }
+
+        [TestMethod]
+        public void MalformedFavoritesFile_Reload_PreservesExistingFavoritesAndBlocksSave()
+        {
+            var original = this.AddFavorite("Existing");
+            string path = Terminals.Configuration.Settings.Instance.FileLocations.Favorites;
+            const string malformed = "<Favorites";
+            System.IO.File.WriteAllText(path, malformed);
+            this.Persistence.ReloadAfterLegacyHttpMigration();
+
+            Assert.AreEqual(original.Id, this.Favorites.Single().Id);
+            original.Name = "Edited";
+            Assert.ThrowsExactly<System.IO.IOException>(() => this.Favorites.Update(original));
+            Assert.AreEqual(malformed, System.IO.File.ReadAllText(path));
+        }
+
+        [TestMethod]
+        public void FavoritesFile_RestoredAfterFailedReload_AllowsSavingAgain()
+        {
+            var original = this.AddFavorite("Existing");
+            string path = Terminals.Configuration.Settings.Instance.FileLocations.Favorites;
+            byte[] valid = System.IO.File.ReadAllBytes(path);
+            System.IO.File.WriteAllText(path, "<Favorites");
+            this.Persistence.ReloadAfterLegacyHttpMigration();
+
+            System.IO.File.WriteAllBytes(path, valid);
+            this.Persistence.ReloadAfterLegacyHttpMigration();
+            var restored = this.Favorites.Single();
+            restored.Name = "Edited after recovery";
+            this.Favorites.Update(restored);
+            Assert.AreEqual("Edited after recovery", CreateFilePersistence().Favorites.Single().Name);
+        }
+
         [DeploymentItem(ImageAssert.IMAGE_FILE)]
         [TestMethod]
         public void CustomIcon_UpdateFavoriteIcon_ChangesIconImage()

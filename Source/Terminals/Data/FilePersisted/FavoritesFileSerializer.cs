@@ -37,16 +37,24 @@ namespace Terminals.Data.FilePersisted
 
         internal SerializationContext Deserialize(string fileLocation)
         {
-            if (!File.Exists(fileLocation))
+            FileStream stream;
+            try
+            {
+                stream = File.OpenRead(fileLocation);
+            }
+            catch (FileNotFoundException)
+            {
                 return new SerializationContext();
+            }
 
-            return this.TryDeserialize(fileLocation);
+            using (stream)
+                return this.TryDeserialize(stream);
         }
 
-        private SerializationContext TryDeserialize(string fileLocation)
+        private SerializationContext TryDeserialize(Stream stream)
         {
             var availableProtocols = this.connectinManager.GetReadableProtocols();
-            FavoritesXmlFile document = FavoritesXmlFile.LoadXmlDocument(fileLocation);
+            FavoritesXmlFile document = FavoritesXmlFile.CreateDocument(XDocument.Load(stream));
             UnknonwPluginElements unknown = document.RemoveUnknownFavorites(availableProtocols);
             XmlSerializer serializer = this.CreateSerializer();
             FavoritesFile loaded = DeSerialize(document, serializer);

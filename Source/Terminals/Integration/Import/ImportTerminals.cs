@@ -199,6 +199,12 @@ namespace Terminals.Integration.Import
                         case "enableTLSAuthentication":
                             context.Current.EnableTLSAuthentication = context.Reader.ReadBool();
                             break;
+                        case "serverAuthenticationLevel":
+                            int level;
+                            if (!int.TryParse(context.Reader.ReadString(), out level) || level < -1 || level > 2)
+                                throw new FormatException("Invalid RDP server authentication level.");
+                            context.Current.ServerAuthenticationLevel = level;
+                            break;
                         case "enableNLAAuthentication":
                             context.Current.EnableNLAAuthentication = context.Reader.ReadBool();
                             break;

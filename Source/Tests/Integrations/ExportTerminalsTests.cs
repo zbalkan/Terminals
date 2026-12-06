@@ -65,6 +65,48 @@ namespace Tests.Integrations
             Assert.AreEqual("False", document.Descendants("enableNLAAuthentication").Single().Value);
         }
 
+        [TestMethod]
+        [DataRow(-1, false)]
+        [DataRow(-1, true)]
+        [DataRow(0, false)]
+        [DataRow(1, false)]
+        [DataRow(2, true)]
+        public void RdpAuthentication_NativeXmlRoundTrip_PreservesPolicy(int level, bool tls)
+        {
+            ExportFavorite(new FavoriteConfigurationElement
+            {
+                Protocol = KnownConnectionConstants.RDP,
+                ServerAuthenticationLevel = level,
+                EnableTLSAuthentication = tls
+            });
+            var document = System.Xml.Linq.XDocument.Load(TEST_FILE);
+            var exported = document.Descendants("serverAuthenticationLevel").SingleOrDefault();
+            if (level == -1)
+                Assert.IsNull(exported);
+            else
+                Assert.AreEqual(level.ToString(), exported.Value);
+
+            IImport importer = new ImportTerminals(TestMocksFactory.CreatePersistence().Object);
+            var imported = importer.ImportFavorites(TEST_FILE).Single();
+            Assert.AreEqual(level, imported.ServerAuthenticationLevel);
+            Assert.AreEqual(tls, imported.EnableTLSAuthentication);
+        }
+
+        [TestMethod]
+        public void RdpAuthentication_InvalidNativeXmlPolicy_IsRejected()
+        {
+            ExportFavorite(new FavoriteConfigurationElement
+            {
+                Protocol = KnownConnectionConstants.RDP,
+                ServerAuthenticationLevel = 1
+            });
+            var document = System.Xml.Linq.XDocument.Load(TEST_FILE);
+            document.Descendants("serverAuthenticationLevel").Single().Value = "invalid";
+            document.Save(TEST_FILE);
+            IImport importer = new ImportTerminals(TestMocksFactory.CreatePersistence().Object);
+            Assert.AreEqual(0, importer.ImportFavorites(TEST_FILE).Count);
+        }
+
         private bool AssertExportedFavoriteContent(Tuple<string, string> testCase)
         {
             var favoriteElement = new FavoriteConfigurationElement()

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using Terminals.Configuration;
@@ -71,6 +72,7 @@ namespace Terminals.Data
         private readonly Mutex fileLock = new Mutex(false, "Terminals.CodePlex.com.FilePersistence");
         private IDataFileWatcher fileWatcher;
         private bool delaySave;
+        private bool loadFailed;
 
         internal bool StrictFileAccess
         {
@@ -121,6 +123,8 @@ namespace Terminals.Data
         private void FavoritesFileChanged(object sender, EventArgs e)
         {
             FavoritesFile file = this.LoadFile();
+            if (file == null)
+                return;
             // dont report changes immediately, we have to wait till memberships are refreshed properly
             this.Dispatcher.StartDelayedUpdate();
             List<IGroup> addedGroups = this.groups.Merge(file.Groups.Cast<IGroup>().ToList());
@@ -158,6 +162,8 @@ namespace Terminals.Data
         {
             this.storedCredentials.Initialize();
             FavoritesFile file = this.LoadFile();
+            if (file == null)
+                return false;
             this.groups.AddAllToCache(file.Groups.Cast<IGroup>().ToList());
             this.favorites.AddAllToCache(file.Favorites.Cast<IFavorite>().ToList());
             this.UpdateFavoritesInGroups(file.FavoritesInGroups);
@@ -187,9 +193,14 @@ namespace Terminals.Data
 
         private FavoritesFile LoadFile()
         {
+            this.loadFailed = true;
             var loaded = this.TryLoadFile();
+            if (loaded == null)
+                return null;
+
             this.cachedUnknown = loaded.Unknown;
             this.contextBuilder.AssignServices(loaded.File);
+            this.loadFailed = false;
             return loaded.File;
         }
 
@@ -205,7 +216,7 @@ namespace Terminals.Data
             {
                 Logging.Error("File persistence was unable to load Favorites.xml", exception);
                 if (StrictFileAccess) throw;
-                return new SerializationContext();
+                return null;
             }
             finally
             {
@@ -249,6 +260,9 @@ namespace Terminals.Data
 
         private void Save()
         {
+            if (this.loadFailed)
+                throw new IOException("Favorites.xml could not be loaded. Restore the file before saving favorites.");
+
             SerializationContext context = this.contextBuilder.CreateDataFromCache(this.cachedUnknown);
             this.TrySave(context);
         }
