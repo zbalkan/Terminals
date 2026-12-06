@@ -81,6 +81,10 @@ namespace Terminals.Data.DB
             {
                 this.TryAdd(favorites);
             }
+            catch (DbUpdateException exception)
+            {
+                throw new PersistenceOperationException("Unable to add favorite to database.", exception);
+            }
             catch (EntityException exception)
             {
                 throw new PersistenceOperationException("Unable to add favorite to database.", exception);
@@ -139,12 +143,14 @@ namespace Terminals.Data.DB
         {
             try
             {
+                List<IGroup> addedGroups;
                 using (var transaction = new TransactionScope())
                 {
                     // do it in transaction, because here we do more things at once
-                    this.TryUpdateFavorite(favorite, newGroups);
+                    addedGroups = this.TryUpdateFavorite(favorite, newGroups);
                     transaction.Complete();
                 }
+                this.dispatcher.ReportGroupsAdded(addedGroups);
             }
             catch (DbUpdateException exception)
             {
@@ -156,7 +162,7 @@ namespace Terminals.Data.DB
             }
         }
 
-        private void TryUpdateFavorite(IFavorite favorite, List<IGroup> newGroups)
+        private List<IGroup> TryUpdateFavorite(IFavorite favorite, List<IGroup> newGroups)
         {
             using (Database database = DatabaseConnections.CreateInstance())
             {
@@ -168,8 +174,8 @@ namespace Terminals.Data.DB
                 UpdateGroupsMembership(favorite, newGroups);
                 database.SaveImmediatelyIfRequested();
 
-                this.dispatcher.ReportGroupsAdded(addedGroups);
                 this.TrySaveAndReportFavoriteUpdate(toUpdate, database);
+                return addedGroups;
             }
         }
 
@@ -293,6 +299,10 @@ namespace Terminals.Data.DB
             try
             {
                 this.TryApplyCredentials(selectedFavorites, credential);
+            }
+            catch (DbUpdateException exception)
+            {
+                throw new PersistenceOperationException("Unable to set credentials on favorites.", exception);
             }
             catch (EntityException exception)
             {
