@@ -255,6 +255,12 @@ namespace Terminals.Data.DB
                 .ToList();
         }
 
+        internal void CacheCommittedGroups(List<IGroup> addedGroups)
+        {
+            this.CheckCache();
+            this.cache.Add(addedGroups.Cast<DbGroup>().ToList());
+        }
+
         internal void RefreshCache()
         {
             List<DbGroup> newlyLoaded = this.Load(this.Cached);

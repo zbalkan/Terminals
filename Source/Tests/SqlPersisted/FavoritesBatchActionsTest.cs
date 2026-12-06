@@ -69,6 +69,30 @@ namespace Tests.SqlPersisted
         }
 
         [TestMethod]
+        public void RejectedBulkCredentialUpdate_ReportsPersistenceFailure()
+        {
+            ICredentialSet credential = this.PrimaryFactory.CreateCredentialSet();
+            credential.Name = VALIDATION_VALUE;
+            this.PrimaryPersistence.Credentials.Add(credential);
+            int reports = 0;
+            this.PrimaryPersistence.Dispatcher.FavoritesChanged += args => reports += args.Updated.Count;
+            this.CheckDatabase.Database.ExecuteSqlCommand(
+                "CREATE TRIGGER dbo.Terminals_TestRejectBulkCredential ON dbo.Security AFTER UPDATE AS " +
+                "BEGIN ;THROW 51000, 'Injected bulk credential failure', 1; END");
+            try
+            {
+                Assert.ThrowsExactly<PersistenceOperationException>(() =>
+                    this.PrimaryFavorites.ApplyCredentialsToAllFavorites(this.TestFavorites, credential));
+            }
+            finally
+            {
+                this.CheckDatabase.Database.ExecuteSqlCommand("DROP TRIGGER dbo.Terminals_TestRejectBulkCredential");
+            }
+            Assert.AreEqual(0, reports);
+            Assert.IsTrue(this.SecondaryFavorites.All(f => f.Security.Credential == Guid.Empty));
+        }
+
+        [TestMethod]
         public void ApplyDomainNameToAllFavoritesTest()
         {
             PrimaryFavorites.ApplyDomainNameToAllFavorites(this.TestFavorites, VALIDATION_VALUE);

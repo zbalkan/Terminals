@@ -135,7 +135,8 @@ namespace Terminals.Data.DB
             {
                 var toUpdate = favorite as DbFavorite;
                 database.Cache.AttachFavorite(toUpdate);
-                this.TrySaveAndReportFavoriteUpdate(toUpdate, database);
+                bool saved = this.TrySaveFavoriteUpdate(toUpdate, database);
+                this.ReportFavoriteUpdate(toUpdate, saved);
             }
         }
 
@@ -144,13 +145,20 @@ namespace Terminals.Data.DB
             try
             {
                 List<IGroup> addedGroups;
+                List<IGroup> changedGroups;
+                bool saved;
                 using (var transaction = new TransactionScope())
                 {
                     // do it in transaction, because here we do more things at once
-                    addedGroups = this.TryUpdateFavorite(favorite, newGroups);
+                    saved = this.TryUpdateFavorite(favorite, newGroups, out addedGroups, out changedGroups);
                     transaction.Complete();
                 }
+                this.groups.CacheCommittedGroups(addedGroups);
+                foreach (DbGroup group in changedGroups)
+                    group.ReleaseFavoriteIds();
                 this.dispatcher.ReportGroupsAdded(addedGroups);
+                this.dispatcher.ReportGroupsUpdated(changedGroups);
+                this.ReportFavoriteUpdate((DbFavorite)favorite, saved);
             }
             catch (DbUpdateException exception)
             {
@@ -162,65 +170,76 @@ namespace Terminals.Data.DB
             }
         }
 
-        private List<IGroup> TryUpdateFavorite(IFavorite favorite, List<IGroup> newGroups)
+        private bool TryUpdateFavorite(IFavorite favorite, List<IGroup> newGroups,
+            out List<IGroup> addedGroups, out List<IGroup> changedGroups)
         {
             using (Database database = DatabaseConnections.CreateInstance())
             {
                 var toUpdate = favorite as DbFavorite;
                 database.Cache.AttachFavorite(toUpdate);
-                List<IGroup> addedGroups = database.AddToDatabase(newGroups);
+                addedGroups = database.AddToDatabase(newGroups);
                 // commit newly created groups, otherwise we cant add into them
                 database.SaveImmediatelyIfRequested();
-                UpdateGroupsMembership(favorite, newGroups);
+                changedGroups = UpdateGroupsMembership(database, toUpdate, newGroups);
                 database.SaveImmediatelyIfRequested();
-
-                this.TrySaveAndReportFavoriteUpdate(toUpdate, database);
-                return addedGroups;
+                return this.TrySaveFavoriteUpdate(toUpdate, database);
             }
         }
 
-        private static void UpdateGroupsMembership(IFavorite favorite, List<IGroup> newGroups)
+        private static List<IGroup> UpdateGroupsMembership(Database database, DbFavorite favorite, List<IGroup> newGroups)
         {
-            List<IGroup> redundantGroups = ListsHelper.GetMissingSourcesInTarget(favorite.Groups, newGroups);
-            List<IGroup> missingGroups = ListsHelper.GetMissingSourcesInTarget(newGroups, favorite.Groups);
-            Data.Favorites.AddIntoMissingGroups(favorite, missingGroups);
-            Data.Groups.RemoveFavoritesFromGroups(new List<IFavorite> { favorite }, redundantGroups);
+            var currentGroups = ((IFavorite)favorite).Groups;
+            List<IGroup> redundantGroups = ListsHelper.GetMissingSourcesInTarget(currentGroups, newGroups);
+            List<IGroup> missingGroups = ListsHelper.GetMissingSourcesInTarget(newGroups, currentGroups);
+            // Do not change membership caches or notify subscribers before the transaction commits.
+            foreach (DbGroup group in missingGroups)
+                database.InsertFavoritesInGroup(favorite.Id, group.Id);
+            foreach (DbGroup group in redundantGroups)
+                database.DeleteFavoritesInGroup(favorite.Id, group.Id);
+            return missingGroups.Concat(redundantGroups).ToList();
         }
 
-        private void TrySaveAndReportFavoriteUpdate(DbFavorite toUpdate, Database database)
+        private bool TrySaveFavoriteUpdate(DbFavorite toUpdate, Database database)
         {
             try
             {
-                this.SaveAndReportFavoriteUpdated(database, toUpdate);
+                this.SaveFavoriteUpdate(database, toUpdate);
             }
             catch (DbUpdateConcurrencyException)
             {
-                this.TryToRefreshUpdatedFavorite(toUpdate, database);
+                try
+                {
+                    database.RefreshEntity(toUpdate);
+                }
+                catch (InvalidOperationException)
+                {
+                    return false;
+                }
+                this.SaveFavoriteUpdate(database, toUpdate);
             }
+            return true;
         }
 
-        private void TryToRefreshUpdatedFavorite(DbFavorite toUpdate, Database database)
-        {
-            try
-            {
-                database.RefreshEntity(toUpdate);
-                this.SaveAndReportFavoriteUpdated(database, toUpdate);
-            }
-            catch (InvalidOperationException)
-            {
-                this.cache.Delete(toUpdate);
-                this.dispatcher.ReportFavoriteDeleted(toUpdate);
-            }
-        }
-
-        private void SaveAndReportFavoriteUpdated(Database database, DbFavorite favorite)
+        private void SaveFavoriteUpdate(Database database, DbFavorite favorite)
         {
             database.Cache.MarkFavoriteAsModified(favorite);
             database.SaveImmediatelyIfRequested();
             this.favoriteIcons.UpdateImageInDatabase(favorite, database);
             database.Cache.DetachFavorite(favorite);
-            this.cache.Update(favorite);
-            this.dispatcher.ReportFavoriteUpdated(favorite);
+        }
+
+        private void ReportFavoriteUpdate(DbFavorite favorite, bool saved)
+        {
+            if (saved)
+            {
+                this.cache.Update(favorite);
+                this.dispatcher.ReportFavoriteUpdated(favorite);
+            }
+            else
+            {
+                this.cache.Delete(favorite);
+                this.dispatcher.ReportFavoriteDeleted(favorite);
+            }
         }
 
         public void Delete(IFavorite favorite)
@@ -252,6 +271,8 @@ namespace Terminals.Data.DB
                 this.TryDelete(favorites);
                 transaction.Complete();
             }
+            this.FinishRemove(favorites, favorites.Cast<DbFavorite>().ToList());
+            this.groups.RefreshCache();
         }
 
         private void TryDelete(List<IFavorite> favorites)
@@ -264,8 +285,7 @@ namespace Terminals.Data.DB
                 database.SaveImmediatelyIfRequested();
                 database.RemoveRedundantCredentialBase(redundantCredentialBase);
                 database.SaveImmediatelyIfRequested();
-                this.groups.RefreshCache();
-                this.FinishRemove(favorites, favoritesToDelete);
+ 
             }
         }
 

@@ -196,8 +196,15 @@ namespace Tests.SqlPersisted
             IGroup group = this.PrimaryFactory.CreateGroup("New group");
             int reports = 0;
             bool reportedInsideTransaction = false;
+            this.PrimaryPersistence.Dispatcher.FavoritesChanged += args =>
+            {
+                if (args.Updated.Count != 0)
+                    reportedInsideTransaction |= System.Transactions.Transaction.Current != null;
+            };
             this.PrimaryPersistence.Dispatcher.GroupsChanged += args =>
             {
+                if (args.Updated.Count != 0)
+                    reportedInsideTransaction |= System.Transactions.Transaction.Current != null;
                 if (args.Added.Any(g => g.Name == group.Name))
                 {
                     reports++;
@@ -210,6 +217,43 @@ namespace Tests.SqlPersisted
             Assert.AreEqual(1, reports);
             Assert.IsFalse(reportedInsideTransaction, "New group reported before transaction completion");
             Assert.IsTrue(this.CheckDatabase.Groups.Any(g => g.Name == group.Name));
+            Assert.IsTrue(favorite.Groups.Any(g => g.Name == group.Name));
+        }
+
+        [TestMethod]
+        public void FavoriteDelete_ReportsRemovalAfterTransaction()
+        {
+            IFavorite favorite = this.AddFavoriteToPrimaryPersistence();
+            bool reportedInsideTransaction = false;
+            this.PrimaryPersistence.Dispatcher.FavoritesChanged += args =>
+            {
+                if (args.Removed.Count != 0)
+                    reportedInsideTransaction |= System.Transactions.Transaction.Current != null;
+            };
+
+            this.PrimaryFavorites.Delete(favorite);
+            Assert.AreEqual(1, this.deletedCount);
+            Assert.IsFalse(reportedInsideTransaction);
+        }
+
+        [DeploymentItem(IMAGE_FILE)]
+        [TestMethod]
+        public void RejectedFavoriteIconUpdate_ReportsPersistenceFailure()
+        {
+            IFavorite favorite = this.AddFavoriteToPrimaryPersistence();
+            this.PrimaryFavorites.UpdateFavoriteIcon(favorite, IMAGE_FILE);
+            this.CheckDatabase.Database.ExecuteSqlCommand(
+                "CREATE TRIGGER dbo.Terminals_TestRejectFavoriteIcon ON dbo.Favorites AFTER UPDATE AS " +
+                "BEGIN IF UPDATE(IconData) BEGIN ;THROW 51000, 'Injected icon update failure', 1; END END");
+            try
+            {
+                Assert.ThrowsExactly<PersistenceOperationException>(() => this.PrimaryFavorites.Update(favorite));
+            }
+            finally
+            {
+                this.CheckDatabase.Database.ExecuteSqlCommand("DROP TRIGGER dbo.Terminals_TestRejectFavoriteIcon");
+            }
+            Assert.AreEqual(0, this.updatedCount);
         }
 
         [TestMethod]

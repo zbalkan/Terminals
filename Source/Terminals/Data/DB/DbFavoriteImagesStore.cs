@@ -49,10 +49,9 @@ namespace Terminals.Data.DB
             {
                 this.TryUpdateImageInDatabase(favorite, database);
             }
-            catch (DbUpdateException)
+            catch (DbUpdateException exception)
             {
-                // recovery will be done by next update
-                Logging.Error("Unable to update favorite image in database because of concurrency exception");
+                throw new PersistenceOperationException("Unable to save favorite icon to database.", exception);
             }
             catch (EntityException exception)
             {

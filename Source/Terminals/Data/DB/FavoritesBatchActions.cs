@@ -50,6 +50,11 @@ namespace Terminals.Data.DB
             {
                 this.TryApplyValue(applyParams);
             }
+            catch (DbUpdateException exception)
+            {
+                string message = string.Format("Unable to apply {0} to favorites", applyParams.PropertyName);
+                throw new PersistenceOperationException(message, exception);
+            }
             catch (EntityException exception)
             {
                 string message = string.Format("Unable to apply {0} to favorites", applyParams.PropertyName);
@@ -77,7 +82,7 @@ namespace Terminals.Data.DB
                 this.cache.Update(dbFavorites);
                 this.dispatcher.ReportFavoritesUpdated(selectedFavorites);
             }
-            catch (DbUpdateException)
+            catch (DbUpdateConcurrencyException)
             {
                 this.favorites.RefreshCache();
             }
