@@ -418,7 +418,7 @@ namespace Terminals.Data.DB
             favorite.AssignStores(this.groups, this.credentials, this.dispatcher);
             // not real change, but synchronizing loaded properties to empty state, before details are loaded from DB.
             var correctOptions = this.connectionManager.UpdateProtocolPropertiesByProtocol(favorite.Protocol, new EmptyOptions());
-            favorite.ChangeProtocol(favorite.Protocol, correctOptions);
+            favorite.PrepareProtocolProperties(correctOptions);
         }
 
         #region IEnumerable members

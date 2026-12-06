@@ -170,7 +170,8 @@ namespace Terminals.Data.DB
         {
             this.Groups = new HashSet<DbGroup>();
             this.Port = KnownConnectionConstants.RDPPort;
-            this.ChangeProtocol(KnownConnectionConstants.RDP, new EmptyOptions());
+            this.protocol = KnownConnectionConstants.RDP;
+            this.protocolProperties = new EmptyOptions();
             this.Details = new FavoriteDetails(this);
         }
 

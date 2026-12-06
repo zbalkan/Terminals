@@ -21,7 +21,7 @@ namespace Terminals.Data.DB
             internal DbBeforeConnectExecute ExecuteBeforeConnect { get; private set; }
             internal DbDisplayOptions Display { get; private set; }
 
-            private bool protocolPropertiesLoaded;
+            internal bool ProtocolPropertiesLoaded { get; set; }
 
             internal bool Loaded
             {
@@ -116,11 +116,16 @@ namespace Terminals.Data.DB
             /// </summary>
             private void SaveProtocolProperties(Database database)
             {
+                // Metadata-only updates must not overwrite options that were never loaded.
+                if (!this.favorite.isNewlyCreated && !this.ProtocolPropertiesLoaded)
+                    return;
+
                 try
                 {
                     string serializedProperties = Serialize.SerializeXMLAsString(this.favorite.protocolProperties);
                     database.UpdateFavoriteProtocolProperties(this.favorite.Id, serializedProperties);
                     this.favorite.isNewlyCreated = false;
+                    this.ProtocolPropertiesLoaded = true;
                 }
                 catch (DbUpdateException)
                 {
@@ -157,10 +162,10 @@ namespace Terminals.Data.DB
 
             private void TryLoadPotocolProperties()
             {
-                if (!this.favorite.isNewlyCreated && !this.protocolPropertiesLoaded)
+                if (!this.favorite.isNewlyCreated && !this.ProtocolPropertiesLoaded)
                 {
                     this.favorite.protocolProperties = this.LoadPropertiesFromDatabase();
-                    this.protocolPropertiesLoaded = true;
+                    this.ProtocolPropertiesLoaded = true;
                 }
             }
 
@@ -180,7 +185,7 @@ namespace Terminals.Data.DB
             internal void ReleaseLoadedDetails()
             {
                 // release protocolProperties, icon, other detail properties, not loaded with Entity
-                this.protocolPropertiesLoaded = false;
+                this.ProtocolPropertiesLoaded = false;
                 // don't dispose, because there is may be shared default protocol icon, which is still in use
                 this.favorite.toolBarIcon = null;
                 this.ReleaseReferences();
@@ -208,6 +213,13 @@ namespace Terminals.Data.DB
         {
             this.protocol = protocol;
             this.protocolProperties = options;
+            this.Details.ProtocolPropertiesLoaded = true;
+        }
+
+        internal void PrepareProtocolProperties(ProtocolOptions options)
+        {
+            this.protocolProperties = options;
+            this.Details.ProtocolPropertiesLoaded = false;
         }
     }
 }

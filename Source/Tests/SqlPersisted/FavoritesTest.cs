@@ -136,6 +136,25 @@ namespace Tests.SqlPersisted
         }
 
         [TestMethod]
+        public void UnloadedRdpOptions_ExplicitReplacement_IsPersisted()
+        {
+            IFavorite original = this.AddFavoriteToPrimaryPersistence();
+            var reloaded = CreateSqlPersistence(TestConnectionManager.Instance);
+            var favorite = reloaded.Favorites.Single(f => f.Id == original.Id);
+            var replacement = new RdpOptions();
+            replacement.Security.ServerAuthenticationLevel = 1;
+            replacement.TimeOuts.ConnectionTimeout = 234;
+            favorite.ChangeProtocol(favorite.Protocol, replacement);
+            Assert.AreSame(replacement, favorite.ProtocolProperties);
+            reloaded.Favorites.Update(favorite);
+
+            var stored = CreateSqlPersistence(TestConnectionManager.Instance).Favorites.Single(f => f.Id == original.Id);
+            var restored = (RdpOptions)stored.ProtocolProperties;
+            Assert.AreEqual(1, restored.Security.ServerAuthenticationLevel);
+            Assert.AreEqual(234, restored.TimeOuts.ConnectionTimeout);
+        }
+
+        [TestMethod]
         public void RetiredVmrc_NewFavorite_IsRejectedBeforeDatabaseInsert()
         {
             DbFavorite favorite = this.CreateTestFavorite();
