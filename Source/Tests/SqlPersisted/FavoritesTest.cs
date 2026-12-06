@@ -190,6 +190,53 @@ namespace Tests.SqlPersisted
         }
 
         [TestMethod]
+        public void RejectedFavoriteUpdate_IsReportedWithoutReplay()
+        {
+            IFavorite original = this.CreateTestFavorite();
+            original.Name = "Original";
+            this.PrimaryFavorites.Add(original);
+
+            this.CheckDatabase.Database.ExecuteSqlCommand(
+                "CREATE TRIGGER dbo.Terminals_TestRejectFavoriteName ON dbo.Favorites AFTER UPDATE AS " +
+                "BEGIN IF EXISTS (SELECT 1 FROM inserted WHERE Name = 'Rejected') " +
+                "BEGIN ;THROW 51000, 'Injected favorite update failure', 1; END END");
+            try
+            {
+                original.Name = "Rejected";
+                Assert.ThrowsExactly<PersistenceOperationException>(() => this.PrimaryFavorites.Update(original));
+            }
+            finally
+            {
+                this.CheckDatabase.Database.ExecuteSqlCommand("DROP TRIGGER dbo.Terminals_TestRejectFavoriteName");
+            }
+
+            var stored = CreateSqlPersistence(TestConnectionManager.Instance).Favorites.Single(f => f.Id == original.Id);
+            Assert.AreEqual("Original", stored.Name);
+            Assert.AreEqual(0, this.updatedCount);
+        }
+
+        [TestMethod]
+        public void RejectedFavoriteDelete_DoesNotReportRemoval()
+        {
+            IFavorite original = this.AddFavoriteToPrimaryPersistence();
+            this.CheckDatabase.Database.ExecuteSqlCommand(
+                "CREATE TRIGGER dbo.Terminals_TestRejectFavoriteDelete ON dbo.Favorites AFTER DELETE AS " +
+                "BEGIN ;THROW 51000, 'Injected favorite delete failure', 1; END");
+            try
+            {
+                Assert.ThrowsExactly<PersistenceOperationException>(() => this.PrimaryFavorites.Delete(original));
+            }
+            finally
+            {
+                this.CheckDatabase.Database.ExecuteSqlCommand("DROP TRIGGER dbo.Terminals_TestRejectFavoriteDelete");
+            }
+
+            Assert.IsTrue(CreateSqlPersistence(TestConnectionManager.Instance).Favorites.Any(f => f.Id == original.Id));
+            Assert.IsTrue(this.PrimaryFavorites.Any(f => f.Id == original.Id));
+            Assert.AreEqual(0, this.deletedCount);
+        }
+
+        [TestMethod]
         public void RetiredVmrc_NewFavorite_IsRejectedBeforeDatabaseInsert()
         {
             DbFavorite favorite = this.CreateTestFavorite();
