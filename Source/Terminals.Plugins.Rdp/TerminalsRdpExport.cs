@@ -92,6 +92,8 @@ namespace Terminals.Integration.Export
                 w.WriteElementString("enableCompression", favorite.EnableCompression.ToString());
             if (favorite.EnableTLSAuthentication)
                 w.WriteElementString("enableTLSAuthentication", favorite.EnableTLSAuthentication.ToString());
+            if (favorite.ServerAuthenticationLevel != -1)
+                w.WriteElementString("serverAuthenticationLevel", favorite.ServerAuthenticationLevel.ToString(System.Globalization.CultureInfo.InvariantCulture));
             w.WriteElementString("enableNLAAuthentication", favorite.EnableNLAAuthentication.ToString());
         }
 
