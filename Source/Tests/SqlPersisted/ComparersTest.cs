@@ -18,16 +18,6 @@ namespace Tests.SqlPersisted
         /// </summary>
         private readonly DbFavorite favoriteA = new DbFavorite { Id = 1 };
 
-        /// <summary>
-        /// After first update
-        /// </summary>
-        private readonly DbFavorite favoriteA2 = new DbFavorite { Id = 1, Version = new byte[] { 0, 0, 0, 0, 0, 0, 0, 1 } };
-
-        /// <summary>
-        /// After second update
-        /// </summary>
-        private readonly DbFavorite favoriteA3 = new DbFavorite { Id = 1, Version = new byte[] { 0, 0, 0, 0, 0, 0, 0, 2 } };
-
         private readonly DbFavorite favoriteB = new DbFavorite { Id = 2 };
 
         [TestMethod]
@@ -48,18 +38,5 @@ namespace Tests.SqlPersisted
             Assert.AreEqual(0, empty.Count, "Favorite wasn't found in second collection");
         }
 
-        [TestMethod]
-        public void CompareByVersionTest()
-        {
-            var comparer = new ChangedVersionComparer();
-            bool identical = comparer.Equals(favoriteA, favoriteA);
-            Assert.IsTrue(identical, "By Version compare failed");
-            bool changed = comparer.Equals(favoriteA, favoriteA2);
-            Assert.IsTrue(changed, "Initial version wasn't identified");
-            changed = comparer.Equals(favoriteA, favoriteA2);
-            Assert.IsTrue(changed, "First updated version wasn't identified");
-            changed = comparer.Equals(favoriteA2, favoriteA3);
-            Assert.IsTrue(changed, "Second updated version wasn't identified");
-        }
     }
 }

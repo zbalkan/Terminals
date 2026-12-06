@@ -1,6 +1,5 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace Terminals.Data.DB
 {
@@ -21,10 +20,9 @@ namespace Terminals.Data.DB
         {
             get
             {
-                if (this.cache.ContainsKey(id))
-                    return this.cache[id];
-
-                return default(TEntity);
+                TEntity value;
+                this.cache.TryGetValue(id, out value);
+                return value;
             }
         }
 
@@ -39,29 +37,19 @@ namespace Terminals.Data.DB
 
         internal void Add(List<TEntity> toAdd)
         {
-            IEnumerable<TEntity> notInCache = toAdd.Where(item => !this.cache.ContainsKey(item.Id));
-            foreach (TEntity item in notInCache)
-            {
-                this.cache.Add(item.Id, item);
-            }
+            foreach (TEntity item in toAdd)
+                this.Add(item);
         }
 
         internal bool Delete(TEntity toDelete)
         {
-            if (toDelete == null || !this.cache.ContainsKey(toDelete.Id))
-                return false;
-
-            this.cache.Remove(toDelete.Id);
-            return true;
+            return toDelete != null && this.cache.Remove(toDelete.Id);
         }
 
         internal void Delete(List<TEntity> toDelete)
         {
-            IEnumerable<TEntity> inCache = toDelete.Where(item => this.cache.ContainsKey(item.Id));
-            foreach (TEntity item in inCache)
-            {
-                this.cache.Remove(item.Id);
-            }
+            foreach (TEntity item in toDelete)
+                this.Delete(item);
         }
 
         internal void Clear()
@@ -79,10 +67,7 @@ namespace Terminals.Data.DB
 
         internal void Update(TEntity item)
         {
-            if (this.cache.ContainsKey(item.Id))
-                this.cache[item.Id] = item;
-            else
-                this.cache.Add(item.Id, item);
+            this.cache[item.Id] = item;
         }
 
         #region IEnumerable members

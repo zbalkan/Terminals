@@ -192,7 +192,6 @@
     <Compile Include="Data\DB\ApplyValueParams.cs" />
     <Compile Include="Data\DB\ByIdComparer.cs" />
     <Compile Include="Data\DB\CacheConnector.cs" />
-    <Compile Include="Data\DB\ChangedVersionComparer.cs" />
     <Compile Include="Data\DB\ServerInstancesSearcher.cs" />
     <Compile Include="Data\FilePersisted\IFavoriteGroups.cs" />
     <Compile Include="Data\IDataFileWatcher.cs" />

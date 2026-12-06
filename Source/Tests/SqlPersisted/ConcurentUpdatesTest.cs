@@ -35,6 +35,31 @@ namespace Tests.SqlPersisted
         }
 
         [TestMethod]
+        public void RefreshCache_ReportsOnlyChangedFavorite()
+        {
+            IFavorite changed = this.AddFavoriteToPrimaryPersistence();
+            IFavorite unchanged = this.AddFavoriteToPrimaryPersistence();
+            var favorites = (Terminals.Data.DB.Favorites)this.PrimaryFavorites;
+            // Protocol-property writes advance the stored row version after the EF entity insert.
+            // Establish the refreshed baseline before observing subsequent changes.
+            favorites.RefreshCache();
+            var updated = new List<IFavorite>();
+            this.PrimaryPersistence.Dispatcher.FavoritesChanged += args => updated.AddRange(args.Updated);
+
+            favorites.RefreshCache();
+            Assert.AreEqual(0, updated.Count);
+
+            var secondary = this.SecondaryFavorites.Single(f => f.Id == changed.Id);
+            secondary.Name = TEST_NAME;
+            this.SecondaryFavorites.Update(secondary);
+            favorites.RefreshCache();
+
+            Assert.AreEqual(changed.Id, updated.Single().Id);
+            Assert.AreEqual(TEST_NAME, updated.Single().Name);
+            Assert.IsTrue(this.PrimaryFavorites.Any(f => f.Id == unchanged.Id));
+        }
+
+        [TestMethod]
         public void PeriodicalUpdatesTest()
         {
             this.AddFavoriteToPrimaryPersistence();

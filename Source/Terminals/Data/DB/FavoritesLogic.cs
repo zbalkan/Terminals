@@ -354,7 +354,12 @@ namespace Terminals.Data.DB
             List<DbFavorite> oldFavorites = this.Cached;
             List<DbFavorite> missing = ListsHelper.GetMissingSourcesInTarget(newlyLoaded, oldFavorites, new ByIdComparer<DbFavorite>());
             List<DbFavorite> redundant = ListsHelper.GetMissingSourcesInTarget(oldFavorites, newlyLoaded, new ByIdComparer<DbFavorite>());
-            List<DbFavorite> toUpdate = newlyLoaded.Intersect(oldFavorites, new ChangedVersionComparer()).ToList();
+            List<DbFavorite> toUpdate = newlyLoaded.Where(favorite =>
+            {
+                DbFavorite previous = this.cache[favorite.Id];
+                return previous != null && (previous.Version == null || favorite.Version == null ||
+                    !previous.Version.SequenceEqual(favorite.Version));
+            }).ToList();
 
             this.cache.Add(missing);
             this.cache.Delete(redundant);
