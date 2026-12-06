@@ -155,6 +155,41 @@ namespace Tests.SqlPersisted
         }
 
         [TestMethod]
+        public void ProtocolSaveFailure_RollsBackFavoriteMetadata()
+        {
+            IFavorite original = this.CreateTestFavorite();
+            original.Name = "Original";
+            ((RdpOptions)original.ProtocolProperties).Security.ServerAuthenticationLevel = 1;
+            this.PrimaryFavorites.Add(original);
+
+            // The test database is isolated. Reject only the protocol-properties UPDATE,
+            // after the normal EF entity write has been attempted.
+            this.CheckDatabase.Database.ExecuteSqlCommand(
+                "CREATE TRIGGER dbo.Terminals_TestRejectProtocolProperties ON dbo.Favorites AFTER UPDATE AS " +
+                "BEGIN IF UPDATE(ProtocolProperties) BEGIN ;THROW 51000, 'Injected protocol save failure', 1; END END");
+            try
+            {
+                original.Name = "Changed";
+                ((RdpOptions)original.ProtocolProperties).Security.ServerAuthenticationLevel = 2;
+                using (var database = DatabaseConnections.CreateInstance())
+                {
+                    var changed = (DbFavorite)original;
+                    database.Cache.AttachFavorite(changed);
+                    database.Cache.MarkFavoriteAsModified(changed);
+                    Assert.Throws<System.Exception>(() => database.SaveChanges());
+                }
+            }
+            finally
+            {
+                this.CheckDatabase.Database.ExecuteSqlCommand("DROP TRIGGER dbo.Terminals_TestRejectProtocolProperties");
+            }
+
+            var stored = CreateSqlPersistence(TestConnectionManager.Instance).Favorites.Single(f => f.Id == original.Id);
+            Assert.AreEqual("Original", stored.Name);
+            Assert.AreEqual(1, ((RdpOptions)stored.ProtocolProperties).Security.ServerAuthenticationLevel);
+        }
+
+        [TestMethod]
         public void RetiredVmrc_NewFavorite_IsRejectedBeforeDatabaseInsert()
         {
             DbFavorite favorite = this.CreateTestFavorite();
