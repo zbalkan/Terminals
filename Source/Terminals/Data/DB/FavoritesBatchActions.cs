@@ -82,7 +82,8 @@ namespace Terminals.Data.DB
                 this.cache.Update(dbFavorites);
                 this.dispatcher.ReportFavoritesUpdated(selectedFavorites);
             }
-            catch (DbUpdateConcurrencyException)
+            catch (DbUpdateException exception) when (exception is DbUpdateConcurrencyException ||
+                exception.InnerException is OptimisticConcurrencyException)
             {
                 this.favorites.RefreshCache();
             }

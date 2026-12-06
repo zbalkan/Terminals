@@ -259,6 +259,7 @@ namespace Terminals.Data.DB
         {
             this.CheckCache();
             this.cache.Add(addedGroups.Cast<DbGroup>().ToList());
+            this.RefreshLoaded();
         }
 
         internal void RefreshCache()
