@@ -115,6 +115,10 @@ namespace Terminals.Data.DB
             {
                 this.TryUpdateFavorite(favorite);
             }
+            catch (DbUpdateException exception)
+            {
+                throw new PersistenceOperationException("Unable to update favorite in database", exception);
+            }
             catch (EntityException exception)
             {
                 throw new PersistenceOperationException("Unable to update favorite in database", exception);
@@ -127,7 +131,7 @@ namespace Terminals.Data.DB
             {
                 var toUpdate = favorite as DbFavorite;
                 database.Cache.AttachFavorite(toUpdate);
-                this.TrySaveAndReportFavoriteUpdate(toUpdate, database);
+                this.SaveAndReportFavoriteUpdated(database, toUpdate);
             }
         }
 
@@ -141,6 +145,10 @@ namespace Terminals.Data.DB
                     this.TryUpdateFavorite(favorite, newGroups);
                     transaction.Complete();
                 }
+            }
+            catch (DbUpdateException exception)
+            {
+                throw new PersistenceOperationException("Unable to update favorite and its groups in database.", exception);
             }
             catch (EntityException exception)
             {
@@ -161,7 +169,7 @@ namespace Terminals.Data.DB
                 database.SaveImmediatelyIfRequested();
 
                 this.dispatcher.ReportGroupsAdded(addedGroups);
-                this.TrySaveAndReportFavoriteUpdate(toUpdate, database);
+                this.SaveAndReportFavoriteUpdated(database, toUpdate);
             }
         }
 
@@ -171,32 +179,6 @@ namespace Terminals.Data.DB
             List<IGroup> missingGroups = ListsHelper.GetMissingSourcesInTarget(newGroups, favorite.Groups);
             Data.Favorites.AddIntoMissingGroups(favorite, missingGroups);
             Data.Groups.RemoveFavoritesFromGroups(new List<IFavorite> { favorite }, redundantGroups);
-        }
-
-        private void TrySaveAndReportFavoriteUpdate(DbFavorite toUpdate, Database database)
-        {
-            try
-            {
-                this.SaveAndReportFavoriteUpdated(database, toUpdate);
-            }
-            catch (DbUpdateException)
-            {
-                this.TryToRefreshUpdatedFavorite(toUpdate, database);
-            }
-        }
-
-        private void TryToRefreshUpdatedFavorite(DbFavorite toUpdate, Database database)
-        {
-            try
-            {
-                database.RefreshEntity(toUpdate);
-                this.SaveAndReportFavoriteUpdated(database, toUpdate);
-            }
-            catch (InvalidOperationException)
-            {
-                this.cache.Delete(toUpdate);
-                this.dispatcher.ReportFavoriteDeleted(toUpdate);
-            }
         }
 
         private void SaveAndReportFavoriteUpdated(Database database, DbFavorite favorite)
@@ -221,10 +203,9 @@ namespace Terminals.Data.DB
             {
                 this.TryDeleteInTransaction(favorites);
             }
-            catch (DbUpdateException) // item already removed
+            catch (DbUpdateException exception)
             {
-                var toRemove = favorites.Cast<DbFavorite>().ToList();
-                this.FinishRemove(favorites, toRemove);
+                throw new PersistenceOperationException("Unable to delete favorites from database", exception);
             }
             catch (EntityException exception)
             {
