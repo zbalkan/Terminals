@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Data.Entity.Core;
 using System.Data.Entity.Infrastructure;
+using System.Text;
 using Unified;
 
 namespace Terminals.Data.DB
@@ -104,7 +105,6 @@ namespace Terminals.Data.DB
 
             internal void Save(Database database)
             {
-                // partial save possible of of next methods, try to save as much as possible
                 if (this.Loaded)
                     this.Security.Save();
                 
@@ -120,23 +120,14 @@ namespace Terminals.Data.DB
                 if (!this.favorite.isNewlyCreated && !this.ProtocolPropertiesLoaded)
                     return;
 
-                try
+                using (var stream = Serialize.SerializeXML(this.favorite.protocolProperties,
+                    this.favorite.protocolProperties.GetType(), true))
                 {
-                    string serializedProperties = Serialize.SerializeXMLAsString(this.favorite.protocolProperties);
+                    string serializedProperties = Encoding.UTF8.GetString(stream.ToArray());
                     database.UpdateFavoriteProtocolProperties(this.favorite.Id, serializedProperties);
-                    this.favorite.isNewlyCreated = false;
-                    this.ProtocolPropertiesLoaded = true;
                 }
-                catch (DbUpdateException)
-                {
-                    // recovery will be done by next update
-                    Logging.Error("Unable to update favorite protocol properties in database because of concurrency exception");
-                }
-                catch (EntityException exception)
-                {
-                    this.Dispatcher.ReportActionError(SaveProtocolProperties, database, this.favorite,
-                                                      exception, "Unable to Save favorite protocol properties to database.\r\nDatabase connection lost.");
-                }
+                this.favorite.isNewlyCreated = false;
+                this.ProtocolPropertiesLoaded = true;
             }
 
             /// <summary>

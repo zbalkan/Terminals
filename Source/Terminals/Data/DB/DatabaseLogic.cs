@@ -43,10 +43,25 @@ namespace Terminals.Data.DB
         public override int SaveChanges()
         {
             IEnumerable<DbFavorite> changedFavorites = this.GetChangedOrAddedFavorites();
-            // add to database first, otherwise the favorite properties cant be committed.
-            int returnValue = base.SaveChanges();
+            // Reuse a transaction owned by the caller, including existing TransactionScopes.
+            if (!changedFavorites.Any() || this.Database.CurrentTransaction != null ||
+                System.Transactions.Transaction.Current != null)
+                return this.SaveWithFavoriteDetails(changedFavorites);
+
+            using (var transaction = this.Database.BeginTransaction())
+            {
+                int result = this.SaveWithFavoriteDetails(changedFavorites);
+                transaction.Commit();
+                return result;
+            }
+        }
+
+        private int SaveWithFavoriteDetails(IEnumerable<DbFavorite> changedFavorites)
+        {
+            // Generated favorite IDs are needed by the protocol-properties procedure.
+            int result = base.SaveChanges();
             this.SaveFavoriteDetails(changedFavorites);
-            return returnValue;
+            return result;
         }
 
         private void SaveFavoriteDetails(IEnumerable<DbFavorite> changedFavorites)
