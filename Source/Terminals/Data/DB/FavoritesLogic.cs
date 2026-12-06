@@ -131,7 +131,7 @@ namespace Terminals.Data.DB
             {
                 var toUpdate = favorite as DbFavorite;
                 database.Cache.AttachFavorite(toUpdate);
-                this.SaveAndReportFavoriteUpdated(database, toUpdate);
+                this.TrySaveAndReportFavoriteUpdate(toUpdate, database);
             }
         }
 
@@ -169,7 +169,7 @@ namespace Terminals.Data.DB
                 database.SaveImmediatelyIfRequested();
 
                 this.dispatcher.ReportGroupsAdded(addedGroups);
-                this.SaveAndReportFavoriteUpdated(database, toUpdate);
+                this.TrySaveAndReportFavoriteUpdate(toUpdate, database);
             }
         }
 
@@ -179,6 +179,32 @@ namespace Terminals.Data.DB
             List<IGroup> missingGroups = ListsHelper.GetMissingSourcesInTarget(newGroups, favorite.Groups);
             Data.Favorites.AddIntoMissingGroups(favorite, missingGroups);
             Data.Groups.RemoveFavoritesFromGroups(new List<IFavorite> { favorite }, redundantGroups);
+        }
+
+        private void TrySaveAndReportFavoriteUpdate(DbFavorite toUpdate, Database database)
+        {
+            try
+            {
+                this.SaveAndReportFavoriteUpdated(database, toUpdate);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                this.TryToRefreshUpdatedFavorite(toUpdate, database);
+            }
+        }
+
+        private void TryToRefreshUpdatedFavorite(DbFavorite toUpdate, Database database)
+        {
+            try
+            {
+                database.RefreshEntity(toUpdate);
+                this.SaveAndReportFavoriteUpdated(database, toUpdate);
+            }
+            catch (InvalidOperationException)
+            {
+                this.cache.Delete(toUpdate);
+                this.dispatcher.ReportFavoriteDeleted(toUpdate);
+            }
         }
 
         private void SaveAndReportFavoriteUpdated(Database database, DbFavorite favorite)
