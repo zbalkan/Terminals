@@ -38,8 +38,7 @@ namespace Terminals.Data.DB
             }
             catch (EntityException exception)
             {
-                return this.dispatcher.ReportFunctionError(this.GetDateItems, historyDateKey, this,
-                     exception, "Unable to load history part form database.\r\nDatabase connection lost.");
+                throw new PersistenceOperationException("Unable to load history part form database.\r\nDatabase connection lost.", exception);
             }
         }
 
@@ -75,8 +74,7 @@ namespace Terminals.Data.DB
             }
             catch (EntityException exception)
             {
-                this.dispatcher.ReportActionError(AddToDatabase, historyTarget, this, exception,
-                         "Unable to save connection history.\r\nDatabase connection lost.");
+                throw new PersistenceOperationException("Unable to save connection history.\r\nDatabase connection lost.", exception);
             }
         }
 
@@ -109,8 +107,7 @@ namespace Terminals.Data.DB
             }
             catch (EntityException exception)
             {
-                this.dispatcher.ReportActionError(this.Clear, this, exception,
-                         "Unable to clear history.\r\nDatabase connection lost.");
+                throw new PersistenceOperationException("Unable to clear history.\r\nDatabase connection lost.", exception);
             }
         }
 

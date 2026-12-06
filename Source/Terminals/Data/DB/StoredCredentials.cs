@@ -69,7 +69,7 @@ namespace Terminals.Data.DB
             }
             catch (EntityException exception)
             {
-                this.dispatcher.ReportActionError(Add, toAdd, this, exception, "Unable to add credential to database");
+                throw new PersistenceOperationException("Unable to add credential to database", exception);
             }
         }
 
@@ -102,8 +102,7 @@ namespace Terminals.Data.DB
             }
             catch (EntityException exception)
             {
-                this.dispatcher.ReportActionError(Remove, toRemove, this, exception,
-                                                  "Unable to remove credential from database.");
+                throw new PersistenceOperationException("Unable to remove credential from database.", exception);
             }
         }
 
@@ -136,7 +135,7 @@ namespace Terminals.Data.DB
             }
             catch (EntityException exception)
             {
-                this.dispatcher.ReportActionError(Update, toUpdate, this, exception, "Unable to update credential set.");
+                throw new PersistenceOperationException("Unable to update credential set.", exception);
             }
         }
 
@@ -189,8 +188,7 @@ namespace Terminals.Data.DB
             }
             catch (EntityException exception)
             {
-                return this.dispatcher.ReportFunctionError(LoadFromDatabase, this, exception,
-                    "Unable to load credentials from database.");
+                throw new PersistenceOperationException("Unable to load credentials from database.", exception);
             }
         }
 

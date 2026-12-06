@@ -42,7 +42,7 @@ namespace Terminals.Data.DB
             this.credentials = credentials;
             this.dispatcher = persistence.Dispatcher;
             this.connectionManager = connectionManager;
-            this.favoriteIcons = new DbFavoriteImagesStore(this.dispatcher, favoriteIcons);
+            this.favoriteIcons = new DbFavoriteImagesStore(favoriteIcons);
             this.batchActions = new FavoritesBatchActions(this, this.cache, persistence);
         }
 
@@ -83,8 +83,7 @@ namespace Terminals.Data.DB
             }
             catch (EntityException exception)
             {
-                this.dispatcher.ReportActionError(Add, favorites, this, exception,
-                    "Unable to add favorite to database.");
+                throw new PersistenceOperationException("Unable to add favorite to database.", exception);
             }
         }
 
@@ -118,8 +117,7 @@ namespace Terminals.Data.DB
             }
             catch (EntityException exception)
             {
-                this.dispatcher.ReportActionError(Update, favorite, this, exception,
-                    "Unable to update favorite in database");
+                throw new PersistenceOperationException("Unable to update favorite in database", exception);
             }
         }
 
@@ -146,8 +144,7 @@ namespace Terminals.Data.DB
             }
             catch (EntityException exception)
             {
-                this.dispatcher.ReportActionError(UpdateFavorite, favorite, newGroups, this, exception,
-                    "Unable to update favorite and its groups in database.");
+                throw new PersistenceOperationException("Unable to update favorite and its groups in database.", exception);
             }
         }
 
@@ -231,8 +228,7 @@ namespace Terminals.Data.DB
             }
             catch (EntityException exception)
             {
-                this.dispatcher.ReportActionError(Delete, favorites, this, exception,
-                                                  "Unable to delete favorites from database");
+                throw new PersistenceOperationException("Unable to delete favorites from database", exception);
             }
         }
 
@@ -293,8 +289,7 @@ namespace Terminals.Data.DB
             }
             catch (EntityException exception)
             {
-                this.dispatcher.ReportActionError(ApplyCredentialsToAllFavorites, selectedFavorites, credential,
-                     this, exception, "Unable to set credentials on favorites.");
+                throw new PersistenceOperationException("Unable to set credentials on favorites.", exception);
             }
         }
 
@@ -391,8 +386,7 @@ namespace Terminals.Data.DB
             }
             catch (EntityException exception)
             {
-                return this.dispatcher.ReportFunctionError(LoadFromDatabase, this, exception,
-                    "Unable to load favorites from database.");
+                throw new PersistenceOperationException("Unable to load favorites from database.", exception);
             }
         }
 

@@ -68,8 +68,7 @@ namespace Terminals.Data.DB
                 catch (EntityException exception)
                 {
                     ReleaseReferences(); // rollback loading
-                    this.Dispatcher.ReportActionError(LoadDetailsFromDatabase, this.favorite, exception,
-                        "Unable to load favorite details from database.\r\nDatabase connection lost.");
+                    throw new PersistenceOperationException("Unable to load favorite details from database.\r\nDatabase connection lost.", exception);
                 }
             }
 
@@ -146,8 +145,7 @@ namespace Terminals.Data.DB
                 }
                 catch (EntityException exception)
                 {
-                    this.Dispatcher.ReportActionError(LoadProtocolProperties, this.favorite, exception,
-                        "Unable to load favorite protocol properties from database.\r\nDatabase connection lost.");
+                    throw new PersistenceOperationException("Unable to load favorite protocol properties from database.\r\nDatabase connection lost.", exception);
                 }
             }
 

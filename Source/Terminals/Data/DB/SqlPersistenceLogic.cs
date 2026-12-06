@@ -1,5 +1,4 @@
 ﻿using System.ComponentModel;
-using System.Diagnostics;
 using System.Linq;
 using System.Timers;
 using Terminals.Connections;
@@ -153,15 +152,21 @@ namespace Terminals.Data.DB
         private void OnReLoadClockElapsed(object sender, ElapsedEventArgs e)
         {
             this.reLoadClock.Stop();
-            var clock = Stopwatch.StartNew();
-            
-            this.groups.RefreshCache();
-            this.favorites.RefreshCache();
-            this.credentials.RefreshCache();
-            // nothing to update in History: possible changes are only for today, and that day item isn't cached
-
-            Debug.WriteLine("Updating entities at {0} [{1} ms]", Moment.Now, clock.ElapsedMilliseconds);
-            this.reLoadClock.Start();
+            try
+            {
+                this.groups.RefreshCache();
+                this.favorites.RefreshCache();
+                this.credentials.RefreshCache();
+            }
+            catch (PersistenceOperationException exception)
+            {
+                // A failed periodic read must not replay writes or clear the current data.
+                Logging.Error("Unable to refresh SQL persistence.", exception);
+            }
+            finally
+            {
+                this.reLoadClock.Start();
+            }
         }
 
         public override string ToString()

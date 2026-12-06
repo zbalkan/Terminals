@@ -121,20 +121,15 @@ namespace Tests.SqlPersisted
             DbFavorite favoriteA = this.AddFavoriteToPrimaryPersistence();
             // simulate disconnection using invalid connection string for next call
             Settings.Instance.ConnectionString = @"Data Source=.\\SQLEXPRESS;AttachDbFilename=C:\\fake.mdf;Integrated Security=True;User Instance=True";
-            this.PrimaryPersistence.Dispatcher.ErrorOccurred += new EventHandler<DataErrorEventArgs>(this.DispatcherErrorOccurred);
-            // first call throws a connection exception, which is reported and results in reset connection string
-            this.PrimaryFavorites.Delete(favoriteA);
-            // second call throws a concurrency exception, which should be handled
-            this.PrimaryFavorites.Delete(favoriteA);
-
-            Assert.IsTrue(removedEventCatched, "Disconnected state wasn't reported");
-        }
-
-        private void DispatcherErrorOccurred(object sender, DataErrorEventArgs e)
-        {
+            // The failed operation must not be replayed automatically.
+            Assert.ThrowsExactly<PersistenceOperationException>(() => this.PrimaryFavorites.Delete(favoriteA));
             SetDeploymentDirConnectionString();
-            removedEventCatched = true;
-            Assert.IsFalse(e.CallStackFull, "Dispatcher error reported full call stack");
+            Assert.IsTrue(CreateSqlPersistence(Tests.Connections.TestConnectionManager.Instance)
+                .Favorites.Any(f => f.Id == ((IFavorite)favoriteA).Id));
+
+            this.PrimaryFavorites.Delete(favoriteA);
+            Assert.IsFalse(CreateSqlPersistence(Tests.Connections.TestConnectionManager.Instance)
+                .Favorites.Any(f => f.Id == ((IFavorite)favoriteA).Id));
         }
     }
 }

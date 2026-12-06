@@ -5,13 +5,10 @@ namespace Terminals.Data.DB
 {
     internal class DbFavoriteImagesStore
     {
-        private readonly DataDispatcher dispatcher;
-
         private readonly FavoriteIcons favoriteIcons;
 
-        internal DbFavoriteImagesStore(DataDispatcher dispatcher, FavoriteIcons favoriteIcons)
+        internal DbFavoriteImagesStore(FavoriteIcons favoriteIcons)
         {
-            this.dispatcher = dispatcher;
             this.favoriteIcons = favoriteIcons;
         }
 
@@ -28,8 +25,7 @@ namespace Terminals.Data.DB
             }
             catch (EntityException exception)
             {
-                this.dispatcher.ReportActionError(() => this.LoadImageFromDatabase(favorite), favorite, exception,
-                    "Unable to load favorite icon from database.\r\nDatabase connection lost.");
+                throw new PersistenceOperationException("Unable to load favorite icon from database.\r\nDatabase connection lost.", exception);
             }
         }
 
@@ -60,8 +56,7 @@ namespace Terminals.Data.DB
             }
             catch (EntityException exception)
             {
-                this.dispatcher.ReportActionError(db => this.UpdateImageInDatabase(favorite, db), database, favorite, exception,
-                    "Unable to Save favorite icon to database.\r\nDatabase connection lost.");
+                throw new PersistenceOperationException("Unable to Save favorite icon to database.\r\nDatabase connection lost.", exception);
             }
         }
 

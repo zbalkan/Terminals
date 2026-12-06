@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Data.Entity.Core;
 using System.Diagnostics;
 using System.Linq;
 
@@ -25,10 +24,6 @@ namespace Terminals.Data
     {
         internal event GroupsChangedEventHandler GroupsChanged;
         internal event FavoritesChangedEventHandler FavoritesChanged;
-
-        internal event EventHandler<DataErrorEventArgs> ErrorOccurred;
-
-        private int callStackCounter;
 
         private GroupsChangedArgs groups;
 
@@ -184,67 +179,5 @@ namespace Terminals.Data
                 this.GroupsChanged(args);
         }
 
-        internal void ReportActionError<TActionParams1, TActionParams2>(Action<TActionParams1, TActionParams2> action,
-            TActionParams1 actionParams1, TActionParams2 actionParams2, object sender, EntityException exception, string message)
-        {
-            this.ReportDataError(sender, exception, message);
-            action(actionParams1, actionParams2);
-            callStackCounter = 0;
-        }
-
-        internal void ReportActionError<TActionParams>(Action<TActionParams> action, TActionParams actionParams,
-            object sender, EntityException exception, string message)
-        {
-            this.ReportDataError(sender, exception, message);
-            action(actionParams);
-            callStackCounter = 0;
-        }
-
-        internal void ReportActionError(Action action, object sender, EntityException exception, string message)
-        {
-            this.ReportDataError(sender, exception, message);
-            action();
-            callStackCounter = 0;
-        }
-
-        internal TFuncReturnValue ReportFunctionError<TActionParams, TFuncReturnValue>(Func<TActionParams, TFuncReturnValue> function,
-            TActionParams actionParams, object sender, EntityException exception, string message)
-        {
-            this.ReportDataError(sender, exception, message);
-            TFuncReturnValue returnValue = function(actionParams);
-            callStackCounter = 0;
-            return returnValue;
-        }
-
-        internal TFuncReturnValue ReportFunctionError<TFuncReturnValue>(Func<TFuncReturnValue> function,
-            object sender, EntityException exception, string message)
-        {
-            this.ReportDataError(sender, exception, message);
-            TFuncReturnValue returnValue = function();
-            callStackCounter = 0;
-            return returnValue;
-        }
-
-        private void ReportDataError(object sender, EntityException exception, string message)
-        {
-            callStackCounter++;
-            // don't log the action params, because they may contain sensitive value (passwords etc.)
-            Logging.Error(message, exception);
-            this.FireDataErrorOccured(sender, message);
-        }
-
-        private void FireDataErrorOccured(object sender, string message)
-        {
-            // prevent not only not unregistered event handler, but also wrong handing resulting in call stack overflow
-            if (this.ErrorOccurred == null || this.callStackCounter > 20)
-                throw new ApplicationException("Terminals was not recover from previous data exception");
-
-            var arguments = new DataErrorEventArgs 
-            { 
-                Message = message,
-                CallStackFull = this.callStackCounter == 20 
-            };
-            this.ErrorOccurred(sender, arguments);
-        }
     }
 }

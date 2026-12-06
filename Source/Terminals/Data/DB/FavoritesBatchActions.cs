@@ -53,7 +53,7 @@ namespace Terminals.Data.DB
             catch (EntityException exception)
             {
                 string message = string.Format("Unable to apply {0} to favorites", applyParams.PropertyName);
-                this.dispatcher.ReportActionError(ApplyValue, applyParams, this, exception, message);
+                throw new PersistenceOperationException(message, exception);
             }
         }
 

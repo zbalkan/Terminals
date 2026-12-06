@@ -83,8 +83,7 @@ namespace Terminals.Data.DB
             }
             catch (EntityException exception)
             {
-                return this.dispatcher.ReportFunctionError(LoadFavoritesFromDatabase, this, exception,
-                     "Unable to load group favorites from database");
+                throw new PersistenceOperationException("Unable to load group favorites from database", exception);
             }
         }
 
@@ -136,8 +135,7 @@ namespace Terminals.Data.DB
             }
             catch (EntityException exception)
             {
-                this.dispatcher.ReportActionError(AddFavorites, favorites, this, exception,
-                                                  "Unable to add favorite to database group.");
+                throw new PersistenceOperationException("Unable to add favorite to database group.", exception);
             }
         }
 
@@ -177,8 +175,7 @@ namespace Terminals.Data.DB
             }
             catch (EntityException exception)
             {
-                this.dispatcher.ReportActionError(RemoveFavorites, favorites, this, exception, 
-                    "Unable to remove favorites from group.");
+                throw new PersistenceOperationException("Unable to remove favorites from group.", exception);
             }
         }
 

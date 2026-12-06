@@ -71,7 +71,7 @@ namespace Terminals.Data.DB
             }
             catch (EntityException exception)
             {
-                this.dispatcher.ReportActionError(Add, group, this, exception, "Unable to add group to database.");
+                throw new PersistenceOperationException("Unable to add group to database.", exception);
             }
         }
 
@@ -96,8 +96,7 @@ namespace Terminals.Data.DB
             }
             catch (EntityException exception)
             {
-                this.dispatcher.ReportActionError(Update, group, this, exception,
-                    "Unable to update group in database");
+                throw new PersistenceOperationException("Unable to update group in database", exception);
             }
 
         }
@@ -159,7 +158,7 @@ namespace Terminals.Data.DB
             }
             catch (EntityException exception)
             {
-                this.dispatcher.ReportActionError(Delete, group, this, exception, "Unable to remove group from database.");
+                throw new PersistenceOperationException("Unable to remove group from database.", exception);
             }
         }
 
@@ -214,7 +213,7 @@ namespace Terminals.Data.DB
             }
             catch (EntityException exception)
             {
-                this.dispatcher.ReportActionError(Rebuild, this, exception, "Unable to rebuild groups.");
+                throw new PersistenceOperationException("Unable to rebuild groups.", exception);
             }
         }
 
@@ -314,8 +313,7 @@ namespace Terminals.Data.DB
             }
             catch (EntityException exception)
             {
-                return this.dispatcher.ReportFunctionError(LoadFromDatabase, this, exception,
-                    "Unable to load groups from database");
+                throw new PersistenceOperationException("Unable to load groups from database", exception);
             }
         }
 
@@ -337,8 +335,7 @@ namespace Terminals.Data.DB
             }
             catch (EntityException exception)
             {
-                return this.dispatcher.ReportFunctionError(LoadFromDatabase, toRefresh, this, exception,
-                    "Unable to refresh groups from database");
+                throw new PersistenceOperationException("Unable to refresh groups from database", exception);
             }
         }
 

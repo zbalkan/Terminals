@@ -71,7 +71,6 @@ namespace Terminals
             ShowFirstRunWizard(settings, persistence, connectionManager);
             var startupUi = new StartupUi();
             persistence = persistenceFactory.AuthenticateByMasterPassword(persistence, startupUi);
-            PersistenceErrorForm.RegisterDataEventHandler(persistence.Dispatcher);
             OfferLegacyHttpMigration(persistence);
 
             RunMainForm(persistence, connectionManager, favoriteIcons, commandLine);
@@ -129,6 +128,15 @@ namespace Terminals
         [SecurityCritical]
         private static void ApplicationThreadException(object sender, ThreadExceptionEventArgs e)
         {
+            var failure = e.Exception as PersistenceOperationException;
+            if (failure != null)
+            {
+                Logging.Error(failure.Message, failure);
+                MessageBox.Show(failure.Message, "Persistence operation failed",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
             ShowApplicationExit(e.Exception);
         }
 
