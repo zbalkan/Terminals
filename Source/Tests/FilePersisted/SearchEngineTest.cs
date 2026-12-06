@@ -1,8 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Terminals.Data;
 using Terminals.Forms.Controls;
@@ -14,7 +12,6 @@ namespace Tests.FilePersisted
     /// <summary>
     /// This test is called only against File pesistence, we dont test SQL persistence, 
     /// because it works on business layer, so the persistence type shouldnt matter.
-    /// May be consider testing also the cancel method.
     /// </summary>
     [TestClass]
     public class SearchEngineTest : FilePersistedTestLab
@@ -40,9 +37,6 @@ namespace Tests.FilePersisted
         private const String NOTES_A = "another NOTES in another text";
 
         private const string NOTES = "NOTES";
-
-        // it is a test, we dont care about the dispose
-        private readonly CancellationTokenSource cancelSource = new CancellationTokenSource();
 
         [TestInitialize]
         public void PrepareTestSet()
@@ -94,6 +88,21 @@ namespace Tests.FilePersisted
             this.TestSearchFavoriteByProperty(NOTES, this.favoriteNotes);
         }
 
+        [TestMethod]
+        public void SearchPreservesFavoriteOrdering()
+        {
+            var expected = this.Persistence.Favorites.ToListOrderedByDefaultSorting()
+                .Where(f => f.StoreIdEquals(this.favoriteNotes) || f.StoreIdEquals(this.favoritePort))
+                .ToList();
+            CollectionAssert.AreEqual(expected, this.CallSearch(PORT + " " + NOTES));
+        }
+
+        [TestMethod]
+        public void SearchWithoutCriteriaReturnsNoResults()
+        {
+            Assert.AreEqual(0, this.CallSearch("   ").Count);
+        }
+
         private void TestSearchFavoriteByProperty(string phrase, IFavorite expected)
         {
             List<IFavorite> foundFavorites = this.CallSearch(phrase);
@@ -102,10 +111,7 @@ namespace Tests.FilePersisted
 
         private List<IFavorite> CallSearch(string phrase)
         {
-            var searchEngine = new FavoritesSearch(this.Persistence.Favorites, this.cancelSource.Token, phrase);
-            Task<List<IFavorite>> searchTask = searchEngine.FindAsync();
-            searchTask.Wait();
-            return searchTask.Result;
+            return new FavoritesSearch(this.Persistence.Favorites, phrase).Find();
         }
 
         private static void AssertPropertySearchResutl(List<IFavorite> foundFavorites, IFavorite expected)

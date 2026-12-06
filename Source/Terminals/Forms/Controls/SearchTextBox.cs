@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Threading;
 using System.Windows.Forms;
 using Terminals.Properties;
 
@@ -13,7 +12,7 @@ namespace Terminals.Forms.Controls
         private bool isSearching;
         private bool changingState;
         private readonly AutoCompleteStringCollection autocompleteSource = new AutoCompleteStringCollection();
-        private readonly System.Threading.Timer timer;
+        private readonly Timer timer;
         private bool alreadyFocused;
 
         /// <summary>
@@ -61,7 +60,14 @@ namespace Terminals.Forms.Controls
             this.InitializeComponent();
 
             this.ConfigureAutoComplete();
-            this.timer = new System.Threading.Timer(c => this.StartSearch(), null, Timeout.Infinite, Timeout.Infinite);
+            if (this.components == null)
+                this.components = new System.ComponentModel.Container();
+            this.timer = new Timer(this.components) { Interval = 250 };
+            this.timer.Tick += (sender, args) =>
+            {
+                this.timer.Stop();
+                this.DoSearch();
+            };
             this.valueTextBox.GotFocus += this.ValueTextBox_GotFocus;
         }
 
@@ -101,21 +107,17 @@ namespace Terminals.Forms.Controls
 
         private void ScheduleSearch()
         {
-            this.timer.Change(250, Timeout.Infinite);
-        }
-
-        private void StartSearch()
-        {
-            if (this.InvokeRequired)
-                this.Invoke(new Action(this.StartSearch));
-            else
-                this.DoSearch();
+            this.timer.Stop();
+            this.timer.Start();
         }
 
         private void DoSearch()
         {
             if (string.IsNullOrEmpty(this.SearchText))
+            {
+                this.CancelSearch();
                 return;
+            }
 
             this.isSearching = true;
             this.AppendAutoComplete(this.SearchText);
@@ -140,6 +142,7 @@ namespace Terminals.Forms.Controls
 
         private void CancelSearch()
         {
+            this.timer.Stop();
             this.isSearching = false;
             this.searchButton.Image = Resources.search_glyph;
             this.UpdateTextValue();
