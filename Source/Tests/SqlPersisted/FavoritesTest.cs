@@ -105,6 +105,37 @@ namespace Tests.SqlPersisted
         }
 
         [TestMethod]
+        [DataRow(false)]
+        [DataRow(true)]
+        public void UnloadedRdpOptions_SqlMetadataUpdate_PreservesStoredSettings(bool changeGroups)
+        {
+            IFavorite original = this.CreateTestFavorite();
+            var options = (RdpOptions)original.ProtocolProperties;
+            options.Security.ServerAuthenticationLevel = 1;
+            options.TimeOuts.ConnectionTimeout = 123;
+            options.UserInterface.EnableCompression = false;
+            this.PrimaryFavorites.Add(original);
+
+            var reloaded = CreateSqlPersistence(TestConnectionManager.Instance);
+            var favorite = reloaded.Favorites.Single(f => f.Id == original.Id);
+            // Do not access ProtocolProperties before editing unrelated metadata.
+            favorite.Name = "Renamed favorite";
+            if (changeGroups)
+                reloaded.Favorites.UpdateFavorite(favorite, new List<IGroup> { reloaded.Factory.CreateGroup("Moved favorite") });
+            else
+                reloaded.Favorites.Update(favorite);
+
+            var stored = CreateSqlPersistence(TestConnectionManager.Instance).Favorites.Single(f => f.Id == original.Id);
+            Assert.AreEqual("Renamed favorite", stored.Name);
+            if (changeGroups)
+                Assert.IsTrue(stored.Groups.Any(g => g.Name == "Moved favorite"));
+            var restored = (RdpOptions)stored.ProtocolProperties;
+            Assert.AreEqual(1, restored.Security.ServerAuthenticationLevel);
+            Assert.AreEqual(123, restored.TimeOuts.ConnectionTimeout);
+            Assert.IsFalse(restored.UserInterface.EnableCompression);
+        }
+
+        [TestMethod]
         public void RetiredVmrc_NewFavorite_IsRejectedBeforeDatabaseInsert()
         {
             DbFavorite favorite = this.CreateTestFavorite();
