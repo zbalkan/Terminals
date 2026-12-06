@@ -190,6 +190,49 @@ namespace Tests.SqlPersisted
         }
 
         [TestMethod]
+        public void FavoriteGroupUpdate_ReportsNewGroupAfterTransaction()
+        {
+            IFavorite favorite = this.AddFavoriteToPrimaryPersistence();
+            IGroup group = this.PrimaryFactory.CreateGroup("New group");
+            int reports = 0;
+            bool reportedInsideTransaction = false;
+            this.PrimaryPersistence.Dispatcher.GroupsChanged += args =>
+            {
+                if (args.Added.Any(g => g.Name == group.Name))
+                {
+                    reports++;
+                    reportedInsideTransaction |= System.Transactions.Transaction.Current != null;
+                }
+            };
+
+            this.PrimaryFavorites.UpdateFavorite(favorite, new List<IGroup> { group });
+
+            Assert.AreEqual(1, reports);
+            Assert.IsFalse(reportedInsideTransaction, "New group reported before transaction completion");
+            Assert.IsTrue(this.CheckDatabase.Groups.Any(g => g.Name == group.Name));
+        }
+
+        [TestMethod]
+        public void RejectedFavoriteAdd_ReportsPersistenceFailure()
+        {
+            IFavorite favorite = this.CreateTestFavorite();
+            this.CheckDatabase.Database.ExecuteSqlCommand(
+                "CREATE TRIGGER dbo.Terminals_TestRejectFavoriteInsert ON dbo.Favorites AFTER INSERT AS " +
+                "BEGIN ;THROW 51000, 'Injected favorite insert failure', 1; END");
+            try
+            {
+                Assert.ThrowsExactly<PersistenceOperationException>(() => this.PrimaryFavorites.Add(favorite));
+            }
+            finally
+            {
+                this.CheckDatabase.Database.ExecuteSqlCommand("DROP TRIGGER dbo.Terminals_TestRejectFavoriteInsert");
+            }
+
+            Assert.AreEqual(0, this.CheckFavorites.Count());
+            Assert.AreEqual(0, this.addedCount);
+        }
+
+        [TestMethod]
         public void RejectedFavoriteUpdate_IsReportedWithoutReplay()
         {
             IFavorite original = this.CreateTestFavorite();
