@@ -47,6 +47,12 @@ namespace Terminals.Data
             this.favorites = null;
         }
 
+        internal void CancelDelayedUpdate()
+        {
+            this.groups = null;
+            this.favorites = null;
+        }
+
         internal static List<IFavorite> GetMissingFavorites(List<IFavorite> newFavorites, List<IFavorite> oldFavorites)
         {
             return newFavorites.Where(

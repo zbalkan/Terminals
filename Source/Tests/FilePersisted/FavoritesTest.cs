@@ -32,6 +32,55 @@ namespace Tests.FilePersisted
         public TestContext TestContext { get; set; }
 
         [TestMethod]
+        public void LockedFavoritesFile_Update_ReportsFailureAndAllowsRetry()
+        {
+            var favorite = this.AddFavorite("Original");
+            string path = Terminals.Configuration.Settings.Instance.FileLocations.Favorites;
+            byte[] original = System.IO.File.ReadAllBytes(path);
+            favorite.Name = "Edited";
+            using (var locked = System.IO.File.Open(path, System.IO.FileMode.Open,
+                System.IO.FileAccess.Read, System.IO.FileShare.None))
+            {
+                Assert.ThrowsExactly<PersistenceOperationException>(() => this.Favorites.Update(favorite));
+            }
+
+            CollectionAssert.AreEqual(original, System.IO.File.ReadAllBytes(path));
+            this.Favorites.Update(favorite);
+            Assert.AreEqual("Edited", CreateFilePersistence().Favorites.Single().Name);
+        }
+
+        [TestMethod]
+        public void LockedFavoritesFile_BatchFailure_DiscardsDelayedNotifications()
+        {
+            var favorite = this.AddFavorite("Original");
+            string path = Terminals.Configuration.Settings.Instance.FileLocations.Favorites;
+            int added = 0;
+            int updated = 0;
+            this.Persistence.Dispatcher.FavoritesChanged += args =>
+            {
+                added += args.Added.Count;
+                updated += args.Updated.Count;
+            };
+
+            this.Persistence.StartDelayedUpdate();
+            this.AddFavorite("Pending");
+            using (var locked = System.IO.File.Open(path, System.IO.FileMode.Open,
+                System.IO.FileAccess.Read, System.IO.FileShare.None))
+            {
+                Assert.ThrowsExactly<PersistenceOperationException>(() => this.Persistence.SaveAndFinishDelayedUpdate());
+            }
+
+            Assert.AreEqual(0, added);
+            Assert.AreEqual(0, updated);
+            Assert.AreEqual(1, CreateFilePersistence().Favorites.Count());
+            favorite.Name = "Retry";
+            this.Favorites.Update(favorite);
+            Assert.AreEqual(0, added);
+            Assert.AreEqual(1, updated);
+            Assert.AreEqual("Retry", CreateFilePersistence().Favorites.Single(f => f.Id == favorite.Id).Name);
+        }
+
+        [TestMethod]
         public void MalformedFavoritesFile_Initialize_ReportsFailureWithoutReplacingFile()
         {
             string path = Terminals.Configuration.Settings.Instance.FileLocations.Favorites;

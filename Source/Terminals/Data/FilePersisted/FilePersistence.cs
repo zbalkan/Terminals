@@ -154,7 +154,15 @@ namespace Terminals.Data
         public void SaveAndFinishDelayedUpdate()
         {
             this.delaySave = false;
-            this.SaveImmediatelyIfRequested();
+            try
+            {
+                this.SaveImmediatelyIfRequested();
+            }
+            catch
+            {
+                this.Dispatcher.CancelDelayedUpdate();
+                throw;
+            }
             this.Dispatcher.EndDelayedUpdate();
         }
 
@@ -281,6 +289,7 @@ namespace Terminals.Data
             {
                 Logging.Error("File persistence was unable to save Favorites.xml", exception);
                 if (StrictFileAccess) throw;
+                throw new PersistenceOperationException("Unable to save Favorites.xml.", exception);
             }
             finally
             {
