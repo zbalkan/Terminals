@@ -54,7 +54,7 @@ namespace Tests.FilePersisted
 
             Assert.AreEqual(original.Id, this.Favorites.Single().Id);
             original.Name = "Edited";
-            Assert.ThrowsExactly<System.IO.IOException>(() => this.Favorites.Update(original));
+            Assert.ThrowsExactly<PersistenceOperationException>(() => this.Favorites.Update(original));
             Assert.AreEqual(malformed, System.IO.File.ReadAllText(path));
         }
 

@@ -261,7 +261,8 @@ namespace Terminals.Data
         private void Save()
         {
             if (this.loadFailed)
-                throw new IOException("Favorites.xml could not be loaded. Restore the file before saving favorites.");
+                throw new PersistenceOperationException("Favorites.xml could not be loaded. Restore the file before saving favorites.",
+                    new IOException("Previous favorites file load failed."));
 
             SerializationContext context = this.contextBuilder.CreateDataFromCache(this.cachedUnknown);
             this.TrySave(context);
