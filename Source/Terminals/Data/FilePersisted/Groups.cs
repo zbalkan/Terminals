@@ -155,20 +155,26 @@ namespace Terminals.Data
 
         public void Add(IGroup group)
         {
-            if (AddToCache(group as Group))
+            this.persistence.RunUpdate(() =>
             {
-                this.dispatcher.ReportGroupsAdded(new List<IGroup> {group});
-                this.persistence.SaveImmediatelyIfRequested();
-            }
+                if (AddToCache(group as Group))
+                {
+                    this.dispatcher.ReportGroupsAdded(new List<IGroup> {group});
+                    this.persistence.SaveImmediatelyIfRequested();
+                }
+            });
         }
 
         public void Update(IGroup group)
         {
-            if (this.UpdateInCache(group as Group))
+            this.persistence.RunUpdate(() =>
             {
-                this.dispatcher.ReportGroupsUpdated(new List<IGroup> {group});
-                this.persistence.SaveImmediatelyIfRequested();
-            }
+                if (this.UpdateInCache(group as Group))
+                {
+                    this.dispatcher.ReportGroupsUpdated(new List<IGroup> {group});
+                    this.persistence.SaveImmediatelyIfRequested();
+                }
+            });
         }
 
         private bool UpdateInCache(Group group)
@@ -187,15 +193,18 @@ namespace Terminals.Data
 
         public void Delete(IGroup group)
         {
-            var toRemove = group as Group;
-            if (DeleteFromCache(toRemove))
+            this.persistence.RunUpdate(() =>
             {
-                List<IFavorite> changedFavorites = group.Favorites;
-                this.RemoveChildGroupsParent(toRemove);
-                this.dispatcher.ReportGroupsDeleted(new List<IGroup> {group});
-                this.dispatcher.ReportFavoritesUpdated(changedFavorites);
-                this.persistence.SaveImmediatelyIfRequested();
-            }
+                var toRemove = group as Group;
+                if (DeleteFromCache(toRemove))
+                {
+                    List<IFavorite> changedFavorites = group.Favorites;
+                    this.RemoveChildGroupsParent(toRemove);
+                    this.dispatcher.ReportGroupsDeleted(new List<IGroup> {group});
+                    this.dispatcher.ReportFavoritesUpdated(changedFavorites);
+                    this.persistence.SaveImmediatelyIfRequested();
+                }
+            });
         }
 
         private void RemoveChildGroupsParent(Group group)
@@ -229,10 +238,13 @@ namespace Terminals.Data
 
         public void Rebuild()
         {
-            List<IGroup> emptyGroups = this.GetEmptyGroups();
-            this.DeleteFromCache(emptyGroups);
-            this.dispatcher.ReportGroupsDeleted(emptyGroups);
-            this.persistence.SaveImmediatelyIfRequested();
+            this.persistence.RunUpdate(() =>
+            {
+                List<IGroup> emptyGroups = this.GetEmptyGroups();
+                this.DeleteFromCache(emptyGroups);
+                this.dispatcher.ReportGroupsDeleted(emptyGroups);
+                this.persistence.SaveImmediatelyIfRequested();
+            });
         }
 
         #endregion

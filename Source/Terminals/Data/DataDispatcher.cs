@@ -41,10 +41,13 @@ namespace Terminals.Data
 
         internal void EndDelayedUpdate()
         {
-            this.FireGroupsChangedEvent(this.groups);
-            this.groups = null;
-            this.FireFavoritesChangedEvent(this.favorites);
-            this.favorites = null;
+            GroupsChangedArgs pendingGroups = this.groups;
+            FavoritesChangedEventArgs pendingFavorites = this.favorites;
+            this.CancelDelayedUpdate();
+            if (pendingGroups != null && !pendingGroups.IsEmpty)
+                this.FireGroupsChangedEvent(pendingGroups);
+            if (pendingFavorites != null && !pendingFavorites.IsEmpty)
+                this.FireFavoritesChangedEvent(pendingFavorites);
         }
 
         internal void CancelDelayedUpdate()

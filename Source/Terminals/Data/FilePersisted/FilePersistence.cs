@@ -194,6 +194,28 @@ namespace Terminals.Data
             this.SaveImmediatelyIfRequested();
         }
 
+        // A single immediate edit uses the same notification boundary as a batch.
+        internal void RunUpdate(Action update)
+        {
+            if (this.delaySave)
+            {
+                update();
+                return;
+            }
+
+            this.Dispatcher.StartDelayedUpdate();
+            try
+            {
+                update();
+            }
+            catch
+            {
+                this.Dispatcher.CancelDelayedUpdate();
+                throw;
+            }
+            this.Dispatcher.EndDelayedUpdate();
+        }
+
         internal void SaveImmediatelyIfRequested()
         {
             if (!this.delaySave)

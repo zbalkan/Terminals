@@ -216,25 +216,31 @@ namespace Terminals.Data
 
         public void Add(IFavorite favorite)
         {
-            RejectRetiredVmrc(favorite);
-            if (AddToCache(favorite))
+            this.persistence.RunUpdate(() =>
             {
-                this.dispatcher.ReportFavoriteAdded(favorite);
-                this.persistence.SaveImmediatelyIfRequested();
-            }
+                RejectRetiredVmrc(favorite);
+                if (AddToCache(favorite))
+                {
+                    this.dispatcher.ReportFavoriteAdded(favorite);
+                    this.persistence.SaveImmediatelyIfRequested();
+                }
+            });
         }
 
         public void Add(List<IFavorite> favorites)
         {
-            if (favorites == null)
-                return;
+            this.persistence.RunUpdate(() =>
+            {
+                if (favorites == null)
+                    return;
 
-            // Validate the entire batch before inserting anything.
-            favorites.ForEach(RejectRetiredVmrc);
+                // Validate the entire batch before inserting anything.
+                favorites.ForEach(RejectRetiredVmrc);
 
-            List<IFavorite> added = this.AddToCacheAndReport(favorites);
-            if (added.Count > 0)
-                this.persistence.SaveImmediatelyIfRequested();
+                List<IFavorite> added = this.AddToCacheAndReport(favorites);
+                if (added.Count > 0)
+                    this.persistence.SaveImmediatelyIfRequested();
+            });
         }
 
         private static void RejectRetiredVmrc(IFavorite favorite)
@@ -252,19 +258,25 @@ namespace Terminals.Data
 
         public void Update(IFavorite favorite)
         {
-            if (!UpdateInCache(favorite))
-                return;
+            this.persistence.RunUpdate(() =>
+            {
+                if (!UpdateInCache(favorite))
+                    return;
 
-            SaveAndReportFavoriteUpdate(favorite);
+                SaveAndReportFavoriteUpdate(favorite);
+            });
         }
 
         public void UpdateFavorite(IFavorite favorite, List<IGroup> newGroups)
         {
-            if (!UpdateInCache(favorite))
-                return;
+            this.persistence.RunUpdate(() =>
+            {
+                if (!UpdateInCache(favorite))
+                    return;
 
-            UpdateFavoriteInGroups(favorite, newGroups);
-            SaveAndReportFavoriteUpdate(favorite);
+                UpdateFavoriteInGroups(favorite, newGroups);
+                SaveAndReportFavoriteUpdate(favorite);
+            });
         }
 
         private void SaveAndReportFavoriteUpdate(IFavorite favorite)
@@ -275,22 +287,28 @@ namespace Terminals.Data
 
         public void Delete(IFavorite favorite)
         {
-            if (DeleteFromCache(favorite))
+            this.persistence.RunUpdate(() =>
             {
-                var favoritesToRemove = new List<IFavorite> { favorite };
-                this.groups.DeleteFavoritesFromAllGroups(favoritesToRemove);
-                this.dispatcher.ReportFavoriteDeleted(favorite);
-                this.persistence.SaveImmediatelyIfRequested();
-            }
+                if (DeleteFromCache(favorite))
+                {
+                    var favoritesToRemove = new List<IFavorite> { favorite };
+                    this.groups.DeleteFavoritesFromAllGroups(favoritesToRemove);
+                    this.dispatcher.ReportFavoriteDeleted(favorite);
+                    this.persistence.SaveImmediatelyIfRequested();
+                }
+            });
         }
 
         public void Delete(List<IFavorite> favorites)
         {
-            if (favorites == null)
-                return;
+            this.persistence.RunUpdate(() =>
+            {
+                if (favorites == null)
+                    return;
 
-            this.DeleteFromCacheAndReport(favorites);
-            this.persistence.SaveImmediatelyIfRequested();
+                this.DeleteFromCacheAndReport(favorites);
+                this.persistence.SaveImmediatelyIfRequested();
+            });
         }
 
         private void DeleteFromCacheAndReport(List<IFavorite> favorites)
@@ -312,8 +330,11 @@ namespace Terminals.Data
 
         public void ApplyCredentialsToAllFavorites(List<IFavorite> selectedFavorites, ICredentialSet credential)
         {
-            ApplyCredentialsToFavorites(selectedFavorites, credential);
-            SaveAndReportFavoritesUpdate(selectedFavorites);
+            this.persistence.RunUpdate(() =>
+            {
+                ApplyCredentialsToFavorites(selectedFavorites, credential);
+                SaveAndReportFavoritesUpdate(selectedFavorites);
+            });
         }
 
         private void SaveAndReportFavoritesUpdate(List<IFavorite> selectedFavorites)
@@ -332,20 +353,29 @@ namespace Terminals.Data
 
         public void SetPasswordToAllFavorites(List<IFavorite> selectedFavorites, string newPassword)
         {
-            this.batchUpdates.SetPasswordToFavorites(selectedFavorites, newPassword);
-            this.SaveAndReportFavoritesUpdate(selectedFavorites);
+            this.persistence.RunUpdate(() =>
+            {
+                this.batchUpdates.SetPasswordToFavorites(selectedFavorites, newPassword);
+                this.SaveAndReportFavoritesUpdate(selectedFavorites);
+            });
         }
 
         public void ApplyDomainNameToAllFavorites(List<IFavorite> selectedFavorites, string newDomainName)
         {
-            this.batchUpdates.ApplyDomainNameToFavorites(selectedFavorites, newDomainName);
-            this.SaveAndReportFavoritesUpdate(selectedFavorites);
+            this.persistence.RunUpdate(() =>
+            {
+                this.batchUpdates.ApplyDomainNameToFavorites(selectedFavorites, newDomainName);
+                this.SaveAndReportFavoritesUpdate(selectedFavorites);
+            });
         }
 
         public void ApplyUserNameToAllFavorites(List<IFavorite> selectedFavorites, string newUserName)
         {
-            this.batchUpdates.ApplyUserNameToFavorites(selectedFavorites, newUserName);
-            this.SaveAndReportFavoritesUpdate(selectedFavorites);
+            this.persistence.RunUpdate(() =>
+            {
+                this.batchUpdates.ApplyUserNameToFavorites(selectedFavorites, newUserName);
+                this.SaveAndReportFavoritesUpdate(selectedFavorites);
+            });
         }
 
         public void UpdateFavoriteIcon(IFavorite favorite, string imageFilePath)
