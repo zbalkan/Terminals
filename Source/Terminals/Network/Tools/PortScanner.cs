@@ -222,32 +222,35 @@ namespace Terminals.Network
             if ((long)addresses.Count * (lastPort - firstPort + 1) > 4096)
                 throw new ArgumentOutOfRangeException(nameof(addresses));
 
-            var tasks = new List<Task>();
-            using (var throttle = new SemaphoreSlim(32))
+            const int batchSize = 32;
+            var tasks = new List<Task>(batchSize);
+            try
             {
-                try
+                foreach (IPAddress address in addresses)
                 {
-                    foreach (IPAddress address in addresses)
+                    for (int port = firstPort; port <= lastPort; port++)
                     {
-                        for (int port = firstPort; port <= lastPort; port++)
+                        token.ThrowIfCancellationRequested();
+                        tasks.Add(ProbeAsync(address, port, probe, report, token));
+                        if (tasks.Count == batchSize)
                         {
-                            token.ThrowIfCancellationRequested();
-                            await throttle.WaitAsync(token);
-                            tasks.Add(ProbeAsync(address, port, probe, report, throttle, token));
+                            await Task.WhenAll(tasks);
+                            tasks.Clear();
                         }
                     }
                 }
-                finally
-                {
-                    await Task.WhenAll(tasks);
-                }
+            }
+            finally
+            {
+                // Drain the partial batch even if cancellation interrupts scheduling.
+                await Task.WhenAll(tasks);
             }
             token.ThrowIfCancellationRequested();
         }
 
         private static async Task ProbeAsync(IPAddress address, int port,
             Func<IPAddress, int, CancellationToken, Task<bool>> probe,
-            Action<ScanResult> report, SemaphoreSlim throttle, CancellationToken token)
+            Action<ScanResult> report, CancellationToken token)
         {
             try
             {
@@ -275,10 +278,6 @@ namespace Terminals.Network
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested)
             {
-            }
-            finally
-            {
-                throttle.Release();
             }
         }
     }

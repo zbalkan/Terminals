@@ -98,6 +98,54 @@ namespace Tests.Network
         }
 
         [TestMethod]
+        public async Task CancellationDuringPartialBatchDrainsStartedProbes()
+        {
+            using (var cancellation = new CancellationTokenSource())
+            {
+                int started = 0;
+                int reported = 0;
+                var gate = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+                var scan = PortScanSession.RunAsync(new[] { IPAddress.Loopback }, 1, 64,
+                    async (address, port, token) =>
+                    {
+                        if (Interlocked.Increment(ref started) == 3)
+                            cancellation.Cancel();
+                        return await gate.Task;
+                    }, result => Interlocked.Increment(ref reported), cancellation.Token);
+
+                try
+                {
+                    Assert.AreEqual(3, Volatile.Read(ref started));
+                    Assert.IsFalse(scan.IsCompleted);
+                }
+                finally
+                {
+                    gate.TrySetResult(true);
+                    try { await scan; }
+                    catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
+                }
+                Assert.IsTrue(scan.IsCanceled);
+                Assert.AreEqual(3, started);
+                Assert.AreEqual(0, reported);
+            }
+        }
+
+        [TestMethod]
+        public async Task DeliversPartialFinalBatchAcrossAddresses()
+        {
+            var addresses = new[] { IPAddress.Loopback, IPAddress.Parse("127.0.0.2") };
+            var results = new ConcurrentBag<ScanResult>();
+            await PortScanSession.RunAsync(addresses, 1, 17,
+                (address, port, token) => Task.FromResult(true),
+                results.Add, CancellationToken.None);
+
+            CollectionAssert.AreEquivalent(
+                addresses.SelectMany(address => Enumerable.Range(1, 17)
+                    .Select(port => new IPEndPoint(address, port).ToString())).ToArray(),
+                results.Select(result => result.RemoteEndPoint.ToString()).ToArray());
+        }
+
+        [TestMethod]
         public async Task RejectsExcessiveScopeBeforeProbing()
         {
             int started = 0;
