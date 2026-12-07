@@ -67,6 +67,10 @@ namespace Terminals.Data.DB
             {
                 this.TryAdd(toAdd);
             }
+            catch (DbUpdateException exception)
+            {
+                throw new PersistenceOperationException("Unable to add credential to database", exception);
+            }
             catch (EntityException exception)
             {
                 throw new PersistenceOperationException("Unable to add credential to database", exception);
@@ -96,9 +100,9 @@ namespace Terminals.Data.DB
             {
                 this.TryRemove(toRemove);
             }
-            catch (DbUpdateException)
+            catch (DbUpdateException exception)
             {
-                this.cache.Delete((DbCredentialSet)toRemove);
+                throw new PersistenceOperationException("Unable to remove credential from database.", exception);
             }
             catch (EntityException exception)
             {
@@ -129,9 +133,9 @@ namespace Terminals.Data.DB
             {
                 this.TryUpdate(toUpdate);
             }
-            catch (DbUpdateException) // item already removed
+            catch (DbUpdateException exception)
             {
-                this.cache.Delete((DbCredentialSet)toUpdate);
+                throw new PersistenceOperationException("Unable to update credential set.", exception);
             }
             catch (EntityException exception)
             {
@@ -168,8 +172,9 @@ namespace Terminals.Data.DB
 
         internal void RefreshCache()
         {
+            List<DbCredentialSet> loaded = LoadFromDatabase();
             this.cache.Clear();
-            this.ReloadCache();
+            this.cache.Add(loaded);
             if (CredentialsChanged != null)
                 CredentialsChanged(this, new EventArgs());
         }

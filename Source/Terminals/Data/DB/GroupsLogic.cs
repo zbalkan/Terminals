@@ -69,6 +69,10 @@ namespace Terminals.Data.DB
             {
                 this.TryAdd(group);
             }
+            catch (DbUpdateException exception)
+            {
+                throw new PersistenceOperationException("Unable to add group to database.", exception);
+            }
             catch (EntityException exception)
             {
                 throw new PersistenceOperationException("Unable to add group to database.", exception);
@@ -94,6 +98,10 @@ namespace Terminals.Data.DB
             {
                 this.TryUpdateGroup(group);
             }
+            catch (DbUpdateException exception)
+            {
+                throw new PersistenceOperationException("Unable to update group in database", exception);
+            }
             catch (EntityException exception)
             {
                 throw new PersistenceOperationException("Unable to update group in database", exception);
@@ -117,7 +125,7 @@ namespace Terminals.Data.DB
             {
                 this.SaveAndReportUpdated(database, toUpdate);
             }
-            catch (DbUpdateException)
+            catch (DbUpdateConcurrencyException)
             {
                 this.TryToRefreshUpdated(toUpdate, database);
             }
@@ -128,13 +136,14 @@ namespace Terminals.Data.DB
             try
             {
                 database.RefreshEntity(toUpdate);
-                this.SaveAndReportUpdated(database, toUpdate);
             }
             catch (InvalidOperationException)
             {
                 this.cache.Delete(toUpdate);
                 this.dispatcher.ReportGroupsDeleted(new List<IGroup>(){ toUpdate });
+                return;
             }
+            this.SaveAndReportUpdated(database, toUpdate);
         }
 
         private void SaveAndReportUpdated(Database database, DbGroup toUpdate)
@@ -152,9 +161,9 @@ namespace Terminals.Data.DB
             {
                 this.TryDelete(group);
             }
-            catch (DbUpdateException) // item already removed
+            catch (DbUpdateException exception)
             {
-                this.FinishGroupRemove(group);
+                throw new PersistenceOperationException("Unable to remove group from database.", exception);
             }
             catch (EntityException exception)
             {
@@ -164,28 +173,43 @@ namespace Terminals.Data.DB
 
         private void TryDelete(IGroup group)
         {
-            using (Database database = DatabaseConnections.CreateInstance())
+            this.CheckCache();
+            var toDelete = (DbGroup)group;
+            List<IFavorite> changedFavorites = group.Favorites;
+            List<DbGroup> children = this.CachedChilds(group);
+            var originalParents = children.Select(child => child.Parent).ToList();
+            try
             {
-                var toDelete = group as DbGroup;
-                List<IFavorite> changedFavorites = group.Favorites;
-                this.SetChildsToRoot(database, toDelete);
-                database.Groups.Attach(toDelete);
-                database.Groups.Remove(toDelete);
-                database.SaveImmediatelyIfRequested();
-                this.FinishGroupRemove(group);
-                this.dispatcher.ReportFavoritesUpdated(changedFavorites);
-            }
-        }
+                using (Database database = DatabaseConnections.CreateInstance())
+                using (var transaction = database.Database.BeginTransaction())
+                {
+                    foreach (DbGroup child in children)
+                    {
+                        child.Parent = null;
+                        database.Cache.Attach(child);
+                        database.Cache.MarkAsModified(child);
+                        database.SaveImmediatelyIfRequested();
+                        database.Cache.Detach(child);
+                    }
 
-        private void SetChildsToRoot(Database database, DbGroup group)
-        {
-            foreach (DbGroup child in this.CachedChilds(group))
-            {
-                child.Parent = null;
-                database.Cache.Attach(child);
-                this.TrySaveAndReport(child, database);
-                this.cache.Delete(child);
+                    database.Groups.Attach(toDelete);
+                    database.Groups.Remove(toDelete);
+                    database.SaveImmediatelyIfRequested();
+                    transaction.Commit();
+                }
             }
+            catch
+            {
+                for (int index = 0; index < children.Count; index++)
+                    children[index].Parent = originalParents[index];
+                throw;
+            }
+
+            this.cache.Delete(toDelete);
+            foreach (DbGroup child in children)
+                this.dispatcher.ReportGroupsUpdated(new List<IGroup> { child });
+            this.dispatcher.ReportGroupsDeleted(new List<IGroup> { group });
+            this.dispatcher.ReportFavoritesUpdated(changedFavorites);
         }
 
         private List<DbGroup> CachedChilds(IGroup parent)
@@ -194,22 +218,15 @@ namespace Terminals.Data.DB
                 .ToList();
         }
 
-        private void FinishGroupRemove(IGroup group)
-        {
-            this.cache.Delete((DbGroup)group);
-            this.dispatcher.ReportGroupsDeleted(new List<IGroup> { group });
-        }
-
         public void Rebuild()
         {
             try
             {
                 this.TryRebuild();
             }
-            catch (DbUpdateException)
+            catch (DbUpdateException exception)
             {
-                // merge or update is not critical simply force refresh
-                this.RefreshCache();
+                throw new PersistenceOperationException("Unable to rebuild groups.", exception);
             }
             catch (EntityException exception)
             {
