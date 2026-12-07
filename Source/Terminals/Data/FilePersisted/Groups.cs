@@ -77,8 +77,20 @@ namespace Terminals.Data
                 .ToList();
         }
 
-        internal List<IGroup> Merge(List<IGroup> newGroups)
+        internal List<IGroup> Merge(List<IGroup> newGroups, out List<IGroup> changedGroups)
         {
+            changedGroups = new List<IGroup>();
+            foreach (Group loaded in newGroups)
+            {
+                var existing = this[loaded.Id] as Group;
+                if (existing != null && (existing.Name != loaded.Name || existing.Parent != loaded.Parent))
+                {
+                    existing.Name = loaded.Name;
+                    existing.Parent = loaded.Parent;
+                    changedGroups.Add(existing);
+                }
+            }
+
             List<IGroup> oldGroups = this.ToList();
             List<IGroup> addedGroups = ListsHelper.GetMissingSourcesInTarget(newGroups, oldGroups);
             List<IGroup> deletedGroups = ListsHelper.GetMissingSourcesInTarget(oldGroups, newGroups);

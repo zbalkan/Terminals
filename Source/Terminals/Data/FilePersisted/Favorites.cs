@@ -108,6 +108,12 @@ namespace Terminals.Data
             this.dispatcher.ReportFavoritesDeleted(deleted);
             // Simple update without ensuring, if the favorite was changes or not - possible performance issue);
             List<IFavorite> notReported = ListsHelper.GetMissingSourcesInTarget(this.ToList(), missingFavorites);
+            foreach (IFavorite loaded in newFavorites)
+            {
+                IFavorite existing = this[loaded.Id];
+                if (existing != null && !ReferenceEquals(existing, loaded))
+                    existing.UpdateFrom(loaded);
+            }
             this.dispatcher.ReportFavoritesUpdated(notReported);
         }
 

@@ -127,11 +127,13 @@ namespace Terminals.Data
                 return;
             // dont report changes immediately, we have to wait till memberships are refreshed properly
             this.Dispatcher.StartDelayedUpdate();
-            List<IGroup> addedGroups = this.groups.Merge(file.Groups.Cast<IGroup>().ToList());
+            List<IGroup> changedGroups;
+            List<IGroup> addedGroups = this.groups.Merge(file.Groups.Cast<IGroup>().ToList(), out changedGroups);
             this.favorites.Merge(file.Favorites.Cast<IFavorite>().ToList());
             // first update also present groups assignment,
             // than send the favorite update also for present favorites
             List<IGroup> updated = this.UpdateFavoritesInGroups(file.FavoritesInGroups);
+            updated.AddRange(changedGroups.Where(group => !updated.Contains(group)));
             updated = ListsHelper.GetMissingSourcesInTarget(updated, addedGroups);
             this.Dispatcher.ReportGroupsUpdated(updated);
             this.Dispatcher.EndDelayedUpdate();
@@ -168,7 +170,8 @@ namespace Terminals.Data
 
         public bool Initialize()
         {
-            this.storedCredentials.Initialize();
+            if (!this.storedCredentials.Initialize())
+                return false;
             FavoritesFile file = this.LoadFile();
             if (file == null)
                 return false;

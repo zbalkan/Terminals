@@ -20,6 +20,7 @@ namespace Terminals.Data
         private DataFileWatcher fileWatcher;
 
         internal bool StrictFileAccess { get; set; }
+        private bool loadFailed;
 
         private string FileFullName
         {
@@ -45,19 +46,19 @@ namespace Terminals.Data
         /// This is needed specially by upgrades from previous version,
         ///  to let it upgrade the file, before it is loaded into persistence.
         /// </summary>
-        internal void Initialize()
+        internal bool Initialize()
         {
             string configFileName = this.FileFullName;
             if (File.Exists(configFileName))
-                LoadStoredCredentials(configFileName);
-            else
-                Save();
+                return LoadStoredCredentials(configFileName);
+
+            Save();
+            return true;
         }
 
         private void CredentialsFileChanged(object sender, EventArgs e)
         {
-            LoadStoredCredentials(FileFullName);
-            if (CredentialsChanged != null)
+            if (LoadStoredCredentials(FileFullName) && CredentialsChanged != null)
                 CredentialsChanged(this, new EventArgs());
         }
 
@@ -66,14 +67,17 @@ namespace Terminals.Data
             fileWatcher.AssignSynchronizer(synchronizer);
         }
 
-        private void LoadStoredCredentials(string configFileName)
+        private bool LoadStoredCredentials(string configFileName)
         {
+            this.loadFailed = true;
             List<ICredentialSet> loaded = LoadFile(configFileName);
-            if (loaded != null)
-            {
-                this.cache.Clear();
-                this.cache.AddRange(loaded);
-            }
+            if (loaded == null)
+                return false;
+
+            this.cache.Clear();
+            this.cache.AddRange(loaded);
+            this.loadFailed = false;
+            return true;
         }
 
         private List<ICredentialSet> LoadFile(string configFileName)
@@ -174,6 +178,10 @@ namespace Terminals.Data
         /// </summary>
         internal void Save()
         {
+            if (this.loadFailed)
+                throw new PersistenceOperationException("Credentials file could not be loaded. Restore it before saving credentials.",
+                    new IOException("Previous credentials file load failed."));
+
             try
             {
                 this.fileLock.WaitOne();
@@ -185,6 +193,7 @@ namespace Terminals.Data
                 string errorMessage = string.Format("Save credentials to {0} failed.", FileFullName);
                 Logging.Error(errorMessage, exception);
                 if (StrictFileAccess) throw;
+                throw new PersistenceOperationException("Unable to save credentials.", exception);
             }
             finally
             {
