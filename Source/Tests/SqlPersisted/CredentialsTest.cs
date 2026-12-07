@@ -54,6 +54,40 @@ namespace Tests.SqlPersisted
         }
 
         [TestMethod]
+        [DataRow("INSERT")]
+        [DataRow("UPDATE")]
+        [DataRow("DELETE")]
+        public void RejectedCredentialWrite_ReportsFailureAndPreservesStoredState(string operation)
+        {
+            var existing = this.AddTestCredentialsToDatabase();
+            var added = this.CreateTestCredentialSet();
+            added.Name = "New credential";
+            this.CheckDatabase.Database.ExecuteSqlCommand(
+                "CREATE TRIGGER dbo.Terminals_TestRejectCredentialWrite ON dbo.CredentialBase AFTER " + operation +
+                " AS BEGIN ;THROW 51000, 'Rejected credential write', 1; END");
+            try
+            {
+                if (operation == "INSERT")
+                    Assert.ThrowsExactly<PersistenceOperationException>(() => this.PrimaryCredentials.Add(added));
+                else if (operation == "UPDATE")
+                {
+                    existing.Name = "Edited";
+                    Assert.ThrowsExactly<PersistenceOperationException>(() => this.PrimaryCredentials.Update(existing));
+                }
+                else
+                    Assert.ThrowsExactly<PersistenceOperationException>(() => this.PrimaryCredentials.Remove(existing));
+
+                Assert.AreEqual(1, this.PrimaryCredentials.Count());
+                Assert.IsNotNull(this.PrimaryCredentials[((ICredentialSet)existing).Id]);
+                Assert.AreEqual("TestCredentialName", this.SecondaryPersistence.Credentials.Single().Name);
+            }
+            finally
+            {
+                this.CheckDatabase.Database.ExecuteSqlCommand("DROP TRIGGER dbo.Terminals_TestRejectCredentialWrite");
+            }
+        }
+
+        [TestMethod]
         public void AddCredentialsTest()
         {
             this.AddTestCredentialsToDatabase();

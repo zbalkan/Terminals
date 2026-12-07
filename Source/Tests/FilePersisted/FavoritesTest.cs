@@ -32,6 +32,90 @@ namespace Tests.FilePersisted
         public TestContext TestContext { get; set; }
 
         [TestMethod]
+        public void Reload_UpdatesExistingFavoriteAndGroupProperties()
+        {
+            var pair = this.AddFavoriteWithGroup("Original group");
+            var parent = this.AddNewGroup("Parent");
+            var secondary = CreateFilePersistence();
+            var existing = secondary.Favorites.Single();
+            var existingGroup = secondary.Groups["Original group"];
+            pair.Item1.Name = "Changed favorite";
+            pair.Item1.ServerName = "changed.example";
+            this.Favorites.Update(pair.Item1);
+            pair.Item2.Name = "Changed group";
+            pair.Item2.Parent = parent;
+            this.Persistence.Groups.Update(pair.Item2);
+
+            secondary.ReloadAfterLegacyHttpMigration();
+
+            Assert.AreSame(existing, secondary.Favorites.Single());
+            Assert.AreSame(existingGroup, secondary.Groups["Changed group"]);
+            Assert.AreEqual("Changed favorite", existing.Name);
+            Assert.AreEqual("changed.example", existing.ServerName);
+            Assert.AreEqual("Parent", existingGroup.Parent.Name);
+            Assert.AreSame(existing, existingGroup.Favorites.Single());
+        }
+
+        [TestMethod]
+        public void LockedFavoritesFile_ImmediateUpdate_DoesNotReportSuccess()
+        {
+            var favorite = this.AddFavorite("Original");
+            string path = Terminals.Configuration.Settings.Instance.FileLocations.Favorites;
+            int updates = 0;
+            this.Persistence.Dispatcher.FavoritesChanged += args => updates += args.Updated.Count;
+            favorite.Name = "Edited";
+            using (var locked = System.IO.File.Open(path, System.IO.FileMode.Open,
+                System.IO.FileAccess.Read, System.IO.FileShare.None))
+            {
+                Assert.ThrowsExactly<PersistenceOperationException>(() => this.Favorites.Update(favorite));
+            }
+            Assert.AreEqual(0, updates);
+            this.Favorites.Update(favorite);
+            Assert.AreEqual(1, updates);
+        }
+
+        [TestMethod]
+        public void LockedCredentialsFile_ReportsFailureAndAllowsRetry()
+        {
+            var credentials = this.Persistence.Credentials;
+            var credential = this.Persistence.Factory.CreateCredentialSet();
+            credential.Name = "Original";
+            credentials.Add(credential);
+            string path = Terminals.Configuration.Settings.Instance.FileLocations.Credentials;
+            byte[] original = System.IO.File.ReadAllBytes(path);
+            credential.Name = "Edited";
+            using (var locked = System.IO.File.Open(path, System.IO.FileMode.Open,
+                System.IO.FileAccess.Read, System.IO.FileShare.None))
+            {
+                Assert.ThrowsExactly<PersistenceOperationException>(() => credentials.Update(credential));
+            }
+            CollectionAssert.AreEqual(original, System.IO.File.ReadAllBytes(path));
+            credentials.Update(credential);
+            Assert.AreEqual("Edited", CreateFilePersistence().Credentials.Single(c => c.Id == credential.Id).Name);
+        }
+
+        [TestMethod]
+        public void MalformedCredentialsFile_PreventsInitializationAndOverwrite()
+        {
+            string path = Terminals.Configuration.Settings.Instance.FileLocations.Credentials;
+            byte[] original = System.IO.File.ReadAllBytes(path);
+            try
+            {
+                System.IO.File.WriteAllText(path, "<Credentials");
+                var failed = CreateNotInitializedFilePersistence(new TestFileWatch(), TestConnectionManager.Instance);
+                Assert.IsFalse(failed.Initialize());
+                var credential = failed.Factory.CreateCredentialSet();
+                credential.Name = "New";
+                Assert.ThrowsExactly<PersistenceOperationException>(() => failed.Credentials.Add(credential));
+                Assert.AreEqual("<Credentials", System.IO.File.ReadAllText(path));
+            }
+            finally
+            {
+                System.IO.File.WriteAllBytes(path, original);
+            }
+        }
+
+        [TestMethod]
         public void LockedFavoritesFile_Update_ReportsFailureAndAllowsRetry()
         {
             var favorite = this.AddFavorite("Original");

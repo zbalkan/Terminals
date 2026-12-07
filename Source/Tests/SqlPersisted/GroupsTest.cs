@@ -43,6 +43,50 @@ namespace Tests.SqlPersisted
         }
 
         [TestMethod]
+        public void RejectedGroupUpdate_ReportsFailureWithoutRemoval()
+        {
+            var group = this.AddGroupAToPrimaryPersistence();
+            this.CheckDatabase.Database.ExecuteSqlCommand(
+                "CREATE TRIGGER dbo.Terminals_TestRejectGroupUpdate ON dbo.Groups AFTER UPDATE AS BEGIN ;THROW 51000, 'Rejected group update', 1; END");
+            try
+            {
+                group.Name = "Edited";
+                Assert.ThrowsExactly<PersistenceOperationException>(() => this.PrimaryPersistence.Groups.Update(group));
+                Assert.AreEqual(0, this.updatedCount);
+                Assert.AreEqual(0, this.deletedCount);
+                Assert.IsTrue(this.PrimaryPersistence.Groups.Any(g => g.StoreIdEquals(group)));
+                Assert.AreEqual("TestGroupA", this.CheckDatabase.Groups.AsNoTracking().Single(g => g.Id == group.Id).Name);
+            }
+            finally
+            {
+                this.CheckDatabase.Database.ExecuteSqlCommand("DROP TRIGGER dbo.Terminals_TestRejectGroupUpdate");
+            }
+        }
+
+        [TestMethod]
+        public void RejectedParentGroupDelete_PreservesHierarchyWithoutNotifications()
+        {
+            var pair = this.AssignParentToChildGroup();
+            int updates = this.updatedCount;
+            this.CheckDatabase.Database.ExecuteSqlCommand(
+                "CREATE TRIGGER dbo.Terminals_TestRejectGroupDelete ON dbo.Groups AFTER DELETE AS BEGIN ;THROW 51000, 'Rejected group delete', 1; END");
+            try
+            {
+                Assert.ThrowsExactly<PersistenceOperationException>(() => this.PrimaryPersistence.Groups.Delete(pair.Item1));
+                Assert.AreEqual(updates, this.updatedCount);
+                Assert.AreEqual(0, this.deletedCount);
+                Assert.IsTrue(this.PrimaryPersistence.Groups.Any(g => g.StoreIdEquals(pair.Item1)));
+                Assert.AreSame(pair.Item1, pair.Item2.Parent);
+                Assert.IsTrue(this.CheckDatabase.Groups.Any(g => g.Id == pair.Item1.Id));
+                Assert.AreEqual(pair.Item1.Id, ((DbGroup)this.FindInSecondaryPersistence(pair.Item2.Id).Parent).Id);
+            }
+            finally
+            {
+                this.CheckDatabase.Database.ExecuteSqlCommand("DROP TRIGGER dbo.Terminals_TestRejectGroupDelete");
+            }
+        }
+
+        [TestMethod]
         public void AddGroup_AddsToDatabase()
         {
             DbGroup childGroup = this.AddGroupAToPrimaryPersistence();
