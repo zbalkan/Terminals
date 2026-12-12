@@ -91,6 +91,7 @@
     <Compile Include="Configuration\ConfigurationSettingsTests.cs" />
     <Compile Include="Connections\ConnecitonStateDetectorTests.cs" />
     <Compile Include="Connections\ConnectionTests.cs" />
+    <Compile Include="Connections\RdpServiceTests.cs" />
     <Compile Include="Connections\DesktopSharesTests.cs" />
     <Compile Include="Connections\MockConnection.cs">
       <SubType>Component</SubType>
