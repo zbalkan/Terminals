@@ -38,6 +38,13 @@ namespace Terminals.Connections
 
         public bool IsTerminalServer { get { return this.service.IsTerminalServer; } }
 
+        internal System.Threading.Tasks.Task<TerminalServer> LoadTerminalServerAsync(bool retry)
+        {
+            return this.service.LoadTerminalServerAsync(this.Favorite.ServerName, retry);
+        }
+
+        internal System.Threading.Tasks.Task<TerminalServer> TerminalServerLoadTask => this.service.LoadTask;
+
         public IConnectionSettings Settings { get; set; }
 
         public bool GrabInput { get; set; }
@@ -170,7 +177,6 @@ namespace Terminals.Connections
                 this.Text = "Connecting to RDP Server...";
                 this.client.Connect();
 
-                this.service.CheckForTerminalServer(this.Favorite);
                 return true;
             }
             catch (Exception exc)
