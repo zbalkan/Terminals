@@ -26,4 +26,4 @@ The application can use explicitly selected configuration, favorites and credent
 
 Captures and their .comments sidecars are stored in the separately configured capture root. Back them up if required. Stored passwords are protected by the configured credential mechanisms; backups still contain sensitive connection and credential material. Keep them access-controlled.
 
-Restore into the appropriate location while the application is closed. Retain the original backup until startup, favorites, groups and credential access have been verified. See [installation and migration safeguards](Inno-packaging-transition.md). The [3.0 upgrade document](Upgrade-to-version-3.0.md) describes historical formats, not the current installer.
+Restore into the appropriate location while the application is closed. Retain the original backup until startup, favorites, groups and credential access have been verified. See [installation and migration safeguards](Inno-packaging-transition.md).

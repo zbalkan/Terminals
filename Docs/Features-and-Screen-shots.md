@@ -51,7 +51,7 @@ The images on this page show earlier releases and are retained as historical ill
 ![Networking tools](Features-and-Screen-shots_Terminals_Networking_tools.PNG)
   
 ## Credentials manager 
-* Store your connections credentials in secured file, so you don't have to retype them when connecting 
+* Store connection credentials for reuse where supported; protect credential files and backups against unauthorized access. 
 * Reuse them for more then one connection 
 * Define default connection credentials 
 

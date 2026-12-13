@@ -20,7 +20,7 @@ Because application contains large number of options used to configure its behav
 	* Favorites sorting: Used to sort favorites in favorites tree and all menus, where favorites are listed
 
 ## Security
-* Master password: You can change the application master password. This password is used to protect all passwords you store in the app. Even if not defined, your passwords are not readable to others, but are weak to be hacked. You may be prompt to provide it during application upgrades. NOTE: **Requires application restart**.
+* Master password: You can change the application master password. This password is used to protect all passwords you store in the app. Credential protection depends on the configured mechanism; do not treat stored credentials or backups as safe to disclose. You may be prompt to provide it during application upgrades. NOTE: **Requires application restart**.
 * Default password: Credentials to be used only when opening new connection and no credentials are provided by the favorite. 
 
 ## Connections
@@ -44,7 +44,7 @@ See also: ([How to use screen capture](Capture-connection-screen.md))
 
 ## Data Store
 NOTE: **Requires application restart**.
-* Files in local profile (Default): All application and configuration files are stored in your user profile or application directory in case of portable version. Read more about files configuration and usage in  [Backup and restore settings files](Backup-and-restore-settings-files.md). Read more about portable version in  [Upgrade to version 3.0](Upgrade-to-version-3.0.md).
+* Files in local profile (Default): All application and configuration files are stored in your user profile or application directory in case of portable version. Read more about files configuration and usage in  [Backup and restore settings files](Backup-and-restore-settings-files.md). See [installation and upgrades](Inno-packaging-transition.md) for portable storage.
 * [Microsoft SQL database server](Store-data-in-SQL-database.md)
 ## Citrix Workspace
 * [Citrix Workspace launcher and legacy ICA favorites](Citrix-Workspace.md): configure SelfService and Storebrowse executable paths, published resources, and the HTTPS store URL. Sessions open in Citrix Workspace rather than Terminals tabs. Legacy ICA Citrix favorites remain readable but are non-launchable.
