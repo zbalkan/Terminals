@@ -1,17 +1,13 @@
 # Advanced usage
-Here are some tips, how to use Terminals which cant be directly clean to users.
 
-* Share favorites file: If you can't use SQL database (which is recommended scenario) and you want to share your connections, you can share your favorites file directly using command line argument. More about command line arguments see [Command line arguments](Command-line-arguments.md)
+## Run a command before connecting
 
-* Configure RDP to allow drag and drop into to the session: See [Configure connection share](Configure-connection-share.md)
+Use the favorite's Execute before connect options to run a local application or script, for example to establish a VPN connection before opening a remote session.
 
-* Connect to Virtual private network (VPN) before starting remote connection: For this purpose you can use "Execute before connect" options. This options are available for all connection types. Go to favorite "Execute" tab page and "Execute before connect" check box. In next three fields fill command line to execute (or path to script) like you do from command prompt.
+## RDP desktop sharing
 
-* Connect to Windows Azure: Go to favorite RDP options > Extended Settings and fill "Load balanced info" field using following example: 
+See [Configure connection share](Configure-connection-share.md) for drag-and-drop file access through a configured network share.
 
-```
-<RoleName>#<RoleInstanceName>
-```
+## Shared favorites
 
-Where: "RoleName" and "RoleInstanceName" (without brackets) should be replaced by your values.
-This is a historical Azure Cloud Services example; verify the routing information required by the current target deployment.
+Use [SQL persistence](Store-data-in-SQL-database.md) for shared favorites, or use import/export for transferring favorites. Do not assume concurrent writes to a shared XML file are safe.

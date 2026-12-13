@@ -1,40 +1,23 @@
 # User documentation
-Well, on the beginning it was a small application...
-But anyway, don't search here for SSH specification, or how to enable remote desktop for your account on Windows server. Simply we have to expect, that you know, how to use required service. It is out of scope of this documentation to describe, how network protocols work or how to configure them. And because each implementation of the same service may differ, here you can find only informations, how to use and configure Terminals as a service client and what are its specifics.
 
-## Key application terms:
-* **Connection** - session between computer, which offers remote control, and your Terminals application
-* **Terminal** - a remote session; SSH and Telnet use independently installed terminal clients.
-* **Favorite** - stored configuration, which allows you to connect to one service on one server using one user login
-* **Tag** - text associated with one or more favorites, which allows you to group your favorites into logical groups visible in tree.
-* **Group** - set of favorites used for batch connection operations. Since version 3.0 only Groups and Tags are used in the same meaning
-* **Shortcut** - stored configuration, which allows you to start script or application directly from Terminals application. By default Terminals comes with shortcuts to Microsoft management console and Control panel applets
-* **Capture** - stored screen picture of your running connection
-* **Protocol** - type of remote control service offered by server you want to connect to
-* **Credentials** - authentication information (Domain, user name and password). Note, that you don't have to store your passwords. For more details check the documentation.
+Terminals manages remote connections and saved favorites. A favorite stores connection settings; groups organise favorites and support batch connection operations. Credentials may be reused where the protocol supports them. External clients have independent authentication requirements.
 
-Groups and Tags refer to the same grouping concept in the current persistence model.
+Before installation, consult [system requirements](System-Requirements.md) and [installation and upgrades](Inno-packaging-transition.md).
 
-See [system requirements](System-Requirements.md) for supported connections and external clients. Historical screenshots do not document the current interface.
+## Connections and favorites
 
-## How to ... 
-* [Manage connections](Manage-connections.md)
-	* Create connection
-	* Check why i can't connect
-	* Move connection to the other monitor
-	* [Configure connection share](Configure-connection-share.md)
-* [Manipulate with connection credentials](Manipulate-with-connection-credentials.md)
-	* Define custom connection credentials
-	* Reuse stored credentials for more connections
-	* Protect my connections with master password
-* [Organize favorites](Organize-favorites.md)
-	* Manage Tags and Groups
-	* Import favorites
-	* Search for computers servicing remote control protocol
-* [Capture connection screen](Capture-connection-screen.md)
-* Configure application data
-	* [Backup and restore settings files](Backup-and-restore-settings-files.md)
-	* [Store data in SQL database](Store-data-in-SQL-database.md)
-* Start Terminals using [Command line arguments](Command-line-arguments.md)
-* Select proper [Application Options](Application-Options.md)
-* [Advanced usage](Advanced-usage.md)
+- [Manage connections](Manage-connections.md)
+- [Organize favorites](Organize-favorites.md)
+- [Manage credentials](Manipulate-with-connection-credentials.md)
+- [Configure RDP connection shares](Configure-connection-share.md)
+- [External VNC viewers](External-VNC-Viewers.md)
+- [Citrix Workspace](Citrix-Workspace.md)
+
+## Configuration and tools
+
+- [Application options](Application-Options.md)
+- [Backup and restore](Backup-and-restore-settings-files.md)
+- [SQL persistence](Store-data-in-SQL-database.md)
+- [Screen capture](Capture-connection-screen.md)
+- [Command line arguments](Command-line-arguments.md)
+- [Advanced usage](Advanced-usage.md)
