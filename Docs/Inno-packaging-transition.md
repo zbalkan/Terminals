@@ -1,20 +1,20 @@
-# Packaging transition: WiX to Inno Setup
+# Installation and upgrades
 
-The maintained distribution outputs changed to an Inno Setup EXE and a portable ZIP. Protocol modernisation was handled in separate work packages. Both distribution formats share `Build/PackageFiles.ps1`; the application is compiled using the existing `Release` configuration instead of `DistributionRelease`.
+Terminals is distributed as an Inno Setup installer and a portable ZIP. See [system requirements](System-Requirements.md).
 
-**Data handling:** the ZIP preserves `Portable=True`; the installer stages `Portable=False` and uses the existing user-profile log directory. Existing favorites and credentials must remain untouched. Do not uninstall or overwrite a previous MSI installation automatically until the transition behavior has been tested with realistic legacy configurations.
+## Installation
 
-**Acceptance:** the Inno 7 compiler must be version-pinned and hash-checked; create ZIP and EXE twice successfully; silent install and uninstall with diagnostic logs; verify installed application and plugins; validate interactive startup and user-profile persistence separately.
+The installer requires administrative privileges and uses user-profile data storage. Extract the portable ZIP to a writable directory; it stores data beside the executable. Do not install into a portable directory containing a Data folder.
 
-**Completed cleanup:** The Inno script now lives at `Source/Setup/Terminals.iss` and appears in the existing Visual Studio `Setup` solution folder. Obsolete `Source/TerminalsSetup`, `Source/CustomSetupAction`, and orphaned `Source/CustomInstaller` have been removed, along with their solution references and MSI-only tests. `DistributionRelease` and the WiX-specific prerequisite script were retired. The historical Chocolatey MSI packaging scripts have also been retired. No current Chocolatey package is produced.
+## Upgrading or changing distribution type
 
-**Distribution qualification:** retain generated MSTSC wrappers, active language satellites, supported plugin assemblies and required resources according to demonstrated consumers. Remove a protocol only through a separately reviewed functional change with backward-compatibility tests. Dependencies are not an intrinsic blocker to an Inno installer.
+1. Close Terminals and [back up all user data](Backup-and-restore-settings-files.md), including separately configured files and SQL data where applicable.
+2. If a legacy MSI installation exists, uninstall it after securing the backup. The installer blocks legacy MSI installations and does not migrate their data automatically.
+3. Install or extract the new distribution into an appropriate directory.
+4. Restore compatible data to the appropriate location if needed. Retain the original backup until startup, favorites, groups and credential access have been verified.
 
+Keep the distribution's supplied configuration and logging settings. Portable and installed distributions use different data locations. Historical data formats may require migration and the original master password; do not assume that downgrading preserves compatibility.
 
-## Build and transition safeguards
+## URI association
 
-Run `Build/Build.ps1` from **Visual Studio Developer PowerShell** with MSBuild and Inno Setup 7 available (or set `INNO_ISCC_PATH` to the compiler executable). Both prerequisites are checked before the existing `Build/Output` directory is deleted. The script deletes `Build/Output` before restore to avoid stale release artifacts. `Build/Build-Inno.ps1 -OutputDirectory` passes the target path and staging path to the compiler.
-
-The installer blocks legacy MSI installations and refuses a target directory containing a portable `Data` folder. It does not migrate or delete user favorites and credentials automatically. Back up all user data and uninstall the old MSI first; do not choose a portable application directory.
-
-The `trm://` handler is updated on application startup in `HKCU\Software\Classes\TRM` when its command differs from the running executable. Inno uninstall removes the elevated uninstaller process account's HKCU handler only when it points to the installation being removed. That account may differ from the interactive user who registered `trm://`, so their per-user association may remain. The uninstaller does not modify other users' registry hives.
+Terminals updates its per-user trm:// handler on startup under HKCU\Software\Classes\TRM when the command differs from the running executable. The uninstaller removes the association only for its process account and only if it points to the installation being removed. Other users' associations may remain.
