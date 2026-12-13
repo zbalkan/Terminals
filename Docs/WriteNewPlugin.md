@@ -1,23 +1,11 @@
-# How to write new plugin
+# Connection plugin development
 
-Terminals supports plugability for connections. As an example you can have a look how Pytty pluging was developed or any other plugin we provide out of the box to see, how they are implemented. To create new application extension folow these steps:
+Build a .NET Framework 4.8.1 class library compatible with the x86 host, named Terminals.Plugins.*.dll, referencing Terminals.Common.
 
-1. Create new class library with output name like "Terminals.Plugins.*.dll"
-2. Add reference to the **Terminals.Common.dll**
-2. Add and compile new extension class implementing **IConnectionPlugin**
-3. Deploy the extension by putting it to the the "Plugins" directory
+Implement [IConnectionPlugin](../Source/Terminals.Common/Connections/IConnectionPlugin.cs). Supply a unique protocol identifier (PortName), port, icon, a factory for new disconnected connections, serialisable protocol options and factories for their editing controls. Controls implement IProtocolOptionsControl; return an empty array when no controls are needed.
 
-Plugin implementation consist of three parts:
-* Protocol identifiers - Port number, Protocol name and its icon to be able distinguis each plugins favorite.
-* Protocol Options - plugin specific settings per connection favorite. 
-* Options controls - these controls are added to the favorite properties dialog to be able change values defined by your ProtocolOptions. 
-Detailed documentation see IConnectionPlugin.cs.
+Deploy the assembly and its required dependencies in a dedicated subdirectory of Plugins beside Terminals.exe. The loader discovers matching assemblies in these subdirectories and instantiates concrete plugin types. Provide a public parameterless constructor. Multiple plugin types may share an assembly, but duplicate protocol identifiers are rejected by the connection manager.
 
-Additionaly to the plugin it self, following rules apply:
-* No registration is needed, all plugins are loaded authomaticaly during application startup
-* Plugins may be disabled in Application options, but are enabled by default
-* Application is unable to start, if there is no enabled plugin available
-* All published plugins need to have unique protocol names
-* One assemlby may contain multiple plugins
-* No versioning is applied to the plugins interface (first version)
-* In case of issues with loading the plugin debug PluginLoader and later ConnectionManager classes.
+Use the shipped plugin projects as examples. Test loading, option persistence and actual connection behaviour against the intended host version. Plugins execute within the application process; install only trusted assemblies.
+
+For diagnostics see [PluginsLoader](../Source/Terminals/Connections/PluginsLoader.cs) and [ConnectionManager](../Source/Terminals/Connections/ConnectionManager.cs).

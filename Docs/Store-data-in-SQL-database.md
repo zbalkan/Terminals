@@ -1,8 +1,6 @@
 # How to store data in SQL database
 
-Note: This feature is under active development and isn't present in any of published versions.
-
-Terminals supports two possibilities how to store user data. If you don't change any application options the data are saved into local xml based files (for more details see [Backup and restore settings files](Backup-and-restore-settings-files.md)). Because the  possibilities of sharing files are limited, we implemented the same functionality using SQL database. Currently **only Microsoft SQL server** is supported, tested on version 2008 Express.
+Terminals supports two possibilities how to store user data. If you don't change any application options the data are saved into local xml based files (for more details see [Backup and restore settings files](Backup-and-restore-settings-files.md)). Because the  possibilities of sharing files are limited, we implemented the same functionality using SQL database. Microsoft SQL Server is supported; automated database tests use SQL Server LocalDB.
 
 ## How to create database
 Create an empty SQL Server database using the version-controlled script `Resources/Database/Terminals_CreateDatabase_v3.0.sql`. Run it on the target SQL Server instance using a SQL administration tool (for example, `sqlcmd -S .\SQLEXPRESS -E -b -i Resources\Database\Terminals_CreateDatabase_v3.0.sql`). The script creates the `TERMINALS` database and its schema. There are **no prebuilt MDF/LDF files** in the project: SQL Server creates and manages those physical files. Existing installations must retain and back up their actual database files; removing sample binaries from source control does not migrate or delete deployed databases. The database is used only as a simple store. Currently (version 3.0) it contains only a few tables, stored procedures and relations. There is no extra logic like triggers, indexes or in database stored CLR code etc.
@@ -19,7 +17,7 @@ If an existing installation uses `AttachDbFilename=...` (and possibly `User Inst
 
 The SQL scripts shipped with this repository create a fresh database; they do **not** upgrade an existing one. This change does not introduce an automatic schema migration or convert an existing database to a newer version.
 
-The historical scripts in `Resources/Database/Migrations/1.0.0` are **SQL scripts, not EF6 Code First migrations**. They remain as source material; they are not automatically executed by the application or test runner. Do not assume they implement a supported database upgrade pipeline. A future migration system must support upgrades of existing databases, stored procedures, version tracking, and rollback/recovery.
+The historical scripts in `Resources/Database/Migrations/1.0.0` are **SQL scripts, not EF6 Code First migrations**. They remain as source material; they are not automatically executed by the application or test runner. Do not assume they implement a supported database upgrade pipeline. 
 
 ## How to configure the connection
 To distribute the database connection in your environment, start Terminals on one of your machines, go to application options and under "**Data Store**" you will find relevant options. To successfully connect to the database, configure:
@@ -44,7 +42,6 @@ Following image describes the configuration in more detail:
 * Only simple concurrent updates are implemented. E.g. In some cases the database request may fail. In this case restart the application
 * Simple refresh is done each 30 seconds. So wait few seconds after your colleague saves favorite changes
 * There are no private favorites or credentials. All team members share complete database content
-* The database is shared for all users, there is no possibility to isolate favorites for each user. There is no user or groups management.
 * Database Master password updates are done in transaction. It should be secure to update all your stored passwords, if you already have them stored by clients.
 * If you forget database master password, go to the options table and clear "MasterPasswordHash" row value. In this case, there is no restore. All your passwords protected by this database master password are lost.
 
