@@ -1,4 +1,4 @@
-# External VNC viewers (DEP-06)
+# External VNC viewers
 
 Terminals launches an independently installed VNC viewer instead of embedding a VNC decoder. Neither Inno Setup nor the portable ZIP bundles any VNC viewer.
 
@@ -21,8 +21,8 @@ All profiles target the favorite's **explicit port** in `host::port` format. Ter
 
 The viewer owns its session, window, connection errors, and process lifetime. A successful Terminals launch confirms only that the process started; it does not confirm successful VNC authentication.
 
-## Acceptance
+## Troubleshooting
 
-Windows interactive tests remain necessary with each installed viewer. Verify path discovery and explicit overrides, non-standard ports, viewer authentication, view-only enforcement, expected scaling, failure diagnostics, IPv4/IPv6, separate window lifecycle and multiple simultaneous sessions. Ensure the package has no VncSharpCore DLL and no viewer EXE. Also check that legacy VNC favorites retain their stored settings under both file and SQL persistence.
+Check the selected viewer, executable path, target port and viewer diagnostics. Authentication, scaling and view-only behaviour depend on the selected viewer.
 
 CLI references: [TightVNC source](https://github.com/sim0629/tightvnc/blob/master/tvnviewer/ViewerCmdLine.cpp), [UltraVNC documentation](https://uvnc.com/docs/ultravnc-viewer/52-ultravnc-viewer-commandline-parameters.html), [TigerVNC manual](https://tigervnc.org/doc/vncviewer.html), [RealVNC parameter reference](https://help.realvnc.com/hc/en-us/articles/360002254618-RealVNC-Viewer-Parameter-Reference).

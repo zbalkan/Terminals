@@ -1,6 +1,6 @@
 # Citrix Workspace integration
 
-Terminals launches published Citrix applications and desktops through the locally installed **Citrix Workspace app for Windows**. It does not implement ICA/HDX, manage authentication, or host the resulting session window. The new plugin is deployed as `Terminals.Plugins.Ica.dll`; the active favorite protocol identifier is `CTXWS` (the SQL `Protocol` column is limited to five characters for stored procedures). The favorite editor displays **Citrix Workspace**.
+Terminals launches published Citrix applications and desktops through the locally installed **Citrix Workspace app for Windows**. It does not implement ICA/HDX, manage authentication, or host the resulting session window. The plugin is deployed as `Terminals.Plugins.Ica.dll`; the active favorite protocol identifier is `CTXWS` (the SQL `Protocol` column is limited to five characters for stored procedures). The favorite editor displays **Citrix Workspace**.
 
 ## Configure the executable
 
@@ -25,11 +25,9 @@ The original `ICA Citrix` file protocol, the legacy SQL-truncated `ICA C` protoc
 
 The plugin build and installer no longer require or package `AxWFICALib.dll`, `WFICALib.dll`, `Wfica.ocx`, or `ica32pkg.msi`.
 
-## Validation and restrictions
+## Troubleshooting
 
-Automated tests cover launch-command selection and quoting, HTTPS URL validation, executable discovery, protocol registration, legacy ICA isolation and serialization. Both file and SQL persistence test suites must pass.
-
-**Manual acceptance remains necessary** on supported Citrix Workspace current releases and LTSR: confirm Cloud SSO and StoreFront prompt behavior, valid/invalid resource names, MFA handling, session opening, immediate process exit behavior, and fresh/upgrade installer cleanup. No inference should be made about remote session success from `Process.Start` alone.
+Successful process creation does not establish that authentication or a remote session succeeded. Use Citrix Workspace diagnostics to investigate launch or authentication failures.
 
 Citrix documentation:
 - [Storebrowse for Workspace (Cloud)](https://docs.citrix.com/en-us/citrix-workspace-app-for-windows/storebrowse-for-workspace.html).
