@@ -7,7 +7,7 @@ This major release modernises Terminals while retaining its core remote connecti
 ### Breaking changes
 
 - Terminals now requires .NET Framework 4.8.1.
-- The application remains a 32-bit Windows application.
+- The application is built for AnyCPU without preferring 32-bit execution; native dependencies must match the running process architecture.
 - The Windows Installer (MSI) package has been replaced by an Inno Setup installer.
 - Existing MSI installations must be uninstalled before installing the new version. Back up application data before upgrading.
 - SSH, Telnet, VNC and Citrix Workspace connections require independently installed client applications.

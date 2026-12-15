@@ -106,6 +106,12 @@ jobs:
       - name: Validate Shared ZIP and Inno Payload
         shell: pwsh
         run: ./Build/Assert-PackagePayload.ps1 -OutputDirectory ./Build/Output/Release
+      - name: Inventory architecture-sensitive source references
+        if: matrix.suite == 'file-and-general' && matrix.arch == 'x64'
+        shell: pwsh
+        run: |
+          git grep -n -E 'SHBrowseForFolder|STRRET|BROWSEINFO|BrowseCallbackProc|GetWindowLong|SetWindowLong|Wow\.|\.ToInt32\(|RegistryView|Wow6432Node|ProgramFilesX86|ProgramW6432|Sysnative|SysWOW64|DllImport' -- 'Source/*.cs'
+          if ($LASTEXITCODE -ne 0) { throw "Architecture reference inventory failed: $LASTEXITCODE" }
       - name: Verify AnyCPU release assemblies
         shell: pwsh
         run: ./Build/Test-AnyCpu.ps1

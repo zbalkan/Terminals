@@ -2,7 +2,7 @@
 
 ## Windows and .NET Framework
 
-Terminals targets .NET Framework 4.8.1 and the maintained desktop executable is built for x86. Use a currently supported Windows desktop environment that supports .NET Framework 4.8.1, with the x86 runtime and native components available. The automated build and packaging environment is Windows Server 2022; this does not certify every Windows edition or architecture for interactive use.
+Terminals targets .NET Framework 4.8.1 and the desktop executable is built for AnyCPU without preferring 32-bit execution. On x64 Windows it runs as a 64-bit process. Use a currently supported Windows desktop environment that supports .NET Framework 4.8.1, with native components compatible with the application process architecture. Automated functional tests cover x86 and x64 processes on x64 Windows; this does not establish support for 32-bit Windows installations. The automated build and packaging environment is Windows Server 2022; this does not certify every Windows edition or architecture for interactive use.
 
 See Microsoft's [framework and Windows compatibility matrix](https://learn.microsoft.com/en-us/dotnet/framework/install/versions-and-dependencies) and [installation guidance](https://learn.microsoft.com/en-us/dotnet/framework/install/on-windows-and-server). Install the 4.8.1 runtime if it is not already present. Neither distribution installs the runtime. Windows XP and earlier .NET Framework versions are not supported by this build. Windows on Arm and Wine are not qualified.
 
@@ -10,12 +10,12 @@ See Microsoft's [framework and Windows compatibility matrix](https://learn.micro
 
 | Feature | Prerequisite |
 |---|---|
-| RDP | Windows Remote Desktop ActiveX control (`mstscax.dll`), registered and available to the x86 application. Terminals ships generated managed interop wrappers, not the Windows control itself. |
+| RDP | Windows Remote Desktop ActiveX control (`mstscax.dll`), registered and available to the application process. Terminals ships generated managed interop wrappers, not the Windows control itself. |
 | SSH and Telnet (PuTTY) | Independently installed [PuTTY](https://www.chiark.greenend.org.uk/~sgtatham/putty/). Pageant and PuTTYgen are optional. Password entry is interactive; stored passwords are not passed on the command line. |
 | SSH (Windows OpenSSH) | Windows OpenSSH client (`ssh.exe`) installed or enabled. |
 | VNC | Independently installed TightVNC, UltraVNC, TigerVNC or RealVNC viewer. See the [viewer configuration documentation](https://github.com/zbalkan/Terminals/blob/master/Docs/External-VNC-Viewers.md). |
 | Citrix | Independently installed Citrix Workspace with an appropriate account/store configuration. See the [Workspace documentation](https://github.com/zbalkan/Terminals/blob/master/Docs/Citrix-Workspace.md). |
-| Packet capture | Compatible [Npcap](https://npcap.com/) driver and user-mode library available to an x86 process; capture permissions depend on driver installation and configuration. Npcap is not bundled. Obtain it separately and comply with its [license](https://npcap.com/oem/). |
+| Packet capture | Compatible [Npcap](https://npcap.com/) driver and user-mode library matching the application process architecture; capture permissions depend on driver installation and configuration. Npcap is not bundled. Obtain it separately and comply with its [license](https://npcap.com/oem/). |
 | SQL persistence | An accessible, compatible SQL Server instance and appropriate database permissions. File persistence does not require SQL Server. |
 
 Legacy VMRC, RAS, embedded ICA and HTTP connection launch functionality have been retired. External clients remain subject to their own licenses and supported operating systems. Do not install obsolete clients solely to use older favorites.
